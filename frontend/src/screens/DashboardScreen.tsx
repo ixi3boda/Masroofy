@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { DevSettings, Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { spacing } from '@theme/index';
@@ -17,7 +17,6 @@ import RecentTransactions from '@components/organisms/RecentTransactions';
 import StatCardRow from '@components/organisms/StatCardRow';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
-import { whenOpen } from '@/constants/features';
 import { useServiceData } from '@/hooks/useServiceData';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
@@ -27,6 +26,7 @@ import { smsService } from '@/services/smsService';
 import { useSessionStore } from '@/store/sessionStore';
 import { strings } from '@/strings';
 import { getErrorMessage } from '@/utils/errors';
+import { keepIfSame } from '@/utils/equality';
 import { formatCurrency, formatDayMonth, formatSignedCurrency } from '@/utils/formatters';
 
 const copy = strings.dashboard;
@@ -41,9 +41,13 @@ const MORE_ACTIONS: ActionChipProps[] = [
   { label: copy.moreActions.salarySetup, icon: 'salary' },
 ];
 
-const openAdd = whenOpen('addTransaction', () => router.push(ROUTES.transactions.add));
-const openTransactions = whenOpen('transactions', () => router.push(ROUTES.transactions.list));
-const openSms = whenOpen('sms', () => router.push(ROUTES.sms.messages));
+const openAdd = () => router.push(ROUTES.transactions.add);
+const openTransactions = () => router.push(ROUTES.transactions.list);
+const openSms = () => router.push(ROUTES.sms.messages);
+const openDetails = (id: string) => router.push({ pathname: ROUTES.transactions.details, params: { id } });
+
+const profileButton = <IconButton name="user" accessibilityLabel={strings.common.a11y.profile} />;
+const bottomBar = <BottomTabBar activeTab="home" onAddPress={openAdd} />;
 
 /** The SMS tile shows a dot while bank messages are waiting for review. */
 const quickActions = (hasNewSms: boolean): QuickActionTileProps[] => [
@@ -81,7 +85,8 @@ const DashboardScreen: React.FC = () => {
       dashboardService.loadSummary().then(
         (next) => {
           if (!active) return;
-          setSummary(next);
+          // Every focus reloads; an unchanged summary must not re-render the whole dashboard.
+          setSummary(keepIfSame(next));
           setLoadError(null);
         },
         (error) => {
@@ -109,44 +114,54 @@ const DashboardScreen: React.FC = () => {
   // Nothing loaded yet: only on the first visit with the dashboard on the real API.
   const loaded = periodLabel !== '';
 
-  const transactions = recentTransactions.map(({ id, title, category, date, amount }) => ({
-    id,
-    title,
-    meta: `${strings.categories[category]} • ${formatDayMonth(date)}`,
-    amount: formatSignedCurrency(amount),
-    icon: CATEGORY_ICONS[category],
-    onPress: whenOpen('transactions', () => router.push({ pathname: ROUTES.transactions.details, params: { id } })),
-  }));
+  // Memoized from data that keeps its identity while unchanged, so the memoized sections below skip re-renders.
+  const salaryStats = useMemo(
+    () => [
+      { label: copy.totalSalary, value: formatCurrency(totalSalary), icon: 'wallet' as const },
+      { label: copy.totalExpense, value: formatCurrency(totalExpense), icon: 'wallet' as const, variant: 'brand' as const },
+    ],
+    [totalSalary, totalExpense],
+  );
+  const balanceStats = useMemo(
+    () => [
+      { label: copy.currentBalance, value: formatCurrency(currentBalance), variant: 'brand' as const },
+      {
+        label: primaryAccount.name,
+        value: formatCurrency(primaryAccount.balance),
+        caption: copy.cashBalance(formatCurrency(cashBalance)),
+      },
+    ],
+    [currentBalance, primaryAccount.name, primaryAccount.balance, cashBalance],
+  );
+  const actions = useMemo(() => quickActions(hasNewSms), [hasNewSms]);
+  const transactions = useMemo(
+    () =>
+      recentTransactions.map(({ id, title, category, date, amount }) => ({
+        id,
+        title,
+        meta: `${strings.categories[category]} • ${formatDayMonth(date)}`,
+        amount: formatSignedCurrency(amount),
+        icon: CATEGORY_ICONS[category],
+        onPress: () => openDetails(id),
+      })),
+    [recentTransactions],
+  );
 
   return (
     <ScreenLayout
       title={copy.title}
       titleAlign="start"
       gap={spacing.xxl}
-      headerRight={<IconButton name="user" accessibilityLabel={strings.common.a11y.profile} />}
-      bottomBar={<BottomTabBar activeTab="home" onAddPress={openAdd} />}
+      headerRight={profileButton}
+      bottomBar={bottomBar}
     >
       {loadError ? <FeedbackBanner tone="error" title={copy.loadFailed} message={loadError} /> : null}
       {loaded ? (
         <>
-          <StatCardRow
-            items={[
-              { label: copy.totalSalary, value: formatCurrency(totalSalary), icon: 'wallet' },
-              { label: copy.totalExpense, value: formatCurrency(totalExpense), icon: 'wallet', variant: 'brand' },
-            ]}
-          />
+          <StatCardRow items={salaryStats} />
           <ActionChipGroup title={copy.moreActions.title} actions={MORE_ACTIONS} />
-          <QuickActionsGrid title={copy.quickActions.title} actions={quickActions(hasNewSms)} />
-          <StatCardRow
-            items={[
-              { label: copy.currentBalance, value: formatCurrency(currentBalance), variant: 'brand' },
-              {
-                label: primaryAccount.name,
-                value: formatCurrency(primaryAccount.balance),
-                caption: copy.cashBalance(formatCurrency(cashBalance)),
-              },
-            ]}
-          />
+          <QuickActionsGrid title={copy.quickActions.title} actions={actions} />
+          <StatCardRow items={balanceStats} />
           {budgetLimit > 0 ? (
             <BudgetProgressCard spent={totalExpense} limit={budgetLimit} periodLabel={periodLabel} />
           ) : null}

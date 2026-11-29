@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from './Text';
@@ -68,4 +68,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.background },
 });
 
-export default SelectField;
+export default memo(SelectField);

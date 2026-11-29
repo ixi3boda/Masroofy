@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import SectionHeader from '@components/molecules/SectionHeader';
 import TransactionItem, { TransactionItemProps } from '@components/organisms/TransactionItem';
@@ -30,4 +30,4 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
 });
 
-export default RecentTransactions;
+export default memo(RecentTransactions);

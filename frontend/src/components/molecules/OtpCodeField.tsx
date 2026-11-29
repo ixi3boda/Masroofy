@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { memo, useLayoutEffect, useRef } from 'react';
 import { StyleProp, StyleSheet, TextInputInstance, View, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -90,4 +90,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, width: '100%' },
 });
 
-export default OtpCodeField;
+export default memo(OtpCodeField);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import ActionChip, { ActionChipProps } from '@components/molecules/ActionChip';
 import SectionHeader from '@components/molecules/SectionHeader';
@@ -25,4 +25,4 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });
 
-export default ActionChipGroup;
+export default memo(ActionChipGroup);

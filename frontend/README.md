@@ -25,10 +25,13 @@ cd frontend
 npm install
 npx expo start          # then press w (web), a (Android) or i (iOS)
 npx expo lint           # lint
-npx tsc --noEmit --ignoreDeprecations 6.0   # typecheck
+npx tsc --noEmit        # typecheck
+npm test                # Jest: every screen opens, every Transactions / SMS button navigates, performance guards
 ```
 
-> The `--ignoreDeprecations 6.0` flag is needed until `baseUrl` is removed from `tsconfig.json` (deprecated in TypeScript 6). Three known type errors remain in `OtpDigitBox` / `OtpCodeField` (TextInput ref typing) — they don't affect runtime.
+> `tsconfig.json` sets `ignoreDeprecations: "6.0"` until `baseUrl` is removed (deprecated in TypeScript 6).
+>
+> Tests live in `__tests__/` (never in `src/app`, where every file is a route). `navigation.test.tsx` renders the real `src/app` with `expo-router/testing-library` on mock data; `performance.test.tsx` guards bundle size (per-icon Lucide imports) and re-renders (typing re-renders only the edited field, a tab switch renders its screen at most twice, an unchanged Home skips its sections); `router.test.ts` checks the double-tap guard.
 
 Always add packages with `npx expo install <package>` (keeps versions compatible with the Expo SDK).
 
@@ -42,9 +45,9 @@ Always add packages with `npx expo install <package>` (keeps versions compatible
 
 Verification / password-reset code everywhere: **`123456`**. These live in `src/mocks/data/authAccounts.ts`.
 
-### Transactions is partly closed for now
+### Transactions on the real API
 
-Only adding is open: Add Transaction and the **+** button (Home and Bank Messages) work. The rest is visible but unclickable (Home: View All, recent transactions; Bank Messages: View existing transaction). SMS is open. Switches live in `src/constants/features.ts` (`addTransaction`, `transactions`); the Transactions guide below assumes both are open.
+Every Transactions and SMS button is live. On `EXPO_PUBLIC_TRANSACTIONS_SOURCE=api` the backend can only add, so the list holds what was saved in this session: a Home recent transaction saved earlier opens and steps straight back, and edit / delete show an error until those APIs exist.
 
 ### Transactions (mock mode)
 
@@ -208,7 +211,7 @@ Screens only ever import from `src/services/*`. The service file decides where t
 
 6. **New endpoints for future screens:** add a new file in `src/services/` (e.g. `transactionsService.ts`) with its types in `src/types/`. Optionally add matching fake data in `src/mocks/` so the screen can be built and tested before the endpoint exists.
 
-7. **Verify:** `npx expo lint`, `npx tsc --noEmit`, then run through sign-up → verify → home, log in (right and wrong password) and the forgot-password flow.
+7. **Verify:** `npx expo lint`, `npx tsc --noEmit`, `npm test`, then run through sign-up → verify → home, log in (right and wrong password) and the forgot-password flow.
 
 ---
 

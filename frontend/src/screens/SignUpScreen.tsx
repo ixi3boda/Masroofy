@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -24,6 +24,8 @@ const copy = strings.auth.signUp;
 const { fields } = strings.common;
 const API_FIELDS: Record<string, FieldName> = { fullName: 'fullName', email: 'email', password: 'password' };
 
+const goToLogin = () => router.dismissTo(ROUTES.auth.login);
+
 const SignUpScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.auth.welcome);
   const [fullName, setFullName] = useState('');
@@ -37,12 +39,30 @@ const SignUpScreen: React.FC = () => {
 
   const canSubmit = fullName.trim().length > 0 && email.trim().length > 0 && password.length > 0 && agreed;
 
-  const setField = (field: FieldName, value: string) => {
-    if (field === 'fullName') setFullName(value);
-    if (field === 'email') setEmail(value);
-    if (field === 'password') setPassword(value);
-    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-  };
+  // Stable per-field handlers: typing in one field re-renders only that field.
+  const clearError = useCallback((field: FieldName) => setFieldErrors((prev) => ({ ...prev, [field]: undefined })), []);
+  const changeFullName = useCallback(
+    (value: string) => {
+      setFullName(value);
+      clearError('fullName');
+    },
+    [clearError],
+  );
+  const changeEmail = useCallback(
+    (value: string) => {
+      setEmail(value);
+      clearError('email');
+    },
+    [clearError],
+  );
+  const changePassword = useCallback(
+    (value: string) => {
+      setPassword(value);
+      clearError('password');
+    },
+    [clearError],
+  );
+  const toggleAgreed = useCallback(() => setAgreed((value) => !value), []);
 
   const handleSubmit = async () => {
     const errors: Partial<Record<FieldName, string>> = {
@@ -90,11 +110,7 @@ const SignUpScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} onPress={handleSubmit} loading={submitting} disabled={!canSubmit} />
-          <Button
-            title={copy.haveAccount}
-            variant="outline"
-            onPress={() => router.dismissTo(ROUTES.auth.login)}
-          />
+          <Button title={copy.haveAccount} variant="outline" onPress={goToLogin} />
         </>
       }
     >
@@ -107,7 +123,7 @@ const SignUpScreen: React.FC = () => {
         label={copy.fullNameLabel}
         placeholder={copy.fullNamePlaceholder}
         value={fullName}
-        onChangeText={(value) => setField('fullName', value)}
+        onChangeText={changeFullName}
         hasError={!!fieldErrors.fullName}
         errorMessage={fieldErrors.fullName}
         autoCapitalize="words"
@@ -116,7 +132,7 @@ const SignUpScreen: React.FC = () => {
         label={fields.emailLabel}
         placeholder={fields.emailPlaceholder}
         value={email}
-        onChangeText={(value) => setField('email', value)}
+        onChangeText={changeEmail}
         hasError={!!fieldErrors.email}
         errorMessage={fieldErrors.email}
         keyboardType="email-address"
@@ -126,7 +142,7 @@ const SignUpScreen: React.FC = () => {
         label={fields.passwordLabel}
         placeholder={copy.passwordPlaceholder}
         value={password}
-        onChangeText={(value) => setField('password', value)}
+        onChangeText={changePassword}
         hasError={!!fieldErrors.password}
         errorMessage={fieldErrors.password}
         secureTextEntry
@@ -138,7 +154,7 @@ const SignUpScreen: React.FC = () => {
         title={copy.consentTitle}
         description={copy.consentDescription}
         selected={agreed}
-        onPress={() => setAgreed((value) => !value)}
+        onPress={toggleAgreed}
       />
 
       {isMockSource('auth') ? (

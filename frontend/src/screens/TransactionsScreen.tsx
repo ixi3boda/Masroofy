@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -46,6 +46,11 @@ const TransactionsScreen: React.FC = () => {
     ({ expenses, income }) => (tab === 'income' || !expenses.length) && (tab === 'expense' || !income.length),
   );
 
+  const openFilters = useCallback(
+    () => router.push({ pathname: ROUTES.transactions.filters, params: { type: tab } }),
+    [tab],
+  );
+
   const isMock = isMockSource('transactions');
   const month = formatMonthYear(transactionService.getToday());
 
@@ -57,10 +62,7 @@ const TransactionsScreen: React.FC = () => {
       scrollKey={tab}
       footer={
         <>
-          <Button
-            title={copy.filters}
-            onPress={() => router.push({ pathname: ROUTES.transactions.filters, params: { type: tab } })}
-          />
+          <Button title={copy.filters} onPress={openFilters} />
           {/* Insights (section 08) has no screen yet, so this returns to where the list was opened from. */}
           <Button title={copy.backToInsights} variant="outline" onPress={goBack} />
         </>

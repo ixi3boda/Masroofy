@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import Icon, { IconName } from './Icon';
@@ -38,4 +38,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
 });
 
-export default IconButton;
+export default memo(IconButton);

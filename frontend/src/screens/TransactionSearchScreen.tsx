@@ -23,6 +23,8 @@ import { groupByDay, searchTransactions } from '@/utils/transactions';
 const copy = strings.transactions.search;
 
 const backToList = () => router.dismissTo(ROUTES.transactions.list);
+// One element for every render, so the memoized Input doesn't re-render for a new icon.
+const searchIcon = <Icon name="search" />;
 
 /** 03-17 · Search: recent searches until something is typed, then live results. */
 const TransactionSearchScreen: React.FC = () => {
@@ -43,6 +45,8 @@ const TransactionSearchScreen: React.FC = () => {
     [term],
   );
 
+  const clear = useCallback(() => setQuery(''), []);
+
   const rememberSearch = () => {
     if (results.length > 0) transactionService.addRecentSearch(term);
   };
@@ -55,14 +59,14 @@ const TransactionSearchScreen: React.FC = () => {
     >
       <Input
         placeholder={copy.placeholder}
-        leftIcon={<Icon name="search" />}
+        leftIcon={searchIcon}
         value={query}
         onChangeText={setQuery}
         returnKeyType="search"
         onSubmitEditing={rememberSearch}
         autoFocus
       />
-      <Button title={copy.clear} variant="outline" onPress={() => setQuery('')} />
+      <Button title={copy.clear} variant="outline" onPress={clear} />
 
       {term ? (
         <>

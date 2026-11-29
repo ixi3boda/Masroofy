@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -43,4 +43,4 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
 });
 
-export default BudgetProgressCard;
+export default memo(BudgetProgressCard);

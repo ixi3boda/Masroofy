@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import StatCard, { StatCardProps } from '@components/molecules/StatCard';
 
@@ -19,4 +19,4 @@ const styles = StyleSheet.create({
   row: { width: '100%', flexDirection: 'row', gap: 16 },
 });
 
-export default StatCardRow;
+export default memo(StatCardRow);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { colors } from '@theme/index';
@@ -26,6 +26,9 @@ const { fields } = strings.common;
 const demoAccount = MOCK_TEST_ACCOUNTS[0];
 const API_FIELDS: Record<string, FieldName> = { email: 'email', password: 'password' };
 
+const goToSignUp = () => router.dismissTo(ROUTES.auth.signUp);
+const openForgotPassword = () => router.push(ROUTES.auth.forgotPassword);
+
 /** Param: `email`, to pre-fill the field (e.g. after verifying the email). */
 const LoginScreen: React.FC = () => {
   const { email: initialEmail = '' } = useLocalSearchParams<{ email?: string }>();
@@ -37,11 +40,22 @@ const LoginScreen: React.FC = () => {
   const signIn = useSessionStore((state) => state.signIn);
   const goBack = useGoBack(ROUTES.auth.welcome);
 
-  const setField = (field: FieldName, value: string) => {
-    if (field === 'email') setEmail(value);
-    if (field === 'password') setPassword(value);
-    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-  };
+  // Stable per-field handlers: typing in one field re-renders only that field.
+  const clearError = useCallback((field: FieldName) => setFieldErrors((prev) => ({ ...prev, [field]: undefined })), []);
+  const changeEmail = useCallback(
+    (value: string) => {
+      setEmail(value);
+      clearError('email');
+    },
+    [clearError],
+  );
+  const changePassword = useCallback(
+    (value: string) => {
+      setPassword(value);
+      clearError('password');
+    },
+    [clearError],
+  );
 
   const handleSubmit = async () => {
     const errors: Partial<Record<FieldName, string>> = {
@@ -76,11 +90,7 @@ const LoginScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} onPress={handleSubmit} loading={submitting} disabled={!email || !password} />
-          <Button
-            title={copy.createAccount}
-            variant="outline"
-            onPress={() => router.dismissTo(ROUTES.auth.signUp)}
-          />
+          <Button title={copy.createAccount} variant="outline" onPress={goToSignUp} />
         </>
       }
     >
@@ -96,7 +106,7 @@ const LoginScreen: React.FC = () => {
         label={fields.emailLabel}
         placeholder={fields.emailPlaceholder}
         value={email}
-        onChangeText={(value) => setField('email', value)}
+        onChangeText={changeEmail}
         hasError={!!fieldErrors.email}
         errorMessage={fieldErrors.email}
         keyboardType="email-address"
@@ -106,7 +116,7 @@ const LoginScreen: React.FC = () => {
         label={fields.passwordLabel}
         placeholder={copy.passwordPlaceholder}
         value={password}
-        onChangeText={(value) => setField('password', value)}
+        onChangeText={changePassword}
         hasError={!!fieldErrors.password}
         errorMessage={fieldErrors.password}
         secureTextEntry
@@ -120,7 +130,7 @@ const LoginScreen: React.FC = () => {
         title={copy.forgotPassword}
         variant="link"
         size="sm"
-        onPress={() => router.push(ROUTES.auth.forgotPassword)}
+        onPress={openForgotPassword}
         style={styles.forgotPassword}
       />
 

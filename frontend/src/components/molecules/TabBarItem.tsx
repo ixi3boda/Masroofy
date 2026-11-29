@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -38,4 +38,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
 });
 
-export default TabBarItem;
+export default memo(TabBarItem);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -39,7 +39,6 @@ const SmsClassifyWithdrawalScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.sms.messages);
   const setDraft = useSmsReviewStore((state) => state.setDraft);
   const accounts = smsService.getTrackingAccounts();
-  const accountOptions = accounts.map((account) => ({ value: account.id, title: account.label }));
 
   const [classification, setClassification] = useState<Classification | null>(null);
   const [amount, setAmount] = useState(() => (message ? String(message.amount) : ''));
@@ -48,25 +47,39 @@ const SmsClassifyWithdrawalScreen: React.FC = () => {
   const [openPicker, setOpenPicker] = useState<Picker | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  // Stable handlers and options: typing the amount re-renders that field, not the pickers.
+  const accountOptions = useMemo(
+    () => accounts.map((account) => ({ value: account.id, title: account.label })),
+    [accounts],
+  );
+  const destinationOptions = useMemo(
+    () => accountOptions.filter((option) => option.value !== sourceId),
+    [accountOptions, sourceId],
+  );
+  const toggleSourcePicker = useCallback(
+    () => setOpenPicker((current) => (current === 'source' ? null : 'source')),
+    [],
+  );
+  const toggleDestinationPicker = useCallback(
+    () => setOpenPicker((current) => (current === 'destination' ? null : 'destination')),
+    [],
+  );
+  const chooseSource = useCallback((value: string) => {
+    setSourceId(value);
+    // Money cannot move into the account it left.
+    setDestinationId((current) => (current === value ? null : current));
+    setOpenPicker(null);
+  }, []);
+  const chooseDestination = useCallback((value: string) => {
+    setDestinationId(value);
+    setOpenPicker(null);
+  }, []);
+
   if (!message) return <Redirect href={ROUTES.sms.messages} />;
 
   const source = accounts.find((account) => account.id === sourceId);
   const destination = accounts.find((account) => account.id === destinationId);
   const parsedAmount = parseAmount(amount);
-
-  const togglePicker = (picker: Picker) => setOpenPicker((current) => (current === picker ? null : picker));
-
-  const chooseSource = (value: string) => {
-    setSourceId(value);
-    // Money cannot move into the account it left.
-    if (value === destinationId) setDestinationId(null);
-    setOpenPicker(null);
-  };
-
-  const chooseDestination = (value: string) => {
-    setDestinationId(value);
-    setOpenPicker(null);
-  };
 
   const submit = () => {
     setSubmitted(true);
@@ -130,7 +143,7 @@ const SmsClassifyWithdrawalScreen: React.FC = () => {
         label={copy.sourceLabel}
         value={source?.label}
         placeholder={copy.sourcePlaceholder(message.cardLast4 ? review.cardSource(message.cardLast4) : message.bank)}
-        onPress={() => togglePicker('source')}
+        onPress={toggleSourcePicker}
         hasError={submitted && !source}
       />
       {openPicker === 'source' ? <OptionList options={accountOptions} value={sourceId} onChange={chooseSource} /> : null}
@@ -139,15 +152,11 @@ const SmsClassifyWithdrawalScreen: React.FC = () => {
         label={copy.destinationLabel}
         value={destination?.label}
         placeholder={copy.destinationPlaceholder}
-        onPress={() => togglePicker('destination')}
+        onPress={toggleDestinationPicker}
         hasError={submitted && !destination}
       />
       {openPicker === 'destination' ? (
-        <OptionList
-          options={accountOptions.filter((option) => option.value !== sourceId)}
-          value={destinationId}
-          onChange={chooseDestination}
-        />
+        <OptionList options={destinationOptions} value={destinationId} onChange={chooseDestination} />
       ) : null}
       {submitted && (!source || !destination) ? <FeedbackBanner tone="error" title={review.errors.account} /> : null}
 

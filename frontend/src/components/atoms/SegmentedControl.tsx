@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { memo, useLayoutEffect, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -130,4 +130,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SegmentedControl;
+export default memo(SegmentedControl) as typeof SegmentedControl;

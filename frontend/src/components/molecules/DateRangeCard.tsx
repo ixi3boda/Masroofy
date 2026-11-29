@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import AppText from '@components/atoms/Text';
 import Card from '@components/atoms/Card';
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
   card: { gap: 16 },
 });
 
-export default DateRangeCard;
+export default memo(DateRangeCard);

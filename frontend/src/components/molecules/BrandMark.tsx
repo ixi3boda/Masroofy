@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -28,4 +28,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BrandMark;
+export default memo(BrandMark);

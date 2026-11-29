@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { useTransactionDraft } from '@/hooks/useTransactionDraft';
 import { ROUTES } from '@/navigation/routes';
@@ -24,6 +24,9 @@ interface TransactionFormOptions {
   transaction?: Transaction;
 }
 
+/** One object for "no errors", so an unchanged form passes the memoized fields the same value. */
+const NO_ERRORS: TransactionDraftErrors = {};
+
 /** The server's field errors as form errors, when every one of them belongs to a form field. */
 const serverFieldErrors = (error: unknown, type: TransactionType) =>
   isApiError(error, 'VALIDATION_FAILED') ? toDraftErrors(error.fieldErrors, type) : null;
@@ -42,11 +45,20 @@ export const useTransactionForm = ({ type, transaction }: TransactionFormOptions
 
   // A record saved without an account may stay without one.
   const accountRequired = !transaction || !!transaction.accountId;
-  const parsed = parseTransactionDraft(draft, type, accountRequired, transactionService.getToday());
+  const parsed = useMemo(
+    () => parseTransactionDraft(draft, type, accountRequired, transactionService.getToday()),
+    [draft, type, accountRequired],
+  );
   const outcome = outcomes[key];
   const fromServer = serverErrors[key]?.draft === draft ? serverErrors[key]?.errors : undefined;
   const errors: TransactionDraftErrors =
-    outcome === 'invalid' ? ('errors' in parsed ? parsed.errors : (fromServer ?? {})) : {};
+    outcome === 'invalid' ? ('errors' in parsed ? parsed.errors : (fromServer ?? NO_ERRORS)) : NO_ERRORS;
+  // A reload replaces the service's list, so its identity says when the options change.
+  const trackingAccounts = transactionService.getAccounts();
+  const accounts = useMemo(
+    () => trackingAccounts.map(({ id, label }) => ({ value: id, title: label })),
+    [trackingAccounts],
+  );
   const setOutcome = (value?: Outcome) => setOutcomes((current) => ({ ...current, [key]: value }));
 
   /** Resolves with the saved record, or with nothing when it wasn't saved or the form was left meanwhile. */
@@ -81,11 +93,14 @@ export const useTransactionForm = ({ type, transaction }: TransactionFormOptions
     }
   };
 
-  const pickCategory = () =>
-    router.push({
-      pathname: ROUTES.transactions.category,
-      params: transaction ? { type, id: transaction.id } : { type },
-    });
+  const pickCategory = useCallback(
+    () =>
+      router.push({
+        pathname: ROUTES.transactions.category,
+        params: transaction ? { type, id: transaction.id } : { type },
+      }),
+    [type, transaction],
+  );
 
   return {
     /** Spread onto `TransactionForm`. */
@@ -93,7 +108,7 @@ export const useTransactionForm = ({ type, transaction }: TransactionFormOptions
       type,
       draft,
       errors,
-      accounts: transactionService.getAccounts().map(({ id, label }) => ({ value: id, title: label })),
+      accounts,
       onChange: update,
       onPickCategory: pickCategory,
     },

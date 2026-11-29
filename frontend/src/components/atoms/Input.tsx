@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { memo, useState, ReactNode } from 'react';
 import {
   KeyboardTypeOptions,
   ReturnKeyTypeOptions,
@@ -119,4 +119,4 @@ const styles = StyleSheet.create({
   sideIcon: { alignItems: 'center', justifyContent: 'center' },
 });
 
-export default Input;
+export default memo(Input);

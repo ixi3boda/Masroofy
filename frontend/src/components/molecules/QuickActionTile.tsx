@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { radii } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -41,4 +41,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default QuickActionTile;
+export default memo(QuickActionTile);

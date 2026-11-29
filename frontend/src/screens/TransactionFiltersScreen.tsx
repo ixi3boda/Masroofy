@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { colors } from '@theme/index';
@@ -25,11 +25,17 @@ const copy = shared.filters;
 const TYPES = ['all', 'expense', 'income'] as const satisfies readonly TransactionTypeFilter[];
 const TYPE_OPTIONS = TYPES.map((value) => ({ value, label: shared.types[value] }));
 
+const toCategoryOption = (value: TransactionFilters['category']) => ({
+  value,
+  title: value === 'all' ? copy.allCategories : strings.categories[value],
+});
+
 /** 03-02 · Filter Transactions: date range, type, category and account. Nothing changes until Apply. */
 const TransactionFiltersScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.transactions.list);
   const params = useLocalSearchParams<{ type?: string }>();
-  const { filters, applyFilters, clearFilters } = useTransactionFilterStore();
+  // Only the starting values come from the store: no subscription, so applying doesn't re-render the form.
+  const [filters] = useState(() => useTransactionFilterStore.getState().filters);
   const today = transactionService.getToday();
 
   const [from, setFrom] = useState(() => formatDate(filters?.from ?? `${today.slice(0, 7)}-01`));
@@ -47,32 +53,43 @@ const TransactionFiltersScreen: React.FC = () => {
   const rangeReversed = !!fromDate && !!toDate && fromDate > toDate;
 
   // Collapsed, the list is the chosen (or first) category + All, as in the design; the rest are one tap away.
-  const available = type === 'all' ? [...CATEGORIES.expense, ...CATEGORIES.income] : CATEGORIES[type];
+  const available = useMemo(
+    () => (type === 'all' ? [...CATEGORIES.expense, ...CATEGORIES.income] : CATEGORIES[type]),
+    [type],
+  );
   const featured = category === 'all' ? available[0] : category;
   const others = available.filter((value) => value !== featured);
-  const toOption = (value: TransactionFilters['category']) => ({
-    value,
-    title: value === 'all' ? copy.allCategories : strings.categories[value],
-  });
-  const categoryOptions = showAllCategories
-    ? ['all' as const, ...new Set([featured, ...available])].map(toOption)
-    : [featured, 'all' as const].map(toOption);
+  const categoryOptions = useMemo(
+    () =>
+      showAllCategories
+        ? ['all' as const, ...new Set([featured, ...available])].map(toCategoryOption)
+        : [featured, 'all' as const].map(toCategoryOption),
+    [showAllCategories, featured, available],
+  );
+  const accountOptions = useMemo(
+    () => [
+      { value: 'all', title: shared.allAccounts },
+      ...transactionService.getAccounts().map(({ id, label }) => ({ value: id, title: label })),
+    ],
+    [],
+  );
 
-  const chooseCategory = (value: TransactionFilters['category']) => {
+  const chooseCategory = useCallback((value: TransactionFilters['category']) => {
     setCategory(value);
     setShowAllCategories(false);
-  };
+  }, []);
+  const showCategories = useCallback(() => setShowAllCategories(true), []);
 
   const apply = () => {
     setSubmitted(true);
     if (!fromDate || !toDate || rangeReversed) return;
-    applyFilters({ from: fromDate, to: toDate, type, category, accountId });
+    useTransactionFilterStore.getState().applyFilters({ from: fromDate, to: toDate, type, category, accountId });
     // Returns to the results when editing them, otherwise takes this form's place.
     router.dismissTo(ROUTES.transactions.filtered);
   };
 
   const clear = () => {
-    clearFilters();
+    useTransactionFilterStore.getState().clearFilters();
     router.dismissTo(ROUTES.transactions.list);
   };
 
@@ -114,7 +131,7 @@ const TransactionFiltersScreen: React.FC = () => {
             title={copy.showCategories}
             variant="link"
             size="sm"
-            onPress={() => setShowAllCategories(true)}
+            onPress={showCategories}
             style={styles.showCategories}
           />
         </>
@@ -122,10 +139,7 @@ const TransactionFiltersScreen: React.FC = () => {
 
       <SectionHeader title={shared.account} />
       <OptionList
-        options={[
-          { value: 'all', title: shared.allAccounts },
-          ...transactionService.getAccounts().map(({ id, label }) => ({ value: id, title: label })),
-        ]}
+        options={accountOptions}
         value={accountId}
         onChange={setAccountId}
       />

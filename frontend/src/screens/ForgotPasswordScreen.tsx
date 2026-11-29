@@ -19,6 +19,8 @@ import { useGoBack } from '@/hooks/useBackNavigation';
 const copy = strings.auth.forgotPassword;
 const { fields } = strings.common;
 
+const goToLogin = () => router.dismissTo(ROUTES.auth.login);
+
 const ForgotPasswordScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
@@ -61,11 +63,7 @@ const ForgotPasswordScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} onPress={handleSubmit} loading={submitting} disabled={!email} />
-          <Button
-            title={strings.common.backToLogin}
-            variant="outline"
-            onPress={() => router.dismissTo(ROUTES.auth.login)}
-          />
+          <Button title={strings.common.backToLogin} variant="outline" onPress={goToLogin} />
         </>
       }
     >

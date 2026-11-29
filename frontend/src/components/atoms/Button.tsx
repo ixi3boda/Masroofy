@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   ActivityIndicator,
   StyleProp,
@@ -123,4 +123,4 @@ const VARIANT_STYLE: Record<Exclude<ButtonVariant, 'primary'>, StyleProp<ViewSty
   dangerLink: undefined,
 };
 
-export default Button;
+export default memo(Button);

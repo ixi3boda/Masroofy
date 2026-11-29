@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors } from '@theme/index';
 import Icon from './Icon';
@@ -30,4 +30,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Radio;
+export default memo(Radio);

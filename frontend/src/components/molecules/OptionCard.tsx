@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -72,4 +72,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
 });
 
-export default OptionCard;
+export default memo(OptionCard);

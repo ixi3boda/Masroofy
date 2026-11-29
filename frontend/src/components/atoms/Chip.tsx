@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors, radii } from '@theme/index';
 import AppText from './Text';
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Chip;
+export default memo(Chip);

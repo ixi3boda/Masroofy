@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -54,6 +54,31 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
   const [openPicker, setOpenPicker] = useState<Picker | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  // Stable handlers and options: typing in a field re-renders that field, not the pickers and checks.
+  const accountOptions = useMemo(
+    () => accounts.map((candidate) => ({ value: candidate.id, title: candidate.label })),
+    [accounts],
+  );
+  const toggleCategoryPicker = useCallback(
+    () => setOpenPicker((current) => (current === 'category' ? null : 'category')),
+    [],
+  );
+  const toggleAccountPicker = useCallback(
+    () => setOpenPicker((current) => (current === 'account' ? null : 'account')),
+    [],
+  );
+  const chooseCategory = useCallback((value: TransactionCategory) => {
+    setCategory(value);
+    setCategoryConfirmed(true);
+    setOpenPicker(null);
+  }, []);
+  const chooseAccount = useCallback((value: string) => {
+    setAccountId(value);
+    setOpenPicker(null);
+  }, []);
+  const toggleDetailsChecked = useCallback(() => setDetailsChecked((value) => !value), []);
+  const toggleAccountChecked = useCallback(() => setAccountChecked((value) => !value), []);
+
   if (!message) return <Redirect href={ROUTES.sms.messages} />;
 
   const account = accounts.find((candidate) => candidate.id === accountId);
@@ -68,19 +93,6 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
     checks: !detailsChecked || !accountChecked,
   };
   const showError = (field: keyof typeof invalid) => submitted && invalid[field];
-
-  const togglePicker = (picker: Picker) => setOpenPicker((current) => (current === picker ? null : picker));
-
-  const chooseCategory = (value: TransactionCategory) => {
-    setCategory(value);
-    setCategoryConfirmed(true);
-    setOpenPicker(null);
-  };
-
-  const chooseAccount = (value: string) => {
-    setAccountId(value);
-    setOpenPicker(null);
-  };
 
   const submit = () => {
     setSubmitted(true);
@@ -165,7 +177,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         label={copy.categoryLabel}
         value={categoryValue}
         placeholder={copy.categoryPlaceholder}
-        onPress={() => togglePicker('category')}
+        onPress={toggleCategoryPicker}
         hasError={showError('category')}
       />
       {openPicker === 'category' ? (
@@ -177,15 +189,11 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         label={copy.accountLabel}
         value={account?.label}
         placeholder={copy.accountPlaceholder}
-        onPress={() => togglePicker('account')}
+        onPress={toggleAccountPicker}
         hasError={showError('account')}
       />
       {openPicker === 'account' ? (
-        <OptionList
-          options={accounts.map((candidate) => ({ value: candidate.id, title: candidate.label }))}
-          value={accountId}
-          onChange={chooseAccount}
-        />
+        <OptionList options={accountOptions} value={accountId} onChange={chooseAccount} />
       ) : null}
       {showError('account') ? <FeedbackBanner tone="error" title={review.errors.account} /> : null}
 
@@ -193,13 +201,13 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         kind="checkbox"
         title={copy.checkDetails}
         selected={detailsChecked}
-        onPress={() => setDetailsChecked((value) => !value)}
+        onPress={toggleDetailsChecked}
       />
       <OptionCard
         kind="checkbox"
         title={copy.checkAccount}
         selected={accountChecked}
-        onPress={() => setAccountChecked((value) => !value)}
+        onPress={toggleAccountChecked}
       />
       {showError('checks') ? <FeedbackBanner tone="error" title={copy.checksRequired} /> : null}
 
