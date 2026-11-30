@@ -112,6 +112,12 @@ class ExpenseDraft(BaseModel):
     # Debug helpers (safe for the app to ignore).
     category_candidates: list[dict[str, Any]] = Field(default_factory=list)
     field_sources: dict[str, str] = Field(default_factory=dict)
+    # Several expenses in one recording ("200 at Carrefour and 50 on Uber").
+    # The top-level fields above are the FIRST expense, so older clients keep working.
+    # `items` lists EVERY expense found (at least one) as a full draft of its own:
+    # the app shows each one and confirms them one by one (POST /confirm with that item as `draft`).
+    expense_count: int = 1
+    items: list["ExpenseDraft"] = Field(default_factory=list)
 
     @field_validator("amount", mode="before")
     @classmethod

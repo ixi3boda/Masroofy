@@ -61,8 +61,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<ErrorResponse> voiceServiceUnavailable(ResourceAccessException e) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "voice_service_unavailable",
-                "The voice service is not running or did not answer in time. Start it with: "
-                        + "uvicorn voice_expense.api:app --host 127.0.0.1 --port 8000");
+                "The voice service is not running or did not answer in time. "
+                        + "Check that it is up and that VOICE_SERVICE_URL points to it.");
     }
 
     @ExceptionHandler(RestClientException.class)

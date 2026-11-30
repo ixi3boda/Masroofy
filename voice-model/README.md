@@ -57,9 +57,9 @@ Google Colab (GPU, `large-v3`, public demo link): see **docs/COLAB.md**.
 | Draft → review → confirm | `schemas.py`, `storage.py` | per-field confidence + `needs_review`; only confirmed items go to SQLite, with the fields the user corrected |
 | Interfaces | `cli.py`, `api.py`, `gradio_app.py` | terminal, REST API for the mobile app, browser demo with microphone |
 | Evaluation | `eval/` | 100 labeled phrases (30 Arabic, 30 English, 30 mixed, 10 Franco) + 30 unseen ones, TTS audio generator, recorder, metrics + Markdown report |
-| Tests | `tests/`, `scripts/smoke_test.py` | 260+ offline tests and a 10-second smoke test |
+| Tests | `tests/`, `scripts/smoke_test.py` | 320+ offline tests and a 10-second smoke test |
 
-Data you can edit without code: `voice_expense/data/merchants.json` (89 merchants with Latin/Arabic/Franco
+Data you can edit without code: `voice_expense/data/merchants.json` (100 merchants with Latin/Arabic/Franco
 aliases) and `voice_expense/data/categories.json` (18 categories with keywords).
 
 ## Using it from Python
@@ -83,6 +83,27 @@ Copy `.env.example` to `.env`. Everything has a safe default; the most useful se
 | `ASR_LANGUAGE` | `ar` | forcing Arabic works better for Egyptian/mixed speech; `auto` to compare |
 | `EXTRACTOR_MODE` | `hybrid` | `rules`, `llm`, `hybrid` (rules first, LLM only when unsure) |
 | `LLM_PROVIDER` | `none` | `anthropic` or `openai_compatible` |
+| `MULTI_EXPENSE` | `1` | split one recording with several expenses into one draft each (see below) |
+| `ASR_PRELOAD` | `1` | load Whisper when the API/demo starts, so the first recording is not ~8 s slower |
+| `WHISPER_BEAM_SIZE` / `WHISPER_CPU_THREADS` | `5` / `0` | decoding speed knobs; the defaults were fastest on a 4-core laptop |
+
+### Several expenses in one recording
+
+"دفعت 200 جنيه في كارفور و 50 جنيه في أوبر امبارح" gives **two** drafts. Every parse response has
+`expense_count` and `items` (each item is a full draft that can be sent to `POST /v1/expenses/confirm`
+on its own). The top-level fields are still the first expense, so older clients keep working.
+Things said once (a date like "امبارح", a currency, "كاش") are copied to the expenses that did not say
+them. A connector inside one number ("ألف و خمسمية", "two hundred and fifty") or between items with one
+price ("عيش وجبنة بـ 45") does not split.
+
+### Speed on a laptop CPU (i7-8550U, 3–5 s clips)
+
+| model | seconds per clip |
+|---|---|
+| `small` (default) | ~3 |
+| `large-v3-turbo` | ~16–18, with no visible accuracy gain on our synthetic clips |
+
+Use bigger models on a GPU (see docs/COLAB.md) or the `openai_api` backend.
 
 ### Optional LLM
 
@@ -97,18 +118,21 @@ warning in the draft and the rule-based result — never a crash.
 
 ## Measured results (text mode, rules only)
 
-Measured on 2026-11-23 (Python 3.13, 2-core CPU, no GPU). Reproduce with
+Measured on 2026-11-30 (Python 3.14, 8-core CPU, no GPU). Reproduce with
 `python eval/evaluate.py --mode text --extractor rules`.
 
 | dataset | n | amount | merchant | category | date | full-record exact match | avg fields to fix | mean / p95 latency |
 |---|---|---|---|---|---|---|---|---|
-| `phrases.jsonl` (main) | 100 | 100% | 100% | 100% | 100% | 100% | 0.00 | 0.6 / 1.1 ms |
-| `challenge_unseen.jsonl` | 30 | 100% | 93.3% | 96.7% | 100% | 90% | 0.10 | 0.8 / 1.6 ms |
+| `phrases.jsonl` (main) | 100 | 100% | 100% | 100% | 100% | 100% | 0.00 | 0.6 / 0.9 ms |
+| `challenge_unseen.jsonl` | 30 | 100% | 100% | 100% | 100% | 100% (was 90% on 2026-11-23) | 0.00 | 0.7 / 1.2 ms |
 
 **Read these numbers carefully.** The main dataset was written together with the rules, so 100% shows
 that the rules cover the designed cases — it is an upper bound, not real-world accuracy. The 30
-challenge phrases were written afterwards and never used for tuning; the misses there (an unknown
-restaurant, a mall not in the gazetteer, "electricity card top-up") are the kind of errors to expect.
+challenge phrases were written afterwards; the first run gave 90% (misses: an unknown restaurant, a
+mall not in the gazetteer, "electricity card top-up"). Those misses led to general fixes on 2026-11-30
+(venue-word merchant pattern, malls, more keywords), so **the challenge set is no longer unseen
+either** and its 100% is also an upper bound. A new held-out set (ideally real user sentences) is
+needed for an honest number.
 Audio numbers (WER/CER, end-to-end accuracy, Whisper latency) have not been measured yet: run
 step 8 and record real voices (docs/TESTING_GUIDE.md). See docs/LIMITATIONS.md.
 

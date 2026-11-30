@@ -27,7 +27,7 @@ Every place where the brief left a choice open, what we chose and why.
 - No date mentioned → the reference date, confidence 0.7 (not flagged: most people log expenses the same day).
 
 ## Merchants
-- **Gazetteer of 89 merchants** with Latin, Arabic-script and Franco aliases. Matching uses normalized, folded tokens; the first word may carry an attached prefix (فأوبر, بالفيزا, لوي).
+- **Gazetteer of 100 merchants** with Latin, Arabic-script and Franco aliases. Matching uses normalized, folded tokens; the first word may carry an attached prefix (فأوبر, بالفيزا, لوي).
 - **Ambiguous aliases** (words that are also normal words: we/وي, total, orange, noon/نون, طلبات, كريم, سعودي, شاهد, فوري, مترو...) need a preposition right before them or a context word nearby. "Strict" ones (we, total, orange, noon, mobil, booking) need the context word right next to them or a specific preposition; "Total"/"Mobil" also match when capitalised mid-sentence after a preposition.
 - **"مترو" = Metro Market, "المترو" = Cairo Metro** (as the brief says). English "metro" = Cairo Metro.
 - **Fuzzy matching** (similarity ≥ 88) only for words of 3+ letters in the same script, never for stop words, category words, date words or pay verbs. Confidence 0.7.

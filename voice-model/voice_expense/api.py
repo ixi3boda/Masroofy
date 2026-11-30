@@ -13,11 +13,13 @@ See docs/API.md for examples.
 """
 from __future__ import annotations
 
+import logging
 import os
 import tempfile
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, AsyncIterator, Optional
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -28,12 +30,15 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__
-from .asr import SUPPORTED_EXTENSIONS, AudioValidationError, describe_backend
+from .asr import SUPPORTED_EXTENSIONS, AudioValidationError, describe_backend, preload
 from .config import get_settings, resolve_now
 from .extractor import get_llm
 from .pipeline import process_audio, process_text
 from .schemas import ConfirmedTransaction, ConfirmRequest, ErrorResponse, ExpenseDraft, ParseTextRequest
 from .storage import correction_stats, list_transactions, save_confirmed
+
+
+logger = logging.getLogger("voice_expense.api")
 
 
 class APIError(Exception):
@@ -51,7 +56,15 @@ _ERRORS: dict[int | str, dict[str, Any]] = {
     422: {"model": ErrorResponse, "description": "Validation error"},
 }
 
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Load Whisper in the background at start-up so the first recording is not slow.
+    preload()
+    yield
+
+
 app = FastAPI(
+    lifespan=_lifespan,
     title="Voice Expense Pipeline API",
     version=__version__,
     description=(
@@ -59,13 +72,15 @@ app = FastAPI(
         "The user reviews the draft and confirms it; only confirmed transactions are saved."
     ),
 )
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # development only; restrict to the app's origin in production
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_cors_origins = [o.strip() for o in get_settings().cors_allowed_origins.split(",") if o.strip()]
+if _cors_origins:  # CORS_ALLOWED_ORIGINS="" turns it off (backend-only deployments)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_cors_origins,
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 @app.exception_handler(APIError)
@@ -90,7 +105,9 @@ async def _http_handler(request: Request, exc: StarletteHTTPException) -> JSONRe
 
 @app.exception_handler(Exception)
 async def _unexpected_handler(request: Request, exc: Exception) -> JSONResponse:
-    return JSONResponse(status_code=500, content={"error_code": "internal_error", "message": f"{type(exc).__name__}: {exc}"})
+    # Full details go to the server log; the client gets no internals (paths, SQL, keys...).
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"error_code": "internal_error", "message": "Unexpected server error"})
 
 
 def _parse_reference(value: Optional[str | datetime]) -> datetime:

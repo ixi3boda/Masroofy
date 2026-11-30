@@ -1,5 +1,35 @@
 # Changes
 
+## 1.2.0 — voice model accuracy
+
+Found by probing the rule extractor with ~60 new phrasings it was not written for.
+
+**Amounts (these were confident mistakes, not flagged for review)**
+- "نص مليون" / "ربع مليون" / "half a million" gave 1,000,000; now 500,000 / 250,000 / 500,000.
+  A fraction word at the start of a number now multiplies the scale word after it.
+- "تلت مية" (Whisper's split of "تلتمية") gave 100 and "تلت تلاف" gave 1000; now 300 and 3000.
+  "ربع مية" / "ربع تلاف" are 400 / 4000. "تلت" alone ("تلت الفلوس") is still not a number.
+- "دفعت 50 قرش" found no amount; now 0.50.
+
+**Merchants**
+- Shops not in the gazetteer are found after a venue word or a name marker: "مطعم أبو شقرة",
+  "صيدلية X", "مول X", "محل اسمه X", "a cafe called X". The venue word also gives the category.
+  These are always flagged for review. Descriptors ("مطعم كبير") are not taken as names.
+- 11 malls added (City Stars, Mall of Egypt, Mall of Arabia, Cairo Festival City, City Centre Almaza
+  and Alexandria, San Stefano, Green Plaza, Arkan, Point 90, Downtown Katameya): 100 merchants.
+
+**Dates**
+- "on the first of the month", "the 5th of this month", "أول الشهر", "أول الشهر اللي فات".
+  "the first of the month" used to become the merchant "First" with today's date.
+
+**Categories and review flags**
+- Keywords: eating verbs (اكلت، اتغديت، اتعشيت، فطرت) → food; electricity card / top-up / prepaid meter → bills; "طيران", "تذكرة طيران", flight ticket → travel.
+- When two categories tie and only the built-in priority picks one, the category is now flagged for
+  review (confidence 0.55 instead of 0.65).
+
+**Results:** challenge set 90% → 100% full-record match (no longer a held-out set, see README);
+main set unchanged at 100%; 34 new tests (327 total).
+
 ## 1.1.0
 
 **Complete backend that saves transactions in PostgreSQL**

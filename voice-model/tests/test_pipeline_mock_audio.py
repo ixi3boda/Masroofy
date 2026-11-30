@@ -115,9 +115,10 @@ def _fake_faster_whisper(fail_on_load: bool = False):  # type: ignore[no-untyped
                 raise RuntimeError("cannot download model: no internet")
             calls["init"] = (size, device, compute_type)
 
-        def transcribe(self, path: str, language=None, beam_size=5, vad_filter=False, initial_prompt=None):  # type: ignore[no-untyped-def]
+        def transcribe(self, path: str, language=None, beam_size=5, vad_filter=False, initial_prompt=None,  # type: ignore[no-untyped-def]
+                       **kwargs):
             calls["transcribe"] = {"language": language, "beam_size": beam_size, "vad_filter": vad_filter,
-                                   "initial_prompt": initial_prompt}
+                                   "initial_prompt": initial_prompt, **kwargs}
             return iter([_Seg(0.0, 0.5, " دفعت 150 جنيه في Uber امبارح")]), _Info()
 
     mod.WhisperModel = WhisperModel  # type: ignore[attr-defined]
@@ -138,6 +139,7 @@ def test_faster_whisper_backend(monkeypatch, audio_fixtures, now) -> None:
     assert calls["init"][2] in ("int8", "float16")
     assert calls["transcribe"]["language"] == "ar" and calls["transcribe"]["vad_filter"] is True
     assert calls["transcribe"]["beam_size"] == 5 and "Uber" in calls["transcribe"]["initial_prompt"]
+    assert calls["transcribe"]["condition_on_previous_text"] is False
     assert any("faster_whisper" in w for w in d.warnings)
 
 

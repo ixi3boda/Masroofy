@@ -49,7 +49,7 @@
 | `numbers.py` | digits, English/Arabic number words, fractions, choosing the money amount | amounts are said in many ways and sentences have other numbers |
 | `currency.py` | currency words → ISO code + token spans | strongest clue for which number is money |
 | `dates.py` | relative/absolute dates and times with explicit `now` | deterministic tests; Egyptian conventions (d/m, weekdays) |
-| `merchants.py` | gazetteer (89 merchants, 3 scripts), ambiguity rules, fuzzy, pattern | canonical names for reports and budgets |
+| `merchants.py` | gazetteer (100 merchants, 3 scripts), ambiguity rules, fuzzy, pattern | canonical names for reports and budgets |
 | `categories.py` | keyword classifier with documented precedence | explicit words beat merchant defaults |
 | `rule_extractor.py` | runs the modules in order, builds confidence + review flags | the free, offline, deterministic baseline |
 | `llm_extractor.py` | optional LLM with JSON validation, retry, timeout, cache | understands free speech the rules miss |

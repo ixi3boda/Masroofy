@@ -1,0 +1,69 @@
+# Whole Masroofy stack on one server:  PostgreSQL + Spring Boot backend + Python voice service.
+#
+#   cp .env.example .env      # then set POSTGRES_PASSWORD and CORS_ALLOWED_ORIGINS
+#   docker compose up -d --build
+#
+# Only the backend is published (port ${BACKEND_PORT:-8080}). PostgreSQL and the voice
+# service are reachable only inside the compose network, never from the internet.
+name: masroofy
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-masroofy}
+      POSTGRES_USER: ${POSTGRES_USER:-masroofy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  voice:
+    build:
+      context: ./voice-model
+      args:
+        WHISPER_MODEL: ${WHISPER_MODEL:-small}
+    restart: unless-stopped
+    environment:
+      ASR_LANGUAGE: ${ASR_LANGUAGE:-ar}
+      EXTRACTOR_MODE: ${EXTRACTOR_MODE:-hybrid}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      TIMEZONE: ${TIMEZONE:-Africa/Cairo}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-EGP}
+      # The voice service is only called by the backend (server to server), so no browser origins.
+      CORS_ALLOWED_ORIGINS: ""
+    volumes:
+      - voicedata:/data
+    expose:
+      - "8000"
+
+  backend:
+    build: ./Backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      voice:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-masroofy}
+      DB_USERNAME: ${POSTGRES_USER:-masroofy}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      VOICE_SERVICE_URL: http://voice:8000
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-*}
+      APP_TIMEZONE: ${TIMEZONE:-Africa/Cairo}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
+  voicedata:

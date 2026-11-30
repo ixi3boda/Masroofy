@@ -34,7 +34,7 @@ public class HealthController {
             out.put("voice_service", "ok (asr: " + voice.health().path("asr_backend").asString() + ")");
         } catch (RuntimeException e) {
             out.put("status", "degraded");
-            out.put("voice_service", "unavailable: start it with uvicorn voice_expense.api:app --host 127.0.0.1 --port 8000");
+            out.put("voice_service", "unavailable: check that the voice service is running and VOICE_SERVICE_URL points to it");
         }
         return out;
     }

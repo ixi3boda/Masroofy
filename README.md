@@ -20,6 +20,36 @@ draft, and save it as a transaction in **PostgreSQL**.
 | `api-tests.http` | Every API request, ready to send from VS Code |
 | `.vscode/` | Tasks to start/test everything, debug configurations, recommended extensions |
 
+## Deploying to a server (Docker)
+
+Everything (PostgreSQL, backend, voice service) runs with one command on any Linux server with Docker
+(a VPS with **2 vCPU / 4 GB RAM** is enough for the `small` Whisper model):
+
+```bash
+git clone <this repo> masroofy && cd masroofy
+cp .env.example .env
+#   edit .env: set POSTGRES_PASSWORD (required) and CORS_ALLOWED_ORIGINS
+docker compose up -d --build
+curl http://localhost:8080/api/health
+```
+
+- Only the **backend** is published (port `BACKEND_PORT`, default 8080). PostgreSQL and the voice service
+  stay on the private Docker network.
+- Data survives restarts and rebuilds in the `pgdata` and `voicedata` volumes.
+- The Whisper model is downloaded **while building** the image, so start-up needs no internet and the
+  first recording is not slow. Change it with `WHISPER_MODEL` in `.env` and rebuild.
+- Put HTTPS in front of port 8080 (Caddy, nginx, or your cloud's load balancer). The mobile app then uses
+  `https://your-domain/api/...`. Phones need HTTPS for production builds.
+- Update: `git pull && docker compose up -d --build`. Logs: `docker compose logs -f backend voice`.
+
+**Managed platforms (Render, Railway, Fly.io, Cloud Run…):** deploy `Backend/` and `voice-model/` as two
+services from their Dockerfiles (both honour the `PORT` variable) plus a managed PostgreSQL, and set on the
+backend: `DB_URL=jdbc:postgresql://<host>:5432/<db>`, `DB_USERNAME`, `DB_PASSWORD`,
+`VOICE_SERVICE_URL=<internal URL of the voice service>`, `CORS_ALLOWED_ORIGINS`. Give the voice service
+at least 2 GB RAM and keep it private if the platform allows.
+
+The sections below are for running on a laptop during development.
+
 ## What you need on the laptop
 
 - **VS Code**, with the extensions it suggests when you open this folder (Java, Spring Boot, Python, REST Client)

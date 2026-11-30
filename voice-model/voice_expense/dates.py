@@ -31,7 +31,8 @@ from .normalize import Token, prefix_variants
 TODAY_WORDS = {"النهارده", "انهارده", "النهاردا", "اليوم", "today", "tonight", "ennaharda", "elnaharda",
                "nharda", "innaharda", "naharda", "enaharda"}
 YESTERDAY_WORDS = {"امبارح", "مبارح", "امس", "البارحه", "yesterday", "embare7", "mbare7", "embareh",
-                   "imbarih", "mbarh", "embar7", "imbare7"}
+                   "imbarih", "mbarh", "embar7", "imbare7",
+                   "بارح"}  # Whisper often hears "امبارح" as "من بارح"
 TOMORROW_WORDS = {"بكره", "بكرا", "tomorrow", "bokra", "bukra"}
 LAST_WORDS_AFTER = [("اللي", "فات"), ("الي", "فات"), ("اللي", "فاتت"), ("الماضي",), ("الفايت",), ("اللي", "فاته"),
                     ("elly", "fat"), ("eli", "fat"), ("ely", "fat")]
@@ -77,6 +78,19 @@ _MONTH_NEEDS_NUMBER = {"may", "mar", "jun", "dec", "sat", "sun", "wed"}
 DAY_UNITS = {"يوم": 1, "ايام": 1, "يومين": 2, "day": 1, "days": 1, "ayam": 1,
              "اسبوع": 7, "اسابيع": 7, "اسبوعين": 14, "week": 7, "weeks": 7}
 _ORDINAL_RE = re.compile(r"^(\d{1,2})(st|nd|rd|th)$")
+ORDINAL_WORDS: dict[str, int] = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+    "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "fifteenth": 15, "twentieth": 20, "thirtieth": 30,
+}
+_MONTH_START_WORDS = {"اول", "بدايه", "awel", "awal"}
+_THIS_MONTH = {"الشهر", "el shahr", "elshahr"}
+
+
+def _ordinal_day(tok: Token) -> Optional[int]:
+    m = _ORDINAL_RE.match(tok.fold)
+    if m:
+        return int(m.group(1))
+    return ORDINAL_WORDS.get(tok.fold)
 _DMY_RE = re.compile(r"^(\d{1,2})[/\-.](\d{1,2})(?:[/\-.](\d{2,4}))?$")
 _YMD_RE = re.compile(r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$")
 _HM_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
@@ -402,19 +416,44 @@ def parse_datetime(tokens: list[Token], now: datetime, skip: Optional[set[int]] 
                     consumed.update(range(i, num[1]))
                     i = num[1]
                     continue
-        if f == "the" and i + 1 < n and _ORDINAL_RE.match(tokens[i + 1].fold):
-            day_num = int(_ORDINAL_RE.match(tokens[i + 1].fold).group(1))  # type: ignore[union-attr]
+        if f == "the" and i + 1 < n and _ordinal_day(tokens[i + 1]) is not None:
+            day_num = _ordinal_day(tokens[i + 1])  # type: ignore[assignment]
+            end = i + 2
+            # "the first of the month" / "the 3rd of this month"
+            for tail in (("of", "the", "month"), ("of", "this", "month")):
+                if _seq_at(tokens, end, tail):
+                    end += len(tail)
+                    break
+            # A spelled-out ordinal is a date only in a date phrase: not "the first coffee".
+            if (not _ORDINAL_RE.match(tokens[i + 1].fold) and end == i + 2
+                    and not (i > 0 and tokens[i - 1].fold == "on")):
+                i += 1
+                continue
             d = _safe_date(today.year, today.month, day_num)
             if d is None or d > today:
                 prev_month = (today.replace(day=1) - timedelta(days=1))
                 d = _safe_date(prev_month.year, prev_month.month, day_num)
             if d:
-                cands.append(_Cand(d, 0.7, False, "explicit", 4))
-                consumed.update({i, i + 1})
+                cands.append(_Cand(d, 0.7 if end == i + 2 else 0.85, False, "explicit", 4))
+                consumed.update(range(i, end))
                 if i > 0 and tokens[i - 1].fold == "on":
                     consumed.add(i - 1)
-                i += 2
+                i = end
                 continue
+        # ---- "اول الشهر" (start of this month), "اول الشهر اللي فات" (of last month) -------------
+        if _match_any(tok, _MONTH_START_WORDS) and i + 1 < n and tokens[i + 1].fold in _THIS_MONTH:
+            end = i + 2
+            back = is_last_after(end)
+            first = today.replace(day=1)
+            if back:
+                first = (first - timedelta(days=1)).replace(day=1)
+                end += back
+            elif end < n and tokens[end].fold in ("ده", "دا", "da"):
+                end += 1
+            cands.append(_Cand(first, 0.85, False, "explicit", 4))
+            consumed.update(range(i, end))
+            i = end
+            continue
 
         # ---- explicit times ---------------------------------------------------------
         hour_hit = None  # (hour_float, minute, end_index, start_index)

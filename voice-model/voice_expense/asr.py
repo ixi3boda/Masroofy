@@ -24,6 +24,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import threading
 import time
 import wave
 from dataclasses import dataclass, field
@@ -147,7 +148,8 @@ class MockBackend:
         )
 
 
-_FW_MODELS: dict[tuple[str, str, str], Any] = {}
+_FW_MODELS: dict[tuple, Any] = {}
+_FW_LOCK = threading.Lock()
 _GPU_BROKEN = False  # set once a GPU run failed because CUDA libraries are missing
 _GPU_LIB_HINTS = ("cublas", "cudnn", "cuda", "libcu", "cufft", "nvrtc", ".dll")
 
@@ -211,12 +213,18 @@ class FasterWhisperBackend:
         if device == "auto":
             device = "cpu" if _GPU_BROKEN else ("cuda" if _cuda_available() else "cpu")
         compute_type = "float16" if device == "cuda" else "int8"
-        key = (settings.whisper_model, device, compute_type)
-        if key in _FW_MODELS:
-            return _FW_MODELS[key], 0.0, device
+        key = (settings.whisper_model, device, compute_type, settings.whisper_cpu_threads)
+        with _FW_LOCK:  # a preload thread and the first request must not load the model twice
+            if key in _FW_MODELS:
+                return _FW_MODELS[key], 0.0, device
+            return self._load_locked(settings, WhisperModel, key, device, compute_type)
+
+    def _load_locked(self, settings: Settings, WhisperModel: Any, key: tuple, device: str,
+                     compute_type: str) -> tuple[Any, float, str]:
         t0 = time.perf_counter()
         try:
-            model = WhisperModel(settings.whisper_model, device=device, compute_type=compute_type)
+            extra = {"cpu_threads": settings.whisper_cpu_threads} if settings.whisper_cpu_threads else {}
+            model = WhisperModel(settings.whisper_model, device=device, compute_type=compute_type, **extra)
         except Exception as exc:
             if device == "cuda" and _looks_like_missing_gpu_libs(str(exc)):
                 raise ASRBackendError(f"CUDA libraries missing: {exc}")
@@ -270,8 +278,9 @@ class FasterWhisperBackend:
             segments_iter, info = model.transcribe(
                 audio_input,
                 language=lang,
-                beam_size=5,
+                beam_size=settings.whisper_beam_size,
                 vad_filter=True,
+                condition_on_previous_text=False,  # recordings are short; also avoids repeated-text loops
                 initial_prompt=settings.asr_initial_prompt or None,
             )
             segments = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segments_iter]
@@ -356,6 +365,40 @@ def backend_chain(settings: Settings, requested: Optional[str] = None) -> tuple[
     chain.append(MockBackend())
     messages.append(f"auto: using {chain[0].name}" + (" (no real ASR available)" if chain[0].name == "mock" else ""))
     return chain, messages
+
+
+def preload(settings: Optional[Settings] = None, background: bool = True) -> Optional[threading.Thread]:
+    """Load the Whisper model now so the first recording does not wait for it.
+
+    Servers call this at start-up. It does nothing when ASR_PRELOAD=0 or when the
+    backend that would run is not faster-whisper. Errors are only logged: the
+    first real request reports them properly.
+    """
+    settings = settings or get_settings()
+    if not settings.asr_preload:
+        return None
+    try:
+        chain, _ = backend_chain(settings)
+    except Exception:  # pragma: no cover - backend_chain never raises today
+        return None
+    first = chain[0]
+    if not isinstance(first, FasterWhisperBackend):
+        return None
+
+    def run() -> None:
+        t0 = time.perf_counter()
+        try:
+            first._load(settings)
+            logger.warning("Whisper model '%s' preloaded in %.1f s.", settings.whisper_model, time.perf_counter() - t0)
+        except Exception as exc:
+            logger.warning("Preloading Whisper failed (%s); it will be retried on the first recording.", exc)
+
+    if not background:
+        run()
+        return None
+    th = threading.Thread(target=run, name="whisper-preload", daemon=True)
+    th.start()
+    return th
 
 
 def describe_backend(settings: Optional[Settings] = None) -> str:

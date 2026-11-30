@@ -66,3 +66,18 @@ def test_income_category_from_transaction_type(now) -> None:
 def test_paying_a_salary_is_an_expense(now) -> None:
     r = extract_rules("دفعت مرتب البواب 1500 جنيه", now)
     assert r.fields["transaction_type"] == "expense"
+
+
+@pytest.mark.parametrize("text,category", [
+    ("Electricity card top-up 300 EGP", "bills_utilities"), ("شحنت كارت كهربا ب 200", "bills_utilities"),
+    ("دفعت ٢٠٠ دولار تذكرة طيران", "travel"), ("booked a flight ticket for 4000", "travel"),
+])
+def test_added_keywords(text: str, category: str, now) -> None:
+    from voice_expense.rule_extractor import extract_rules
+    assert extract_rules(text, now).fields["category"] == category
+
+
+def test_priority_only_tie_is_flagged(now) -> None:
+    from voice_expense.rule_extractor import extract_rules
+    r = extract_rules("paid 100 for coffee and a haircut", now)
+    assert "category" in r.needs_review

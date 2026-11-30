@@ -77,3 +77,16 @@ def test_yesterday_night(now) -> None:
     assert r.date == date(2026, 11, 19) and r.time == "21:00"
     r = _dt("last night", now)
     assert r.date == date(2026, 11, 19) and r.time == "21:00"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("paid rent on the first of the month", "2026-11-01"), ("on the third", "2026-11-03"),
+    ("the 5th of this month", "2026-11-05"), ("دفعت الايجار اول الشهر", "2026-11-01"),
+    ("أول الشهر اللي فات", "2026-10-01"),
+])
+def test_start_of_month_and_ordinal_words(text: str, expected: str, now) -> None:
+    assert _dt(text, now).date.isoformat() == expected
+
+
+def test_spelled_ordinal_without_date_context_is_ignored(now) -> None:
+    assert _dt("the first coffee of the day", now).date.isoformat() == "2026-11-20"

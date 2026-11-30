@@ -2,6 +2,7 @@
 
 ## 1. The text-mode numbers are optimistic
 `eval/dataset/phrases.jsonl` (100 phrases) was written together with the rules, so the rules were shaped around these phrasings. On it the rules score close to 100%. On `challenge_unseen.jsonl` (30 new phrasings, never used for tuning) the first run gave 90% full-record exact match, with misses such as an unknown restaurant after "في مطعم", "City Stars" (a mall not in the list) and "Electricity card top-up" (classified as mobile top-up). Real users will say things neither set covers.
+Those three misses were fixed on 2026-11-30 with general rules (see CHANGES.md), so the challenge set now scores 100% and is no longer a held-out set.
 **Next step:** collect 200+ real sentences from the team and friends (typed and spoken), label them, and report on those.
 
 ## 2. Dialect and vocabulary coverage
@@ -29,10 +30,13 @@ They rank fields reasonably but are not calibrated probabilities.
 **Next step:** after collecting corrections, fit a simple calibration (e.g. isotonic regression) per field.
 
 ## 8. Dates
-"last Thursday" said on a Friday is ambiguous (yesterday or 8 days ago); we choose yesterday and do not flag it. Hijri dates, "أول الشهر", "يوم القبض" are not supported.
+"last Thursday" said on a Friday is ambiguous (yesterday or 8 days ago); we choose yesterday and do not flag it. "أول الشهر" and "the first of the month" are supported; Hijri dates, "آخر الشهر" and "يوم القبض" are not.
 
 ## 9. Merchants that are normal words
 Short brand names that are also normal words ("we", "orange", "total", "نون") need context. Some real uses will be missed ("دفعت لنون 300" is matched, "نون 300" is not).
+
+## 9b. Unknown shops
+A shop that is not in the gazetteer is found only after a venue word ("مطعم X", "صيدلية X", "مول X") or "اسمه/called X", or after a preposition when the name is in Latin script. "دفعت 300 عند الشبراوي" without a venue word is still found (after "عند"), but "اكلت شبراوي" is not. These names are always flagged for review, and are returned as said (no canonical spelling).
 
 ## 10. Storage and security
 SQLite and open CORS are for development only. There is no user authentication; every confirmed transaction goes to one table. The real backend must add users, auth and HTTPS.

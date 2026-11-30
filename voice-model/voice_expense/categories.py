@@ -157,7 +157,7 @@ def classify(
             conf = 0.92
             source = "keyword+merchant"
         if len(ranked) > 1 and ranked[1][1] == best_score:
-            conf = min(conf, 0.65)  # tie broken only by priority
+            conf = min(conf, 0.55)  # tie broken only by priority: a guess, so ask the user
         return CategoryResult(best, conf, source, candidates[:2], consumed, hits)
     if merchant_category:
         conf = 0.75 if merchant_confidence >= 0.8 else 0.65

@@ -39,7 +39,7 @@ _PAYMENT_PHRASES: list[tuple[str, str, bool]] = [
     ("كريديت", "card", False), ("ديبت", "card", False), ("كارت", "card", True), ("الكارت", "card", True),
     ("card", "card", True), ("kart", "card", True), ("فيزه", "card", False),
     ("كاش", "cash", False), ("نقدي", "cash", False), ("نقدا", "cash", False), ("cash", "cash", False),
-    ("kash", "cash", False), ("ka4", "cash", False), ("in cash", "cash", False),
+    ("kash", "cash", False), ("كش", "cash", False), ("ka4", "cash", False), ("in cash", "cash", False),
 ]
 _PAY_CONTEXT_BEFORE = {"by", "with", "via", "using", "on", "from", "through", "my", "ب", "من", "عن", "بال",
                        "b", "bel", "bl", "paid", "دفعت", "حاسبت", "el"}

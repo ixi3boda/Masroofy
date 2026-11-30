@@ -62,10 +62,35 @@ GENERIC_PLACES = {
     "محل", "المحل", "السوق", "سوق", "البيت", "بيت", "الشغل", "شغل", "المكتب", "مكتب", "الجامعه",
     "الكليه", "الشارع", "شارع", "المول", "مول", "الكشك", "مكان", "حته", "الحته", "البلد", "وسط",
     "store", "shop", "home", "work", "office", "market", "mall", "place", "street", "kiosk",
-    "restaurant", "cafe", "supermarket", "town", "downtown", "city", "online", "app", "website",
+    "restaurant", "cafe", "supermarket", "clinic", "hospital", "lab", "doctor", "doctors", "town", "downtown", "city", "online", "app", "website",
     "ma7al", "elma7al", "beit", "elbeit", "sho3'l", "shoghl", "friend", "friends", "mom", "dad",
     "mother", "father", "brother", "sister", "family", "kids", "wife", "husband", "colleague",
     "اصحابي", "صحابي", "ماما", "بابا", "اخويا", "اختي", "مراتي", "جوزي", "العيال", "الولاد",
+}
+
+
+# A venue word followed by a name: "مطعم أبو شقرة", "صيدلية سيف", "مول مصر". The venue word also
+# tells us the category of an unknown shop. Folded forms (ة->ه, alef unified).
+VENUE_WORDS: dict[tuple[str, ...], Optional[str]] = {
+    ("مطعم",): "food_dining", ("كافيه",): "food_dining", ("كافيتريا",): "food_dining",
+    ("كوفي", "شوب"): "food_dining", ("صيدليه",): "health", ("عياده",): "health",
+    ("مستشفي",): "health", ("معمل",): "health", ("مول",): "shopping", ("سوبر", "ماركت"): "groceries",
+    ("سوبرماركت",): "groceries", ("ماركت",): "groceries", ("هايبر",): "groceries", ("محل",): None,
+    ("جيم",): "personal_care", ("صالون",): "personal_care", ("مكتبه",): "education", ("سنتر",): "education",
+    ("restaurant",): "food_dining", ("cafe",): "food_dining", ("pharmacy",): "health",
+    ("mat3am",): "food_dining", ("saydalia",): "health",
+}
+# "اسمه X" / "a place called X": the name follows; the category is unknown.
+NAME_MARKERS = {"اسمه", "اسمها", "اسمهم", "called", "named", "esmo", "esmaha"}
+# Words that describe a venue rather than name it ("مطعم كبير", "محل جديد").
+VENUE_DESCRIPTORS = {
+    "كبير", "صغير", "جديد", "جديده", "قديم", "قريب", "قريبه", "حلو", "حلوه", "شعبي", "غالي", "رخيص",
+    "جنب", "قصاد", "تحت", "فوق", "ورا", "اسمه", "اسمها", "بتاعنا", "بتاع", "مشهور", "هناك",
+    "big", "small", "nice", "local", "near", "nearby", "new", "old", "cheap", "expensive", "fancy",
+    # Medical specialties name the kind of clinic, not the clinic: "عيادة الأسنان" is not a shop called "الأسنان".
+    "اسنان", "الاسنان", "عيون", "العيون", "اطفال", "الاطفال", "باطنه", "الباطنه", "جلديه", "الجلديه",
+    "عظام", "العظام", "نسا", "النسا", "قلب", "القلب", "تحاليل", "التحاليل", "اشعه", "الاشعه", "علاج",
+    "طبيعي", "الطبيعي", "التامين", "تامين", "dental", "dentist", "eye", "kids", "children", "vet",
 }
 
 
@@ -274,6 +299,43 @@ class Gazetteer:
                     return False
             return True
 
+        def name_after(start: int) -> int:
+            """End index of a 1-3 word name starting at `start` (== start when there is none)."""
+            end = start
+            while end < n and end - start < 3 and usable(end, start) and tokens[end].fold not in VENUE_DESCRIPTORS:
+                end += 1
+                if tokens[end - 1].is_number:
+                    break
+            return end
+
+        # 1. A venue word or "اسمه/called" right before the name: "مطعم أبو شقرة", "a place called Zooba".
+        for i in range(n):
+            if i in skip:
+                continue
+            category: Optional[str] = None
+            start = None
+            for venue, cat in VENUE_WORDS.items():
+                k = len(venue)
+                if tuple(t.fold for t in tokens[i : i + k]) == venue or (
+                    k == 1 and any(v == venue[0] for _, v in prefix_variants(tokens[i].fold))
+                ):
+                    category, start = cat, i + k
+                    break
+            if start is None and tokens[i].fold in NAME_MARKERS:
+                start = i + 1
+            if start is None:
+                continue
+            if start < n and tokens[start].fold in NAME_MARKERS:  # "مطعم اسمه X", "a cafe called X"
+                start += 1
+            while start < n and tokens[start].fold in ("the", "a", "el"):
+                start += 1
+            end = name_after(start)
+            if end == start:
+                continue
+            text = " ".join(t.text for t in tokens[start:end])
+            return MerchantMatch(_restore_case(text, original_text), category, start, end, 0.6, "pattern", text)
+
+        # 2. A name right after a preposition ("at Cilantro", "عند عم حسن").
         for i, tok in enumerate(tokens):
             if i in skip:
                 continue
@@ -284,11 +346,9 @@ class Gazetteer:
                     start += 1
             if start is None or not usable(start):
                 continue
-            end = start
-            while end < n and end - start < 3 and usable(end, start):
-                end += 1
-                if tokens[end - 1].is_number:
-                    break
+            end = name_after(start)
+            if end == start:  # "at the dental clinic": a description, not a name
+                continue
             span_tokens = tokens[start:end]
             # Arabic words after "في" are usually common nouns; require that a Latin proper
             # noun is present, or that the preposition is "عند"/"من" (people/shops).

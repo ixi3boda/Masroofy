@@ -110,3 +110,17 @@ def test_not_found_shape(client: TestClient) -> None:
 def test_docs_available(client: TestClient) -> None:
     assert client.get("/docs").status_code == 200
     assert "parse-text" in client.get("/openapi.json").text
+
+
+def test_parse_text_several_expenses(client: TestClient) -> None:
+    r = client.post("/v1/expenses/parse-text",
+                    json={"text": "دفعت 200 جنيه في كارفور و 50 جنيه في أوبر امبارح", "reference_time": REF,
+                          "extractor": "rules"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["expense_count"] == 2 and d["amount"] == 200.0  # top level = first expense
+    assert [(i["amount"], i["merchant"], i["date"]) for i in d["items"]] == [
+        (200.0, "Carrefour", "2026-11-19"), (50.0, "Uber", "2026-11-19")]
+    # each item can be confirmed on its own
+    r2 = client.post("/v1/expenses/confirm", json={"draft": d["items"][1], "corrections": {}})
+    assert r2.status_code == 201 and r2.json()["merchant"] == "Uber" and r2.json()["items"] == []

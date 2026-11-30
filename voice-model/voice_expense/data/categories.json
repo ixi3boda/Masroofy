@@ -3,9 +3,9 @@
   "categories": [
     {
       "id": "food_dining", "en": "Food & Dining", "ar": "أكل ومطاعم", "priority": 5,
-      "keywords": ["اكل", "أكل", "مطعم", "مطاعم", "غدا", "غداء", "عشا", "عشاء", "فطار", "فطور", "قهوة", "كافيه", "كوفي", "شاي", "بيتزا", "برجر", "سندوتش", "سندوتشات", "شاورما", "كشري", "فول", "طعمية", "حلويات", "جاتوه", "تورتة", "كيك", "ايس كريم", "عصير", "وجبة", "تيك اواي",
+      "keywords": ["اكل", "أكل", "اكلت", "كلت", "اتغديت", "اتعشيت", "فطرت", "اتغدينا", "اتعشينا", "مطعم", "مطاعم", "غدا", "غداء", "عشا", "عشاء", "فطار", "فطور", "قهوة", "كافيه", "كوفي", "شاي", "بيتزا", "برجر", "سندوتش", "سندوتشات", "شاورما", "كشري", "فول", "طعمية", "حلويات", "جاتوه", "تورتة", "كيك", "ايس كريم", "عصير", "وجبة", "تيك اواي",
                    "coffee", "cafe", "café", "restaurant", "lunch", "dinner", "breakfast", "food", "pizza", "burger", "sandwich", "meal", "snack", "latte", "cappuccino", "juice", "dessert", "cake", "takeaway", "shawarma",
-                   "akl", "2akl", "ahwa", "a7wa", "ghada", "3asha", "fetar", "mat3am", "koshary"]
+                   "akl", "2akl", "kalt", "akalt", "et3asheit", "etghadeit", "ahwa", "a7wa", "ghada", "3asha", "fetar", "mat3am", "koshary"]
     },
     {
       "id": "groceries", "en": "Groceries", "ar": "بقالة وسوبرماركت", "priority": 6,
@@ -27,7 +27,7 @@
     },
     {
       "id": "shopping", "en": "Shopping", "ar": "مشتريات", "priority": 4,
-      "keywords": ["هدوم", "لبس", "ملابس", "قميص", "بنطلون", "جزمة", "جزم", "شوز", "شنطة", "فستان", "جاكيت", "تيشرت", "كوتشي", "حذاء", "اكسسوارات", "مشتريات", "بيجامة",
+      "keywords": ["هدوم", "لبس", "ملابس", "قميص", "بنطلون", "جزمة", "جزم", "شوز", "شنطة", "فستان", "جاكيت", "تيشرت", "تشيرت", "تيشيرت", "تي شيرت", "كوتشي", "حذاء", "اكسسوارات", "مشتريات", "بيجامة",
                    "clothes", "clothing", "shirt", "shoes", "jeans", "dress", "jacket", "bag", "sneakers", "shopping", "t-shirt", "tshirt", "hoodie",
                    "hdoom", "hodoom", "lebs", "gazma", "shanta"]
     },
@@ -39,8 +39,8 @@
     },
     {
       "id": "bills_utilities", "en": "Bills & Utilities", "ar": "فواتير", "priority": 3,
-      "keywords": ["فاتورة", "فواتير", "كهربا", "كهرباء", "فاتورة الكهربا", "فاتورة الكهرباء", "فاتورة النور", "فاتورة المية", "فاتورة الميه", "فاتورة الغاز", "غاز", "عداد", "كارت الكهربا", "شحن الكهربا", "مية الشرب",
-                   "electricity", "electricity bill", "water bill", "gas bill", "bill", "bills", "utilities", "utility",
+      "keywords": ["فاتورة", "فواتير", "كهربا", "كهرباء", "فاتورة الكهربا", "فاتورة الكهرباء", "فاتورة النور", "فاتورة المية", "فاتورة الميه", "فاتورة الغاز", "غاز", "عداد", "كارت الكهربا", "كارت كهربا", "شحن الكهربا", "شحن كهربا", "عداد الكهربا", "مية الشرب",
+                   "electricity", "electricity bill", "electricity card", "electricity top-up", "electricity top up", "electricity recharge", "electric meter", "prepaid meter", "water bill", "gas bill", "bill", "bills", "utilities", "utility",
                    "kahraba", "fatora", "fatoura", "fatoret el kahraba"]
     },
     {
@@ -93,8 +93,8 @@
     },
     {
       "id": "travel", "en": "Travel", "ar": "سفر", "priority": 6,
-      "keywords": ["سفر", "سفرية", "طيارة", "تذكرة طيارة", "تذكرة سفر", "فندق", "اوتيل", "حجز", "رحلة", "مصيف", "الساحل", "شرم", "دهب", "الغردقة", "باسبور",
-                   "flight", "flights", "hotel", "trip", "travel", "airline", "airport", "plane ticket", "vacation", "resort", "passport",
+      "keywords": ["سفر", "سفرية", "طيارة", "طيران", "تذكرة طيارة", "تذكرة طيران", "تذاكر طيران", "تذكرة سفر", "فندق", "اوتيل", "حجز", "رحلة", "مصيف", "الساحل", "شرم", "دهب", "الغردقة", "باسبور",
+                   "flight", "flights", "flight ticket", "plane", "hotel", "airbnb", "trip", "travel", "airline", "airport", "plane ticket", "vacation", "resort", "passport",
                    "safar", "rehla", "fondo2", "tayara"]
     },
     {

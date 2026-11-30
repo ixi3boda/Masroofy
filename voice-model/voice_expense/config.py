@@ -92,10 +92,14 @@ class Settings:
     asr_max_duration_s: float = 60.0
     max_upload_mb: float = 10.0
     openai_asr_model: str = "whisper-1"
+    whisper_beam_size: int = 5
+    whisper_cpu_threads: int = 0  # 0 = CTranslate2's default (usually best; more threads was slower in our tests)
+    asr_preload: bool = True  # load the Whisper model when a server starts, not on the first recording
 
     extractor_mode: str = "hybrid"
     hybrid_confidence_threshold: float = 0.6
     review_confidence_threshold: float = 0.6
+    multi_expense: bool = True  # split "200 at Carrefour and 50 on Uber" into two drafts
 
     llm_provider: str = "none"
     llm_model: str = ""
@@ -110,6 +114,9 @@ class Settings:
     timezone_name: str = "Africa/Cairo"
     default_currency: str = "EGP"
     log_level: str = "WARNING"
+    # Comma-separated browser origins for the REST API. "*" = any; empty = CORS off
+    # (right when only the backend calls this service, server to server).
+    cors_allowed_origins: str = "*"
 
     warnings: list[str] = field(default_factory=list)
 
@@ -141,9 +148,13 @@ def get_settings() -> Settings:
         asr_max_duration_s=_get_float("ASR_MAX_DURATION_S", 60.0),
         max_upload_mb=_get_float("MAX_UPLOAD_MB", 10.0),
         openai_asr_model=_get_str("OPENAI_ASR_MODEL", "whisper-1"),
+        whisper_beam_size=max(1, int(_get_float("WHISPER_BEAM_SIZE", 5))),
+        whisper_cpu_threads=max(0, int(_get_float("WHISPER_CPU_THREADS", 0))),
+        asr_preload=_get_bool("ASR_PRELOAD", True),
         extractor_mode=_get_str("EXTRACTOR_MODE", "hybrid").lower(),
         hybrid_confidence_threshold=_get_float("HYBRID_CONFIDENCE_THRESHOLD", 0.6),
         review_confidence_threshold=_get_float("REVIEW_CONFIDENCE_THRESHOLD", 0.6),
+        multi_expense=_get_bool("MULTI_EXPENSE", True),
         llm_provider=_get_str("LLM_PROVIDER", "none").lower(),
         llm_model=_get_str("LLM_MODEL", ""),
         anthropic_api_key=_get_str("ANTHROPIC_API_KEY", ""),
@@ -156,6 +167,7 @@ def get_settings() -> Settings:
         timezone_name=_get_str("TIMEZONE", "Africa/Cairo"),
         default_currency=_get_str("DEFAULT_CURRENCY", "EGP").upper(),
         log_level=_get_str("LOG_LEVEL", "WARNING").upper(),
+        cors_allowed_origins=os.environ.get("CORS_ALLOWED_ORIGINS", "*").strip(),
     )
     if s.extractor_mode not in {"rules", "llm", "hybrid"}:
         s.warnings.append(f"Unknown EXTRACTOR_MODE={s.extractor_mode!r}; using 'hybrid'.")
