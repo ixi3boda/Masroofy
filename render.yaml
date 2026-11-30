@@ -1,0 +1,81 @@
+# Render Blueprint: Render Dashboard > New > Blueprint > pick this repo.
+# Creates the PostgreSQL database, the public backend and the private voice service, already wired together.
+# Change plans/region here or later in the dashboard.
+
+databases:
+  - name: masroofy-db
+    databaseName: masroofy
+    user: masroofy
+    region: frankfurt
+    plan: basic-256mb
+
+services:
+  # Python voice service (Whisper). Private: only the backend can reach it.
+  - type: pserv
+    name: masroofy-voice
+    runtime: docker
+    region: frankfurt
+    # Whisper "small" needs about 1.5 GB RAM; smaller plans run out of memory.
+    plan: standard
+    dockerContext: ./voice-model
+    dockerfilePath: ./voice-model/Dockerfile
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: ASR_LANGUAGE
+        value: ar
+      - key: EXTRACTOR_MODE
+        value: hybrid
+      - key: TIMEZONE
+        value: Africa/Cairo
+      - key: CORS_ALLOWED_ORIGINS
+        value: ""
+      - key: LLM_PROVIDER
+        value: none
+      # Fill in the dashboard only if you switch LLM_PROVIDER to anthropic.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+  # Spring Boot backend: the public API the app calls.
+  - type: web
+    name: masroofy-backend
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerContext: ./Backend
+    dockerfilePath: ./Backend/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: masroofy-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: masroofy-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: masroofy-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: masroofy-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: masroofy-db
+          property: password
+      - key: VOICE_SERVICE_URL
+        fromService:
+          type: pserv
+          name: masroofy-voice
+          property: hostport
+      - key: APP_TIMEZONE
+        value: Africa/Cairo
+      # Set to your web app's origin(s), comma-separated. Native mobile apps ignore CORS.
+      - key: CORS_ALLOWED_ORIGINS
+        value: "*"
+      # Starter plan has 512 MB; keep the JVM heap inside it.
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70"

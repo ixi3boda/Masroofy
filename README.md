@@ -42,7 +42,15 @@ curl http://localhost:8080/api/health
   `https://your-domain/api/...`. Phones need HTTPS for production builds.
 - Update: `git pull && docker compose up -d --build`. Logs: `docker compose logs -f backend voice`.
 
-**Managed platforms (Render, Railway, Fly.io, Cloud Run…):** deploy `Backend/` and `voice-model/` as two
+**Render:** `render.yaml` sets up everything. In the Render dashboard choose *New > Blueprint*, connect this
+GitHub repo and branch, and press *Apply*. It creates the PostgreSQL database, the private voice service
+and the public backend, already connected. The first deploy takes 10–15 min (it builds both images and
+downloads Whisper). Then open `https://masroofy-backend.onrender.com/api/health` (your URL is on the
+service page) and point the app at that URL. Cost: the voice service needs the *Standard* plan
+(2 GB RAM) for Whisper. The backend runs on *Starter*. The voice service's own SQLite copy is not kept
+across deploys, which is fine because the transactions live in PostgreSQL.
+
+**Other managed platforms (Railway, Fly.io, Cloud Run…):** deploy `Backend/` and `voice-model/` as two
 services from their Dockerfiles (both honour the `PORT` variable) plus a managed PostgreSQL, and set on the
 backend: `DB_URL=jdbc:postgresql://<host>:5432/<db>`, `DB_USERNAME`, `DB_PASSWORD`,
 `VOICE_SERVICE_URL=<internal URL of the voice service>`, `CORS_ALLOWED_ORIGINS`. Give the voice service

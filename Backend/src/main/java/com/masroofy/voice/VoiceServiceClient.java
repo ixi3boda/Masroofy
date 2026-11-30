@@ -35,7 +35,9 @@ public class VoiceServiceClient {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
         factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
-        String url = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String url = baseUrl.trim();
+        if (!url.contains("://")) url = "http://" + url;   // Render's private-service address is "host:port"
+        if (url.endsWith("/")) url = url.substring(0, url.length() - 1);
         this.http = RestClient.builder().baseUrl(url).requestFactory(factory).build();
     }
 
