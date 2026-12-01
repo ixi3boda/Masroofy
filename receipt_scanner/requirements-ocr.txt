@@ -1,0 +1,21 @@
+# Optional OCR engines. Install what you need; the pipeline uses the first one that works.
+
+# 1) Tesseract (recommended default: small, offline, CPU).
+#    This is only the Python wrapper. You ALSO need the Tesseract program with Arabic data:
+#      Colab/Ubuntu: apt-get install -y tesseract-ocr tesseract-ocr-ara
+#      macOS:        brew install tesseract tesseract-lang
+#      Windows:      https://github.com/UB-Mannheim/tesseract/wiki (tick "Arabic")
+pytesseract>=0.3.10
+
+# 2) EasyOCR (often better on Arabic and blurry photos; ~1-2 GB with PyTorch,
+#    downloads models from the internet on first use, slow on CPU).
+#    For a smaller CPU-only PyTorch first run:
+#      pip install torch --index-url https://download.pytorch.org/whl/cpu
+easyocr>=1.7
+
+# 3) PaddleOCR (optional, heavy: ~500 MB+). The adapter supports both the 2.x API
+#    (.ocr) and the 3.x API (.predict). It was written against the documented APIs of
+#    paddleocr 2.7-2.10 and 3.0-3.1 but was NOT run in our test environment, so treat it
+#    as experimental. CPU-only install:
+# paddlepaddle>=2.6
+# paddleocr>=2.7

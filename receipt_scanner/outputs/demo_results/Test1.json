@@ -1,0 +1,372 @@
+{
+  "receipt_id": "db89f7018e93",
+  "status": "ok",
+  "language": "mixed",
+  "fields": {
+    "merchant": {
+      "value": "KH GOMLA MARKET",
+      "confidence": 0.729,
+      "source": "header_line",
+      "needs_review": false
+    },
+    "date": {
+      "value": "2026-03-19",
+      "time": "11:53",
+      "confidence": 0.755,
+      "source": "numeric_dmy",
+      "needs_review": false
+    },
+    "total": {
+      "value": 247.0,
+      "confidence": 0.839,
+      "source": "keyword:الاجمالي",
+      "needs_review": false
+    },
+    "currency": {
+      "value": "EGP",
+      "confidence": 0.88,
+      "source": "detected",
+      "needs_review": false
+    },
+    "category": {
+      "value": "Groceries",
+      "value_ar": "بقالة وسوبر ماركت",
+      "confidence": 0.43,
+      "matched_keywords": [
+        "market"
+      ],
+      "needs_review": true
+    },
+    "subtotal": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "tax": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "service": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "discount": {
+      "value": null,
+      "confidence": 0.0
+    }
+  },
+  "items": [
+    {
+      "name": "WABOOR",
+      "quantity": 1.0,
+      "unit_price": 2.0,
+      "line_total": 2.0,
+      "confidence": 0.438,
+      "raw_line": "WABOOR 2"
+    },
+    {
+      "name": "531 au",
+      "quantity": 1.0,
+      "unit_price": 9432.45,
+      "line_total": 9432.45,
+      "confidence": 0.387,
+      "raw_line": "9432.45 S31 au"
+    },
+    {
+      "name": "oa As",
+      "quantity": 1.0,
+      "unit_price": 32.5,
+      "line_total": 32.5,
+      "confidence": 0.623,
+      "raw_line": "32.50 oa As} 1 6223060082058"
+    },
+    {
+      "name": "G1O*® 34 ورقيه بدون ol 55",
+      "quantity": 1.0,
+      "unit_price": 4519.0,
+      "line_total": 4519.0,
+      "confidence": 0.408,
+      "raw_line": "G1O*® 34 ورقيه 4519 بدون ol 5S!"
+    },
+    {
+      "name": "3 10 طفادف SY af",
+      "quantity": 1.0,
+      "unit_price": 55.0,
+      "line_total": 55.0,
+      "confidence": 0.398,
+      "raw_line": "3 10 طفادف SY af 5S)"
+    }
+  ],
+  "consistency": {
+    "status": "mismatch",
+    "items_sum": 14040.95,
+    "expected_total": 14040.95,
+    "difference": -13793.95,
+    "explanation": "items + tax + service - discount = 14040.95, total is 247.00 (off by -13793.95)."
+  },
+  "duplicate_check": {
+    "is_possible_duplicate": false,
+    "matches": []
+  },
+  "review_required": true,
+  "review_reasons": [
+    {
+      "field": "items",
+      "en": "Some item lines may be missing or misread; the items do not add up.",
+      "ar": "قد تكون بعض الأصناف ناقصة أو غير مقروءة بشكل صحيح، مجموع الأصناف غير مطابق."
+    },
+    {
+      "field": "category",
+      "en": "Please choose the right category.",
+      "ar": "برجاء اختيار التصنيف المناسب."
+    }
+  ],
+  "ocr": {
+    "engine": "tesseract",
+    "engines_tried": [
+      {
+        "name": "tesseract",
+        "available": true,
+        "reason": "Tesseract 5.5.3.20260724, languages ara+eng"
+      }
+    ],
+    "variant": "gray_clahe",
+    "mean_confidence": 0.722,
+    "lines": [
+      {
+        "text": "KH GOMLA MARKET",
+        "confidence": 0.93,
+        "bbox": [
+          342,
+          130,
+          689,
+          158
+        ]
+      },
+      {
+        "text": "WABOOR 2",
+        "confidence": 0.935,
+        "bbox": [
+          427,
+          169,
+          612,
+          196
+        ]
+      },
+      {
+        "text": "70.00 35.00 2 6223001366041",
+        "confidence": 0.945,
+        "bbox": [
+          81,
+          398,
+          965,
+          430
+        ]
+      },
+      {
+        "text": "9432.45 S31 au",
+        "confidence": 0.437,
+        "bbox": [
+          641,
+          449,
+          968,
+          483
+        ]
+      },
+      {
+        "text": "39.50 39.50 1 5449000298201",
+        "confidence": 0.843,
+        "bbox": [
+          83,
+          499,
+          964,
+          527
+        ]
+      },
+      {
+        "text": "32.50 oa As} 1 6223060082058",
+        "confidence": 0.664,
+        "bbox": [
+          85,
+          594,
+          967,
+          633
+        ]
+      },
+      {
+        "text": "G1O*® 34 ورقيه 4519 بدون ol 5S!",
+        "confidence": 0.539,
+        "bbox": [
+          307,
+          642,
+          971,
+          689
+        ]
+      },
+      {
+        "text": "77.00 11.00 7 2078110003172",
+        "confidence": 0.733,
+        "bbox": [
+          88,
+          693,
+          963,
+          721
+        ]
+      },
+      {
+        "text": "3 10 طفادف SY af 5S)",
+        "confidence": 0.488,
+        "bbox": [
+          433,
+          741,
+          943,
+          774
+        ]
+      },
+      {
+        "text": "28.06 50 8 2089010000017",
+        "confidence": 0.815,
+        "bbox": [
+          94,
+          786,
+          960,
+          815
+        ]
+      },
+      {
+        "text": "247.00 القطع 19.الإجمالى aac",
+        "confidence": 0.78,
+        "bbox": [
+          95,
+          877,
+          756,
+          920
+        ]
+      },
+      {
+        "text": "300.00 tg Aldi",
+        "confidence": 0.487,
+        "bbox": [
+          94,
+          923,
+          488,
+          967
+        ]
+      },
+      {
+        "text": "35-00 > get حاتت | ٠",
+        "confidence": 0.448,
+        "bbox": [
+          93,
+          1014,
+          521,
+          1055
+        ]
+      },
+      {
+        "text": "العروض الخاصة والخصوعات وفرت لك",
+        "confidence": 0.834,
+        "bbox": [
+          87,
+          1105,
+          771,
+          1151
+        ]
+      },
+      {
+        "text": "9.50 EGP",
+        "confidence": 0.95,
+        "bbox": [
+          83,
+          1151,
+          250,
+          1177
+        ]
+      },
+      {
+        "text": "Store: 446 Pos:5 User: 33507",
+        "confidence": 0.684,
+        "bbox": [
+          74,
+          1289,
+          957,
+          1335
+        ]
+      },
+      {
+        "text": "Trans:45 Date: 19/03/2026 11:53:59",
+        "confidence": 0.445,
+        "bbox": [
+          75,
+          1325,
+          961,
+          1372
+        ]
+      },
+      {
+        "text": "واشترى بالجملة Theat} :",
+        "confidence": 0.645,
+        "bbox": [
+          177,
+          1401,
+          706,
+          1437
+        ]
+      },
+      {
+        "text": "Thank You For Shopping ace Us",
+        "confidence": 0.803,
+        "bbox": [
+          129,
+          1423,
+          792,
+          1479
+        ]
+      },
+      {
+        "text": "01022477783 رقم الفرع:",
+        "confidence": 0.94,
+        "bbox": [
+          188,
+          1475,
+          725,
+          1525
+        ]
+      },
+      {
+        "text": "45/5/446/190326",
+        "confidence": 0.89,
+        "bbox": [
+          270,
+          1553,
+          600,
+          1592
+        ]
+      },
+      {
+        "text": "1",
+        "confidence": 0.65,
+        "bbox": [
+          557,
+          1655,
+          560,
+          1669
+        ]
+      }
+    ]
+  },
+  "timings_ms": {
+    "load": 53,
+    "preprocess": 96,
+    "ocr": 2150,
+    "parse": 39,
+    "categorize": 8,
+    "consistency": 0,
+    "duplicates": 1,
+    "total": 2714
+  },
+  "warnings": [
+    "Receipt edges not detected clearly; using the whole photo."
+  ],
+  "errors": [],
+  "pipeline_version": "1.0.0"
+}
