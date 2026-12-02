@@ -51,6 +51,16 @@ const auth = strings.auth;
 const tx = strings.transactions;
 const sms = strings.sms;
 const dashboard = strings.dashboard;
+const voice = strings.voice;
+const salary = strings.planning.salary;
+const budgets = strings.planning.budgets;
+const savings = strings.planning.savings;
+
+/** Lets the mock recording, interpretation and saves run for `ms` of fake time. */
+const wait = (ms: number) =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
 
 /** Every screen of the app, the params it needs and a line of copy that proves it rendered. */
 const AUTH_SCREENS: [route: string, params: string, title: string][] = [
@@ -77,6 +87,22 @@ const APP_SCREENS: [route: string, params: string, title: string][] = [
   [ROUTES.sms.reviewMatch, '?id=sms-cib-1', sms.review.title],
   [ROUTES.sms.reviewUnmatched, '?id=sms-bm-1', sms.review.title],
   [ROUTES.sms.classifyWithdrawal, '?id=sms-nbe-1', sms.review.withdrawal.title],
+  [ROUTES.voice.entry, '', voice.entry.heading],
+  [ROUTES.voice.capture, '', voice.capture.heading],
+  [ROUTES.voice.error, '', voice.error.heading],
+  [ROUTES.salary.setup, '', salary.setup.title],
+  [ROUTES.salary.schedule, '', salary.schedule.title],
+  [ROUTES.salary.saved, '', salary.saved.heading],
+  [ROUTES.budgets.overview, '', budgets.overview.title],
+  [ROUTES.budgets.edit, '?category=groceries', budgets.edit.title],
+  [ROUTES.budgets.saved, '?category=groceries', budgets.saved.heading('Groceries')],
+  [ROUTES.budgets.thresholdAlert, '?category=groceries', budgets.thresholdPreview.heading('Groceries')],
+  [ROUTES.budgets.exceededLimit, '?category=rent', budgets.exceededPreview.heading],
+  [ROUTES.budgets.create, '', budgets.create.title],
+  [ROUTES.budgets.created, '?category=rent', budgets.created.heading('Rent')],
+  [ROUTES.savings.goals, '', savings.goals.title],
+  [ROUTES.savings.goal, '?id=goal-emergency', 'Emergency fund'],
+  [ROUTES.savings.form, '', savings.form.createTitle],
 ];
 
 describe('every screen opens', () => {
@@ -174,5 +200,126 @@ describe('Home buttons reach every Transactions and SMS screen', () => {
 
     await tap(startsWith(sms.messages.viewTransaction));
     await expectScreen(ROUTES.transactions.details, tx.details.title);
+  });
+});
+
+describe('Voice entry', () => {
+  beforeEach(signIn);
+
+  it('Home → consent → record → review → existing Uber record → link, no duplicate', async () => {
+    await open(ROUTES.app.home);
+    await tap(dashboard.quickActions.voiceEntry);
+    await expectScreen(ROUTES.voice.entry, voice.entry.heading);
+
+    // Recording needs consent first.
+    await tap(voice.entry.start);
+    await screen.findByText(voice.entry.consentRequired);
+    await tap(voice.entry.consentTitle);
+    await tap(voice.entry.start);
+    await expectScreen(ROUTES.voice.capture, voice.capture.heading);
+
+    await wait(2500);
+    await tap(voice.capture.review);
+    await expectScreen(ROUTES.voice.processing, voice.processing.heading);
+
+    await wait(1500);
+    await expectScreen(ROUTES.voice.review, voice.review.title);
+    await tap(voice.review.save);
+    await expectScreen(ROUTES.voice.match, voice.match.heading('Uber'));
+
+    await tap(voice.match.link);
+    await expectScreen(ROUTES.app.home, dashboard.title);
+  });
+
+  it('stopping before any speech → no speech screen → retry', async () => {
+    await open(ROUTES.voice.capture);
+    await tap(voice.capture.review);
+    await expectScreen(ROUTES.voice.error, voice.error.heading);
+
+    await tap(voice.error.retry);
+    await expectScreen(ROUTES.voice.capture, voice.capture.heading);
+  });
+});
+
+describe('Budgets & Planning', () => {
+  beforeEach(signIn);
+
+  it('Home → Budgets → Edit Groceries → Save → Budget Saved → threshold alert preview', async () => {
+    await open(ROUTES.app.home);
+    await tap(dashboard.moreActions.budgets);
+    await expectScreen(ROUTES.budgets.overview, budgets.overview.title);
+
+    // Most used first: Rent (100%), then Groceries (75%).
+    const edits = await screen.findAllByText(startsWith(budgets.card.edit));
+    await press(edits[1]);
+    await expectScreen(ROUTES.budgets.edit, budgets.edit.title);
+
+    await tap(budgets.edit.save);
+    await expectScreen(ROUTES.budgets.saved, budgets.saved.heading('Groceries'));
+
+    await tap(budgets.saved.review);
+    await expectScreen(ROUTES.budgets.thresholdAlert, budgets.thresholdPreview.heading('Groceries'));
+  });
+
+  it('a fully used budget previews the exceeded-limit alert', async () => {
+    await open(ROUTES.budgets.saved, '?category=rent');
+    await tap(budgets.saved.review);
+    await expectScreen(ROUTES.budgets.exceededLimit, budgets.exceededPreview.heading);
+  });
+
+  it('an invalid budget is not saved', async () => {
+    await open(ROUTES.budgets.edit, '?category=groceries');
+    await fireEvent.changeText(await screen.findByLabelText(budgets.edit.limit), '');
+    await tap(budgets.edit.save);
+    await screen.findByText(budgets.edit.errorTitle);
+    expect(screen).toHavePathname(toUrl(ROUTES.budgets.edit));
+  });
+
+  it('Create budget → Entertainment → Budget Saved → View budgets', async () => {
+    await open(ROUTES.budgets.overview);
+    await tap(budgets.overview.create);
+    await expectScreen(ROUTES.budgets.create, budgets.create.title);
+
+    await tap(budgets.create.categoryPlaceholder);
+    await tap(strings.categories.entertainment);
+    await fireEvent.changeText(await screen.findByLabelText(budgets.create.limit), '2,000');
+    await tap(budgets.create.submit);
+    await expectScreen(ROUTES.budgets.created, budgets.created.heading('Entertainment'));
+
+    await tap(budgets.created.viewBudgets);
+    await expectScreen(ROUTES.budgets.overview, strings.categories.entertainment);
+  });
+
+  it('Home → Salary Setup → Schedule → Done → Save → Plan saved', async () => {
+    await open(ROUTES.app.home);
+    await tap(dashboard.moreActions.salarySetup);
+    await expectScreen(ROUTES.salary.setup, salary.setup.title);
+
+    await tap(salary.frequencies.monthly);
+    await expectScreen(ROUTES.salary.schedule, salary.schedule.title);
+    await tap(salary.schedule.done);
+    await expectScreen(ROUTES.salary.setup, salary.setup.title);
+
+    await tap(salary.setup.save);
+    await expectScreen(ROUTES.salary.saved, salary.saved.heading);
+  });
+
+  it('Home → Savings → goal detail → Edit goal; Add a goal → its detail', async () => {
+    await open(ROUTES.app.home);
+    await tap(dashboard.moreActions.savings);
+    await expectScreen(ROUTES.savings.goals, savings.goals.title);
+
+    await tap('Emergency fund');
+    await expectScreen(ROUTES.savings.goal, savings.detail.guideTitle);
+    await tap(savings.detail.edit);
+    await expectScreen(ROUTES.savings.form, savings.form.editTitle);
+
+    await open(ROUTES.savings.goals);
+    await tap(savings.goals.add);
+    await fireEvent.changeText(await screen.findByLabelText(savings.form.name), 'New car');
+    await fireEvent.changeText(screen.getByLabelText(savings.form.target), '60,000');
+    await fireEvent.changeText(screen.getByLabelText(savings.form.monthly), '5,000');
+    await tap(savings.form.save);
+    await expectScreen(ROUTES.savings.goal, 'New car');
   });
 });

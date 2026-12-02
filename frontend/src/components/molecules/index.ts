@@ -32,6 +32,8 @@ export { default as OptionCard } from './OptionCard';
 export type { OptionCardProps } from './OptionCard';
 export { default as OtpCodeField } from './OtpCodeField';
 export type { OtpCodeFieldProps } from './OtpCodeField';
+export { default as PageIntro } from './PageIntro';
+export type { PageIntroProps } from './PageIntro';
 export { default as ProfileSummary } from './ProfileSummary';
 export type { ProfileSummaryProps } from './ProfileSummary';
 export { default as ProgressSummary } from './ProgressSummary';

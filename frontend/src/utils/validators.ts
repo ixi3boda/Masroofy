@@ -48,3 +48,11 @@ export function parseAmount(text: string): number | null {
   const value = Number(amount.replace(/,/g, ''));
   return value > 0 && Number.isSafeInteger(Math.round(value * 100)) ? value : null;
 }
+
+/** "80" → 80. `null` unless the text is a whole percentage from 1 to 100. */
+export function parsePercent(text: string): number | null {
+  const percent = text.trim();
+  if (!/^\d{1,3}$/.test(percent)) return null;
+  const value = Number(percent);
+  return value >= 1 && value <= 100 ? value : null;
+}

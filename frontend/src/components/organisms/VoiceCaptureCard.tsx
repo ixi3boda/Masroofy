@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -15,7 +15,7 @@ export interface VoiceCaptureCardProps {
   onToggleRecording?: () => void;
   /** Idle heading, e.g. "Ready when you are". */
   title?: string;
-  /** e.g. "Recording · 00:06" — shown while recording. */
+  /** A chip while recording, e.g. "Recording · 00:06"; a muted line under the title when idle, e.g. "Not listening". */
   status?: string;
   /** Recent microphone levels (0–1) for the live waveform. */
   levels?: number[];
@@ -52,6 +52,11 @@ const VoiceCaptureCard: React.FC<VoiceCaptureCardProps> = ({
         {title}
       </AppText>
     ) : null}
+    {!recording && status ? (
+      <AppText variant="body14" color={colors.text.secondary} align="center">
+        {status}
+      </AppText>
+    ) : null}
     {recording && levels?.length ? <Waveform levels={levels} /> : null}
     {transcript ? (
       <AppText variant="body14" align="center" accessibilityLiveRegion="polite">
@@ -71,4 +76,4 @@ const styles = StyleSheet.create({
   centered: { alignSelf: 'center' },
 });
 
-export default VoiceCaptureCard;
+export default memo(VoiceCaptureCard);

@@ -10,3 +10,9 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 /** New-password length limits, the same as the backend's PasswordPolicy. */
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
+
+/** Languages voice entry offers, in the order of the language switch. */
+export const VOICE_LANGUAGES = ['en', 'ar-EG'] as const;
+
+/** Paydays a salary plan can fall on; capped at 28 so every month has one. */
+export const SALARY_PAYDAYS = [1, 5, 10, 15, 20, 25, 28];

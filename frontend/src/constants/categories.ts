@@ -1,4 +1,5 @@
 import type { IconName } from '@components/atoms/Icon';
+import { BudgetCategory } from '@/types/planning';
 import { ExpenseCategory, IncomeCategory, TransactionCategory, TransactionType } from '@/types/transaction';
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
@@ -20,7 +21,7 @@ export const CATEGORIES: Record<TransactionType, TransactionCategory[]> = {
   income: INCOME_CATEGORIES,
 };
 
-export const CATEGORY_ICONS: Record<TransactionCategory, IconName> = {
+export const CATEGORY_ICONS: Record<TransactionCategory | BudgetCategory, IconName> = {
   groceries: 'groceries',
   transport: 'transport',
   bills: 'bills',
@@ -28,6 +29,7 @@ export const CATEGORY_ICONS: Record<TransactionCategory, IconName> = {
   dining: 'dining',
   health: 'health',
   shopping: 'shopping',
+  entertainment: 'entertainment',
   other: 'other',
   salary: 'salary',
   freelance: 'laptop',
@@ -36,3 +38,6 @@ export const CATEGORY_ICONS: Record<TransactionCategory, IconName> = {
   refund: 'transfer',
   otherIncome: 'other',
 };
+
+/** What a budget can be set for, in picker order: every expense category plus planning-only ones. */
+export const BUDGET_CATEGORIES: BudgetCategory[] = [...EXPENSE_CATEGORIES, 'entertainment'];

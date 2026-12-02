@@ -36,6 +36,8 @@ export { default as StatCardRow } from './StatCardRow';
 export type { StatCardRowProps } from './StatCardRow';
 export { default as SummaryCard } from './SummaryCard';
 export type { SummaryCardProps } from './SummaryCard';
+export { default as SwitchListCard } from './SwitchListCard';
+export type { SwitchListItem, SwitchListCardProps } from './SwitchListCard';
 export { default as TransactionForm } from './TransactionForm';
 export type { TransactionFormProps } from './TransactionForm';
 export { default as TransactionGroupCard } from './TransactionGroupCard';

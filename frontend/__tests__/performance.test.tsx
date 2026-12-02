@@ -33,6 +33,9 @@ jest.mock('@components/organisms/TransactionGroupCard', () =>
 );
 jest.mock('@components/organisms/ScreenHeader', () => mockCounted('@components/organisms/ScreenHeader', 'header'));
 jest.mock('@components/atoms/Input', () => mockCounted('@components/atoms/Input', 'input'));
+jest.mock('@components/organisms/VoiceCaptureCard', () =>
+  mockCounted('@components/organisms/VoiceCaptureCard', 'voiceCard'),
+);
 
 const renders = (key: string) => mockRenders[key] ?? 0;
 const resetRenders = () => Object.keys(mockRenders).forEach((key) => delete mockRenders[key]);
@@ -141,5 +144,35 @@ describe('rendering', () => {
     await fireEvent.changeText(fullName, 'Ab');
 
     expect(renders('input')).toBe(2);
+  });
+
+  it('the recording timer re-renders the capture card only, not the Voice Entry screen', async () => {
+    await renderRouter('./src/app', { initialUrl: '/voice/capture' });
+    await screen.findByText(strings.voice.capture.heading);
+    await settle();
+    resetRenders();
+
+    for (let tick = 0; tick < 3; tick++) {
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+    }
+
+    // One tick a second redraws the card; the header and the rest of the screen stay as they were.
+    expect(renders('voiceCard')).toBeGreaterThanOrEqual(3);
+    expect(renders('header')).toBe(0);
+  });
+
+  it('typing in one Budget & Alerts field re-renders that field only', async () => {
+    await renderRouter('./src/app', { initialUrl: '/budgets/edit?category=groceries' });
+    const limit = await screen.findByLabelText(strings.planning.budgets.edit.limit);
+    await settle();
+    resetRenders();
+
+    await fireEvent.changeText(limit, '4,50');
+
+    // The alert line under it follows the new limit; the threshold and weekly inputs keep theirs.
+    expect(renders('input')).toBe(1);
+    expect(renders('header')).toBe(0);
   });
 });

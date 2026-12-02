@@ -8,8 +8,18 @@ import {
   UserProfile,
 } from '@/types/auth';
 import { DashboardSummary } from '@/types/dashboard';
+import {
+  Budget,
+  BudgetCategory,
+  BudgetInput,
+  BudgetOverview,
+  SalaryPlan,
+  SavingsGoal,
+  SavingsGoalInput,
+} from '@/types/planning';
 import { BankMessage, BankMessageReview, TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionInput } from '@/types/transaction';
+import { VoiceInterpretation, VoiceLanguage } from '@/types/voice';
 
 /**
  * The auth contract every implementation follows (mock and API), so screens
@@ -93,4 +103,45 @@ export interface SmsService {
   confirmMatch(id: string): Promise<BankMessage>;
   /** Hides the message from both lists without recording anything. */
   ignoreMessage(id: string): Promise<void>;
+}
+
+/**
+ * Voice entry (Figma "06 / Voice Transactions"). Only a mock exists today: it
+ * never opens the microphone, it plays back a sample phrase instead.
+ */
+export interface VoiceService {
+  /** The sample phrase shown before recording. */
+  getExample(language: VoiceLanguage): string;
+  /** What `seconds` of recording picked up: the words so far ('' before any clear speech) and recent levels, 0–1. */
+  listen(seconds: number, language: VoiceLanguage): { transcript: string; levels: number[] };
+  /** Amount, merchant, category and date read from the words; `null` when they hold no amount. */
+  interpret(transcript: string): Promise<VoiceInterpretation | null>;
+  /** Records that the voice entry is this existing transaction; nothing new is added. */
+  linkToExisting(transactionId: string): Promise<void>;
+}
+
+/** The salary plan and its payday reminder (Figma "07 / Budgets & Planning", 07-01 → 07-04). Only a mock exists today. */
+export interface SalaryService {
+  /** `null` until a plan is saved. */
+  getPlan(): SalaryPlan | null;
+  /** Accounts a salary can be paid into. */
+  getAccounts(): TrackingAccount[];
+  savePlan(plan: SalaryPlan): Promise<SalaryPlan>;
+}
+
+/** Category budgets and their alerts (07-05 → 07-10, 07-14, 07-15). Only a mock exists today. */
+export interface BudgetService {
+  getOverview(): BudgetOverview;
+  getBudget(category: BudgetCategory): Budget | undefined;
+  /** Creates the category's budget, or replaces it. Spending is never changed. */
+  saveBudget(input: BudgetInput): Promise<Budget>;
+}
+
+/** Savings goals (07-11 → 07-13). Goals earmark tracked funds; no money moves. Only a mock exists today. */
+export interface SavingsService {
+  /** Oldest first. */
+  getGoals(): SavingsGoal[];
+  getGoal(id: string): SavingsGoal | undefined;
+  /** Creates a goal, or updates goal `id`. */
+  saveGoal(input: SavingsGoalInput, id?: string): Promise<SavingsGoal>;
 }

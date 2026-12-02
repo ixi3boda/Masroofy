@@ -40,6 +40,33 @@ export const ROUTES = {
     matchConfirmed: '/(app)/sms/match-confirmed',
     reviewedPreview: '/(app)/sms/reviewed-preview',
   },
+  voice: {
+    entry: '/(app)/voice/entry',
+    capture: '/(app)/voice/capture',
+    processing: '/(app)/voice/processing',
+    review: '/(app)/voice/review',
+    match: '/(app)/voice/match',
+    error: '/(app)/voice/error',
+  },
+  salary: {
+    setup: '/(app)/salary/setup',
+    schedule: '/(app)/salary/schedule',
+    saved: '/(app)/salary/saved',
+  },
+  budgets: {
+    overview: '/(app)/budgets/overview',
+    edit: '/(app)/budgets/edit',
+    saved: '/(app)/budgets/saved',
+    thresholdAlert: '/(app)/budgets/threshold-alert',
+    exceededLimit: '/(app)/budgets/exceeded-limit',
+    create: '/(app)/budgets/create',
+    created: '/(app)/budgets/created',
+  },
+  savings: {
+    goals: '/(app)/savings/goals',
+    goal: '/(app)/savings/goal',
+    form: '/(app)/savings/form',
+  },
 } as const;
 
 /** The review screen each kind of bank message opens. */

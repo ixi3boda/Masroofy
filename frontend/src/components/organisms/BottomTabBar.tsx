@@ -19,7 +19,8 @@ const TABS: { key: TabKey; label: string; icon: IconName }[] = [
 const MIDDLE = TABS.length / 2;
 
 export interface BottomTabBarProps {
-  activeTab: TabKey;
+  /** Omit on screens reached from a tab but not one themselves, e.g. Category Budgets. */
+  activeTab?: TabKey;
   onTabPress?: (tab: TabKey) => void;
   onAddPress?: () => void;
 }
