@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { IconName } from '@components/atoms/Icon';
 import OptionCard from '@components/molecules/OptionCard';
@@ -42,4 +42,4 @@ const styles = StyleSheet.create({
   list: { width: '100%', gap: 12 },
 });
 
-export default OptionList;
+export default memo(OptionList) as typeof OptionList;

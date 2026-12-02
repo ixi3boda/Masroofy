@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -43,4 +43,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
 });
 
-export default SectionHeader;
+export default memo(SectionHeader);

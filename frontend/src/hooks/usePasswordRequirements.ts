@@ -5,6 +5,8 @@ import { getBrokenPasswordRules, PasswordRule } from '@/utils/validators';
 
 const copy = strings.auth.passwordRequirements;
 const RULES: PasswordRule[] = ['MIN_LENGTH', 'MAX_LENGTH', 'NUMBER_OR_SYMBOL', 'UPPERCASE'];
+/** Shared "none", so the checklist's memo sees no change while the server has rejected nothing. */
+const NO_RULES: string[] = [];
 
 /**
  * The backend's password rules as a live checklist. Rules not met yet stay neutral while typing and turn red
@@ -14,17 +16,21 @@ export function usePasswordRequirements(password: string) {
   const [showFailures, setShowFailures] = useState(false);
   const [serverResult, setServerResult] = useState<{ password: string; rules: string[] }>({ password: '', rules: [] });
   const broken = useMemo(() => getBrokenPasswordRules(password), [password]);
-  const serverRules = serverResult.password === password ? serverResult.rules : [];
+  const serverRules = serverResult.password === password ? serverResult.rules : NO_RULES;
 
-  const statusOf = (rule: PasswordRule): RequirementStatus => {
-    if (serverRules.includes(rule)) return 'failed';
-    if (!broken.includes(rule)) return 'met';
-    return showFailures ? 'failed' : 'pending';
-  };
-
-  const requirements: Requirement[] = RULES.filter((rule) => rule !== 'MAX_LENGTH' || broken.includes(rule)).map(
-    (rule) => ({ key: rule, label: copy[rule], status: statusOf(rule) })
-  );
+  // Rebuilt only when the password or its review changes: typing in other fields leaves the checklist alone.
+  const requirements = useMemo<Requirement[]>(() => {
+    const statusOf = (rule: PasswordRule): RequirementStatus => {
+      if (serverRules.includes(rule)) return 'failed';
+      if (!broken.includes(rule)) return 'met';
+      return showFailures ? 'failed' : 'pending';
+    };
+    return RULES.filter((rule) => rule !== 'MAX_LENGTH' || broken.includes(rule)).map((rule) => ({
+      key: rule,
+      label: copy[rule],
+      status: statusOf(rule),
+    }));
+  }, [broken, serverRules, showFailures]);
 
   return {
     requirements,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, gradients, shadows } from '@theme/index';
@@ -44,4 +44,4 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.95 }] },
 });
 
-export default Fab;
+export default memo(Fab);

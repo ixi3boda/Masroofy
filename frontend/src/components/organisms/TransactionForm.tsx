@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spacing } from '@theme/index';
 import Input from '@components/atoms/Input';
@@ -36,10 +36,19 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   const [accountsOpen, setAccountsOpen] = useState(false);
   const account = accounts.find(({ value }) => value === draft.accountId);
 
-  const chooseAccount = (accountId: string) => {
-    onChange({ accountId });
-    setAccountsOpen(false);
-  };
+  // One stable handler per field: typing in one re-renders that field only.
+  const changeAmount = useCallback((amount: string) => onChange({ amount }), [onChange]);
+  const changeTitle = useCallback((title: string) => onChange({ title }), [onChange]);
+  const changeDate = useCallback((date: string) => onChange({ date }), [onChange]);
+  const changeNote = useCallback((note: string) => onChange({ note }), [onChange]);
+  const toggleAccounts = useCallback(() => setAccountsOpen((open) => !open), []);
+  const chooseAccount = useCallback(
+    (accountId: string) => {
+      onChange({ accountId });
+      setAccountsOpen(false);
+    },
+    [onChange],
+  );
 
   return (
     <>
@@ -47,7 +56,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         overline={overline}
         label={errors.amount ? copy.amountRequired : copy.amount}
         value={draft.amount}
-        onChangeText={(amount) => onChange({ amount })}
+        onChangeText={changeAmount}
         errorMessage={errors.amount}
         errorDisplay={type === 'expense' ? 'banner' : 'inline'}
       />
@@ -55,7 +64,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         <Input
           label={copy[type].title}
           value={draft.title}
-          onChangeText={(title) => onChange({ title })}
+          onChangeText={changeTitle}
           hasError={!!errors.title}
           errorMessage={errors.title}
         />
@@ -71,7 +80,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           label={copy.date}
           placeholder={copy.datePlaceholder}
           value={draft.date}
-          onChangeText={(date) => onChange({ date })}
+          onChangeText={changeDate}
           hasError={!!errors.date}
           errorMessage={errors.date}
         />
@@ -79,12 +88,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           label={shared.account}
           value={account?.title}
           placeholder={copy.accountPlaceholder}
-          onPress={() => setAccountsOpen((open) => !open)}
+          onPress={toggleAccounts}
           hasError={!!errors.accountId}
         />
         {accountsOpen ? <OptionList options={accounts} value={draft.accountId} onChange={chooseAccount} /> : null}
         {errors.accountId ? <FeedbackBanner tone="error" title={errors.accountId} /> : null}
-        <Input label={copy.notes} value={draft.note} onChangeText={(note) => onChange({ note })} />
+        <Input label={copy.notes} value={draft.note} onChangeText={changeNote} />
       </View>
     </>
   );
@@ -94,4 +103,4 @@ const styles = StyleSheet.create({
   fields: { width: '100%', gap: spacing.lg },
 });
 
-export default TransactionForm;
+export default memo(TransactionForm);

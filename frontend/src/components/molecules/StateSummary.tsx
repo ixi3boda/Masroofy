@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -69,4 +69,4 @@ const styles = StyleSheet.create({
   compactIcon: { alignSelf: 'center', marginBottom: 4 },
 });
 
-export default StateSummary;
+export default memo(StateSummary);

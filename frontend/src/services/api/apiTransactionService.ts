@@ -11,8 +11,8 @@ import { TransactionService } from '../types';
 /**
  * The real backend behind `TransactionService` (used when the transactions source is `api`).
  * The backend can add transactions (docs/frontend-api/12-add-transaction.md) but has no list,
- * edit or delete API yet, so the list here is what was saved in this session. Those screens
- * are switched off (`constants/features.ts`).
+ * edit or delete API yet, so the list here is what was saved in this session, and edit and
+ * delete fail with a generic error.
  */
 
 const MAX_RECENT_SEARCHES = 5;

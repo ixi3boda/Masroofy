@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import QuickActionTile, { QuickActionTileProps } from '@components/molecules/QuickActionTile';
 import SectionHeader from '@components/molecules/SectionHeader';
@@ -27,4 +27,4 @@ const styles = StyleSheet.create({
   cell: { flexGrow: 1, flexBasis: '40%' },
 });
 
-export default QuickActionsGrid;
+export default memo(QuickActionsGrid);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors, radii } from '@theme/index';
 import Icon, { IconName } from './Icon';
@@ -47,4 +47,4 @@ const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
 });
 
-export default IconTile;
+export default memo(IconTile);

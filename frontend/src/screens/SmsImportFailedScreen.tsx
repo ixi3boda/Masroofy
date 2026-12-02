@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -25,10 +25,11 @@ const SmsImportFailedScreen: React.FC = () => {
   const [unreadable, setUnreadable] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const changeText = (value: string) => {
+  const changeText = useCallback((value: string) => {
     setText(value);
     setUnreadable(false);
-  };
+  }, []);
+  const pasteShared = useCallback(() => changeText(smsService.getSharedText()), [changeText]);
 
   const submit = async () => {
     setLoading(true);
@@ -51,7 +52,7 @@ const SmsImportFailedScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} loading={loading} onPress={submit} />
-          <Button title={copy.share} variant="outline" onPress={() => changeText(smsService.getSharedText())} />
+          <Button title={copy.share} variant="outline" onPress={pasteShared} />
           <Button title={copy.cancel} variant="outline" onPress={goBack} />
         </>
       }

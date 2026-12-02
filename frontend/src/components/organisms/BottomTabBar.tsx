@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows } from '@theme/index';
@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BottomTabBar;
+export default memo(BottomTabBar);

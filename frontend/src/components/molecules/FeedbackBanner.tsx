@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors, radii } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -56,4 +56,4 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: 4, justifyContent: 'center' },
 });
 
-export default FeedbackBanner;
+export default memo(FeedbackBanner);

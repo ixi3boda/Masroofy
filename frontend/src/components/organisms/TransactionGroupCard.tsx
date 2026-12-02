@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import Chip, { ChipTone } from '@components/atoms/Chip';
 import DividedCard from '@components/molecules/DividedCard';
 import TransactionItem, { TransactionItemProps } from './TransactionItem';
@@ -18,4 +18,4 @@ const TransactionGroupCard: React.FC<TransactionGroupCardProps> = ({ transaction
   </DividedCard>
 );
 
-export default TransactionGroupCard;
+export default memo(TransactionGroupCard);

@@ -1,8 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-
-/** Service reads are plain JSON data, so equal text means nothing changed. */
-const isSame = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+import { keepIfSame } from '@/utils/equality';
 
 /**
  * A synchronous service read that is repeated whenever the screen is shown again,
@@ -14,10 +12,7 @@ export const useServiceData = <T>(read: () => T): T => {
   const [data, setData] = useState(read);
   useFocusEffect(
     useCallback(() => {
-      setData((current) => {
-        const next = read();
-        return isSame(current, next) ? current : next;
-      });
+      setData(keepIfSame(read()));
     }, [read]),
   );
   return data;

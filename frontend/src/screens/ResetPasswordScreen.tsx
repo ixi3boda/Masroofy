@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -22,8 +22,9 @@ const copy = strings.auth.resetPassword;
 type FieldName = 'password' | 'confirmPassword';
 const API_FIELDS: Record<string, FieldName> = { newPassword: 'password', confirmPassword: 'confirmPassword' };
 
+const goToLogin = () => router.dismissTo(ROUTES.auth.login);
+
 const ResetPasswordScreen: React.FC = () => {
-  const { resetToken, clear: clearResetFlow } = usePasswordResetStore();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -34,18 +35,29 @@ const ResetPasswordScreen: React.FC = () => {
   const passwordRules = usePasswordRequirements(password);
 
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
-  const matchRequirement: Requirement = {
-    key: 'PASSWORDS_MATCH',
-    label: copy.passwordsMatch,
-    status: passwordsMatch ? 'met' : showMismatch ? 'failed' : 'pending',
-  };
+  const matchStatus = passwordsMatch ? 'met' : showMismatch ? 'failed' : 'pending';
+  const matchRequirements = useMemo<Requirement[]>(
+    () => [{ key: 'PASSWORDS_MATCH', label: copy.passwordsMatch, status: matchStatus }],
+    [matchStatus],
+  );
   const canSubmit = password.length > 0 && confirmPassword.length > 0;
 
-  const setField = (field: FieldName, value: string) => {
-    if (field === 'password') setPassword(value);
-    if (field === 'confirmPassword') setConfirmPassword(value);
-    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-  };
+  // Stable per-field handlers: typing in one field re-renders only that field.
+  const clearError = useCallback((field: FieldName) => setFieldErrors((prev) => ({ ...prev, [field]: undefined })), []);
+  const changePassword = useCallback(
+    (value: string) => {
+      setPassword(value);
+      clearError('password');
+    },
+    [clearError],
+  );
+  const changeConfirmPassword = useCallback(
+    (value: string) => {
+      setConfirmPassword(value);
+      clearError('confirmPassword');
+    },
+    [clearError],
+  );
 
   const handleSubmit = async () => {
     const errors: Partial<Record<FieldName, string>> = {
@@ -60,6 +72,8 @@ const ResetPasswordScreen: React.FC = () => {
 
     setSubmitting(true);
     try {
+      // Read when sending, not subscribed to: the form never shows the token.
+      const { resetToken, clear: clearResetFlow } = usePasswordResetStore.getState();
       await authService.resetPassword({ resetToken: resetToken ?? '', newPassword: password, confirmPassword });
       clearResetFlow();
       router.replace(ROUTES.auth.passwordUpdated);
@@ -86,11 +100,7 @@ const ResetPasswordScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} onPress={handleSubmit} loading={submitting} disabled={!canSubmit} />
-          <Button
-            title={strings.common.backToLogin}
-            variant="outline"
-            onPress={() => router.dismissTo(ROUTES.auth.login)}
-          />
+          <Button title={strings.common.backToLogin} variant="outline" onPress={goToLogin} />
         </>
       }
     >
@@ -102,7 +112,7 @@ const ResetPasswordScreen: React.FC = () => {
         label={copy.newPasswordLabel}
         placeholder={copy.newPasswordPlaceholder}
         value={password}
-        onChangeText={(value) => setField('password', value)}
+        onChangeText={changePassword}
         hasError={!!fieldErrors.password}
         errorMessage={fieldErrors.password}
         secureTextEntry
@@ -112,12 +122,12 @@ const ResetPasswordScreen: React.FC = () => {
         label={copy.confirmLabel}
         placeholder={copy.confirmPlaceholder}
         value={confirmPassword}
-        onChangeText={(value) => setField('confirmPassword', value)}
+        onChangeText={changeConfirmPassword}
         hasError={!!fieldErrors.confirmPassword}
         errorMessage={fieldErrors.confirmPassword}
         secureTextEntry
       />
-      <RequirementList items={[matchRequirement]} />
+      <RequirementList items={matchRequirements} />
 
       {isMockSource('auth') ? (
         <AppText variant="body12" color={colors.text.secondary}>

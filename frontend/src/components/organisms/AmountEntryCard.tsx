@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
   card: { gap: 12 },
 });
 
-export default AmountEntryCard;
+export default memo(AmountEntryCard);

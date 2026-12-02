@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { memo, ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
@@ -62,4 +62,4 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
 });
 
-export default ScreenHeader;
+export default memo(ScreenHeader);

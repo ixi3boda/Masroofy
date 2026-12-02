@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -12,9 +12,8 @@ import ListRow from '@components/molecules/ListRow';
 import SectionHeader from '@components/molecules/SectionHeader';
 import StateSummary from '@components/molecules/StateSummary';
 import BankMessageCard from '@components/organisms/BankMessageCard';
-import BottomTabBar from '@components/organisms/BottomTabBar';
+import BottomTabBar, { TabKey } from '@components/organisms/BottomTabBar';
 import ScreenLayout from '@components/templates/ScreenLayout';
-import { whenOpen } from '@/constants/features';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { useServiceData } from '@/hooks/useServiceData';
 import { useTabParam } from '@/hooks/useTabParam';
@@ -36,9 +35,12 @@ const openImport = () => router.push(ROUTES.sms.import);
 /** Its details were extracted on import, so the message opens its review directly. */
 const openReview = (message: BankMessage) =>
   router.push({ pathname: SMS_REVIEW_ROUTES[reviewTypeOf(message)], params: { id: message.id } });
-const openAdd = whenOpen('addTransaction', () => router.push(ROUTES.transactions.add));
+const openAdd = () => router.push(ROUTES.transactions.add);
 const openTransaction = (id: string) => router.push({ pathname: ROUTES.transactions.details, params: { id } });
 const goHome = () => router.dismissTo(ROUTES.app.home);
+const openTab = (key: TabKey) => {
+  if (key === 'home') goHome();
+};
 
 /** "NBE", "NBE and Banque Misr", "CIB, NBE and Banque Misr" */
 const joinNames = (names: string[]) =>
@@ -56,8 +58,8 @@ interface TabProps {
   reviewedMessages: BankMessage[];
 }
 
-/** 04-02: every message still waiting for review. */
-const NewTab: React.FC<TabProps> = ({ newMessages }) => {
+/** 04-02: every message still waiting for review. Memoized: the `?tab=` sync after a switch doesn't redraw the list. */
+const NewTab = memo(function NewTab({ newMessages }: TabProps) {
   const unmatchedBanks = newMessages.filter((message) => !message.match).map((message) => message.bank);
 
   return (
@@ -100,10 +102,10 @@ const NewTab: React.FC<TabProps> = ({ newMessages }) => {
       ) : null}
     </>
   );
-};
+});
 
-/** 04-09: what was already linked, then the messages that are still new. */
-const ReviewedTab: React.FC<TabProps> = ({ newMessages, reviewedMessages }) => {
+/** 04-09: what was already linked, then the messages that are still new. Memoized like `NewTab`. */
+const ReviewedTab = memo(function ReviewedTab({ newMessages, reviewedMessages }: TabProps) {
   const { totalExpense, primaryAccount, cashBalance } = dashboardService.getSummary();
   const latest = reviewedMessages[0];
 
@@ -145,7 +147,7 @@ const ReviewedTab: React.FC<TabProps> = ({ newMessages, reviewedMessages }) => {
               <Button
                 title={copy.viewTransaction}
                 variant="outline"
-                onPress={whenOpen('transactions', () => openTransaction(match.transactionId))}
+                onPress={() => openTransaction(match.transactionId)}
               />
             ) : null}
           </Card>
@@ -181,7 +183,7 @@ const ReviewedTab: React.FC<TabProps> = ({ newMessages, reviewedMessages }) => {
       ) : null}
     </>
   );
-};
+});
 
 /**
  * 04-02 / 04-09 · Bank Messages: imported SMS split into "New" and "Reviewed".
@@ -193,40 +195,35 @@ const SmsMessagesScreen: React.FC = () => {
   // Statuses change on the review screens; re-read whenever the list is shown again.
   const messages = useServiceData(smsService.getMessages);
 
-  const newMessages = messages.filter((message) => message.status === 'new');
-  // Most recently linked first, so the banner names the message just reviewed.
-  const reviewedMessages = messages
-    .filter((message) => message.status === 'reviewed')
-    .sort((a, b) => (b.reviewedAt ?? '').localeCompare(a.reviewedAt ?? ''));
-
-  const tabProps = { newMessages, reviewedMessages };
+  // `messages` keeps its identity until a review changes it, so a tab switch recomputes nothing.
+  const tabProps = useMemo(
+    () => ({
+      newMessages: messages.filter((message) => message.status === 'new'),
+      // Most recently linked first, so the banner names the message just reviewed.
+      reviewedMessages: messages
+        .filter((message) => message.status === 'reviewed')
+        .sort((a, b) => (b.reviewedAt ?? '').localeCompare(a.reviewedAt ?? '')),
+    }),
+    [messages],
+  );
+  const { newMessages, reviewedMessages } = tabProps;
+  const tabOptions = useMemo(
+    () => [
+      { value: 'new' as const, label: copy.tabNew(newMessages.length) },
+      { value: 'reviewed' as const, label: copy.tabReviewed(reviewedMessages.length) },
+    ],
+    [newMessages.length, reviewedMessages.length],
+  );
 
   // Same header, tabs, footer and tab bar on both tabs: only the list in between changes.
   return (
     <ScreenLayout
       title={copy.title}
       onBack={goBack}
-      toolbar={
-        <SegmentedControl
-          options={[
-            { value: 'new', label: copy.tabNew(newMessages.length) },
-            { value: 'reviewed', label: copy.tabReviewed(reviewedMessages.length) },
-          ]}
-          value={tab}
-          onChange={changeTab}
-        />
-      }
+      toolbar={<SegmentedControl options={tabOptions} value={tab} onChange={changeTab} />}
       scrollKey={tab}
       footer={<Button title={copy.importButton} onPress={openImport} />}
-      bottomBar={
-        <BottomTabBar
-          activeTab="home"
-          onAddPress={openAdd}
-          onTabPress={(key) => {
-            if (key === 'home') goHome();
-          }}
-        />
-      }
+      bottomBar={<BottomTabBar activeTab="home" onAddPress={openAdd} onTabPress={openTab} />}
     >
       <TabPanel index={TAB_ORDER.indexOf(tab)}>
         {tab === 'new' ? <NewTab {...tabProps} /> : <ReviewedTab {...tabProps} />}

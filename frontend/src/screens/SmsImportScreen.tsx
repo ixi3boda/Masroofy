@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -25,10 +25,12 @@ const SmsImportScreen: React.FC = () => {
   const [consentMissing, setConsentMissing] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const toggleConsent = () => {
+  const pasteShared = useCallback(() => setText(smsService.getSharedText()), []);
+
+  const toggleConsent = useCallback(() => {
     setConsented((value) => !value);
     setConsentMissing(false);
-  };
+  }, []);
 
   const submit = async () => {
     if (!consented) {
@@ -56,7 +58,7 @@ const SmsImportScreen: React.FC = () => {
       footer={
         <>
           <Button title={copy.submit} loading={loading} onPress={submit} />
-          <Button title={copy.share} variant="outline" onPress={() => setText(smsService.getSharedText())} />
+          <Button title={copy.share} variant="outline" onPress={pasteShared} />
           <Button title={copy.cancel} variant="outline" onPress={goBack} />
         </>
       }
