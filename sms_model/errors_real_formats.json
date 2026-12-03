@@ -1,0 +1,290 @@
+{
+ "type": [
+  {
+   "id": 1002,
+   "sender": "Orange Cash",
+   "template_id": "oc_recharge",
+   "gold": "bill_payment",
+   "pred": "transfer_in",
+   "sms": "تم شحن بنجاح لرقم 01290996030 بقيمة 15.00، رصيدك الحالي 1969.69 جنيه، رقم المعاملة 462819482199.\n\nعرض مايتفوتش!\nوفّر 540 جنيه على اشتراك Yango Play واتفرج على اجمد الافلام والمسلسلات في مصر\nخصم 65% على اشتراك 6 شهور بـ300 جنيه بدل 840 جنيه\nادفع دلوقتي باورنچ كاش\nhttps://myo.orange.eg/YANGO\n\n+لأي استفسار كلم 7770 \nأو تواصل معانا على الواتساب: https://myo.orange.eg/O-whatsapp"
+  },
+  {
+   "id": 1006,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_ipn_returned",
+   "gold": "credit",
+   "pred": "transfer_in",
+   "sms": "تم رد تحويل لحظي لحسابكم رقم 9170 بمبلغ 1000.00 جم رقم مرجعي 342366712768 يوم 07-01 الساعة 05:44 للمزيد اتصل بـ 19623"
+  },
+  {
+   "id": 1018,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_ipn_in_card",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "تم إضافة تحويل لحظي لبطاقتكم المنتهية بـ  2524 بمبلغ  1640.00جم من IBRAHIM IBRAHIM ELBADRY SALEH رقم مرجعي  232686563551يوم 06-05الساعة 04:10 للمزيد اتصل بـ 19623"
+  },
+  {
+   "id": 1033,
+   "sender": "Orange Cash",
+   "template_id": "oc_recharge",
+   "gold": "bill_payment",
+   "pred": "transfer_in",
+   "sms": "تم شحن بنجاح لرقم 01261304451 بقيمة 10.00، رصيدك الحالي 13.44 جنيه، رقم المعاملة 156404104234.\n\nحوّل لأي محفظة أو حساب بنكي عن طريق انستاباي من اورنچ كاش\nhttps://myo.orange.eg/cash\n\n+لأي استفسار كلم 7770 \nأو تواصل معانا على الواتساب: https://myo.orange.eg/O-whatsapp"
+  },
+  {
+   "id": 1035,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 95.00 جم من حسابك المنتهي بـ ********3478 برقم مرجعي c35526f7 بتاريخ 14-05-2026 13:51 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1037,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 660.00 جم من حسابك المنتهي بـ ********4952 برقم مرجعي 6287cced بتاريخ 01-02-2026 17:00 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1054,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_ipn_in_card",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "تم إضافة تحويل لحظي لبطاقتكم المنتهية بـ  1616 بمبلغ  46.93جم من DINA SHAHIN MOHAMED رقم مرجعي  264644604956يوم 10-08الساعة 16:30 للمزيد اتصل بـ 19623"
+  },
+  {
+   "id": 1055,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 10117.88 جم من حسابك المنتهي بـ ********3663 برقم مرجعي 0d5d32cb بتاريخ 06-07-2026 21:59 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1058,
+   "sender": "Orange Cash",
+   "template_id": "oc_recharge",
+   "gold": "bill_payment",
+   "pred": "transfer_in",
+   "sms": "تم شحن بنجاح لرقم 01282651233 بقيمة 20.00، رصيدك الحالي 92.48 جنيه، رقم المعاملة 051697846493.\n\nحوّل لأي محفظة أو حساب بنكي عن طريق انستاباي من اورنچ كاش\nhttps://myo.orange.eg/cash\n\n+لأي استفسار كلم 7770 \nأو تواصل معانا على الواتساب: https://myo.orange.eg/O-whatsapp"
+  },
+  {
+   "id": 1059,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 1950.00 جم من حسابك المنتهي بـ ********0977 برقم مرجعي 7ee5fc32 بتاريخ 02-04-2026 00:47 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1066,
+   "sender": "HSBC",
+   "template_id": "hsbc_ipn_out",
+   "gold": "transfer_out",
+   "pred": "debit",
+   "sms": "Your HSBC Account ********4185 was debited with IPN outward transfer for EGP 15.00 on 18-10-2026 12:06 to MONA SELIM HASSAN with reference 6bf54074. For further details, please contact HSBC call centre"
+  },
+  {
+   "id": 1095,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 22.38 جم من حسابك المنتهي بـ ********2484 برقم مرجعي 95d1a0d1 بتاريخ 07-01-2026 12:35 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1103,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 1096.05 جم من حسابك المنتهي بـ ********2924 برقم مرجعي fb2fc679 بتاريخ 22-01-2026 09:50 للمزيد، برجاء الاتصال بـ 19666 "
+  },
+  {
+   "id": 1108,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_ipn_in_card",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "تم إضافة تحويل لحظي لبطاقتكم المنتهية بـ  2725 بمبلغ  59.00جم من ALI ELSAYED FARAG رقم مرجعي  508004870125يوم 09-17الساعة 13:25 للمزيد اتصل بـ 19623"
+  },
+  {
+   "id": 1127,
+   "sender": "CIB",
+   "template_id": "cib_ipn_out",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 23.00 جم من حسابك المنتهي بـ ********1769 برقم مرجعي 4d83cee9 بتاريخ 09-10-2026 19:59 للمزيد، برجاء الاتصال بـ 19666 "
+  }
+ ],
+ "merchant": [
+  {
+   "id": 1014,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00222029729975",
+   "pred": null,
+   "sms": "Feb 13, 2026 5:25:00 AM: Received EGP15,608.48 from 00222029729975 to Mobile Account Number 2882. Ref: 019001826330 Available Balance: 22869.75"
+  },
+  {
+   "id": 1021,
+   "sender": "Fawry",
+   "template_id": "fawry_bill",
+   "gold": "WE Internet",
+   "pred": null,
+   "sms": "Fawry: Payment of EGP 162.22 for WE Internet bill successful on 15/11/2026. Ref 831240234"
+  },
+  {
+   "id": 1026,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00212690604431",
+   "pred": null,
+   "sms": "Feb 16, 2026 9:01:00 AM: Received EGP722.58 from 00212690604431 to Mobile Account Number 9829. Ref: 019657249208 Available Balance: 1661.96"
+  },
+  {
+   "id": 1047,
+   "sender": "e& cash",
+   "template_id": "eand_recv",
+   "gold": "01193557591",
+   "pred": "557591",
+   "sms": "تم استلام 35.38 جنيه من رقم 01193557591. رصيدك الحالي في e& cash 3818.08 جنيه. رقم العملية 8362361078"
+  },
+  {
+   "id": 1097,
+   "sender": "Fawry",
+   "template_id": "fawry_bill",
+   "gold": "WE Internet",
+   "pred": null,
+   "sms": "Fawry: Payment of EGP 550.00 for WE Internet bill successful on 08/10/2026. Ref 732060011"
+  },
+  {
+   "id": 1104,
+   "sender": "HSBC",
+   "template_id": "hsbc_ipn_in",
+   "gold": "asmaa.mohamed69@instapay",
+   "pred": "asmaa",
+   "sms": "Your HSBC Account ********9067 was credited with IPN inward transfer for EGP 3,211.08 on 16-04-2026 08:41 from asmaa.mohamed69@instapay with reference 27c8af66. For further details, please contact HSBC call centre"
+  },
+  {
+   "id": 1113,
+   "sender": "Fawry",
+   "template_id": "fawry_bill",
+   "gold": "WE Internet",
+   "pred": null,
+   "sms": "Fawry: Payment of EGP 2060.00 for WE Internet bill successful on 01/08/2026. Ref 420785827"
+  },
+  {
+   "id": 1126,
+   "sender": "HSBC",
+   "template_id": "hsbc_ipn_in",
+   "gold": "ibrahim.hassan54@instapay",
+   "pred": "ibrahim.hassan54",
+   "sms": "Your HSBC Account ********7518 was credited with IPN inward transfer for EGP 193.74 on 22-09-2026 13:14 from ibrahim.hassan54@instapay with reference b4683f84. For further details, please contact HSBC call centre"
+  },
+  {
+   "id": 1222,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00215307274807",
+   "pred": null,
+   "sms": "Sep 22, 2026 2:27:00 AM: Received EGP4,498.30 from 00215307274807 to Mobile Account Number 9890. Ref: 019087173455 Available Balance: 17517.53"
+  },
+  {
+   "id": 1259,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00287239802664",
+   "pred": null,
+   "sms": "Jun 18, 2026 11:39:00 AM: Received EGP3,541.08 from 00287239802664 to Mobile Account Number 0341. Ref: 019711923773 Available Balance: 5827.24"
+  },
+  {
+   "id": 1448,
+   "sender": "HSBC",
+   "template_id": "hsbc_ipn_in",
+   "gold": "youssef.elshafei@instapay",
+   "pred": "youssef.elshafe",
+   "sms": "Your HSBC Account ********1249 was credited with IPN inward transfer for EGP 2,035.61 on 06-01-2026 00:20 from youssef.elshafei@instapay with reference a7056d13. For further details, please contact HSBC call centre"
+  },
+  {
+   "id": 1548,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00286747449037",
+   "pred": null,
+   "sms": "Apr 7, 2026 11:34:00 PM: Received EGP1,230 from 00286747449037 to Mobile Account Number 5181. Ref: 019191776195 Available Balance: 5475.63"
+  },
+  {
+   "id": 1555,
+   "sender": "Fawry",
+   "template_id": "fawry_bill",
+   "gold": "Vodafone Bill",
+   "pred": "Vodafone Bi",
+   "sms": "Fawry: Payment of EGP 791.19 for Vodafone Bill bill successful on 04/04/2026. Ref 950040242"
+  },
+  {
+   "id": 1567,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00230363902094",
+   "pred": null,
+   "sms": "Jul 27, 2026 2:44:00 AM: Received EGP218.09 from 00230363902094 to Mobile Account Number 3476. Ref: 019269245783 Available Balance: 523.60"
+  },
+  {
+   "id": 1604,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": "00253914293679",
+   "pred": null,
+   "sms": "Sep 27, 2026 12:46:00 PM: Received EGP12,900 from 00253914293679 to Mobile Account Number 5657. Ref: 019425494421 Available Balance: 24311.54"
+  }
+ ],
+ "amount": [
+  {
+   "id": 1211,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_bank_in",
+   "gold": 122643.0,
+   "pred": 122.0,
+   "sms": "تم اضافه تحويل   EGP 122643   لحساب  9045  مرجع  142INTA768313AGC"
+  },
+  {
+   "id": 1269,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_bank_in",
+   "gold": 74938.0,
+   "pred": 74.0,
+   "sms": "تم اضافه تحويل   EGP 74938   لحساب  1306  مرجع  930INTA224485GGE"
+  },
+  {
+   "id": 1434,
+   "sender": "BanK-AlAhly",
+   "template_id": "nbe_bank_in",
+   "gold": 123439.0,
+   "pred": 1234.0,
+   "sms": "تم اضافه تحويل   EGP 123439   لحساب  5513  مرجع  198INTA001999BBF"
+  },
+  {
+   "id": 1567,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": 218.09,
+   "pred": 8.09,
+   "sms": "Jul 27, 2026 2:44:00 AM: Received EGP218.09 from 00230363902094 to Mobile Account Number 3476. Ref: 019269245783 Available Balance: 523.60"
+  }
+ ],
+ "is_transaction": [
+  {
+   "id": 1394,
+   "sender": "VF-Cash",
+   "template_id": "vf_recv_intl",
+   "gold": true,
+   "pred": false,
+   "sms": "May 30, 2026 9:33:00 AM: Received EGP350 from 00250919002948 to Mobile Account Number 1963. Ref: 019378570441 Available Balance: 1320.42"
+  }
+ ]
+}

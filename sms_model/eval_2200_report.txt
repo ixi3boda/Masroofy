@@ -1,0 +1,52 @@
+
+==================== 2200 SMS  (1449 gold transactions)
+
+Transaction detection (is_transaction)
+  accuracy      0.997
+  precision     1.000
+  recall        0.996
+  f1            0.998
+  specificity   1.000
+  TP=1443  FP=0  FN=6  TN=751
+
+Transaction type (7 types + 'none', all SMS)
+  accuracy      0.932
+  macro    P=0.938  R=0.911  F1=0.922
+  weighted P=0.935  R=0.932  F1=0.932
+
+                  precision    recall  f1-score   support
+  
+  atm_withdrawal      1.000     0.876     0.934       113
+    bill_payment      1.000     0.830     0.907       106
+          credit      0.823     0.847     0.835       170
+           debit      0.959     0.995     0.976       374
+            none      0.992     1.000     0.996       751
+           other      1.000     1.000     1.000         8
+     transfer_in      0.802     0.897     0.846       329
+    transfer_out      0.927     0.842     0.883       349
+  
+        accuracy                          0.932      2200
+       macro avg      0.938     0.911     0.922      2200
+    weighted avg      0.935     0.932     0.932      2200
+
+Field accuracy on true positives (n=1443)
+  type                  0.901
+  amount                0.997
+  currency              1.000
+  merchant_exact        0.954
+  merchant_normalized   0.954
+  direction             0.938
+
+Full record exact (type+amount+currency+merchant, over gold tx)   0.861
+Predicted classes: {'transaction': 1447, 'otp': 163, 'other': 204, 'failed_transaction': 136, 'promotional': 175, 'balance_inquiry': 75}
+Latency ms/SMS: mean 441.8  median 407.5  p95 866.5  max 3207.2
+
+==================== OVERALL
+                                accuracy precision    recall        f1
+  detection (is_transaction)       0.997     1.000     0.996     0.998
+  type, macro avg                  0.932     0.938     0.911     0.922
+  type, weighted avg               0.932     0.935     0.932     0.932
+  END-TO-END (full record)         0.909     0.865     0.861     0.863
+  end-to-end: 1248 fully correct records of 1443 predicted and 1449 real transactions; accuracy counts correctly rejected non-transactions too
+
+Updated metrics in C:\Users\mirol\Documents\GitHub\Masroofy\sms_model\eval_2200_results.json

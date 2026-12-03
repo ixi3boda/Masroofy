@@ -1,0 +1,288 @@
+{
+ "type": [
+  {
+   "id": 5,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "سحبت 6,750 جنيه كاش من محفظة كايرو عن طريق ماكينة فرع مصر الجديدة. رصيدك دلوقتي 75,597.17 جنيه"
+  },
+  {
+   "id": 58,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "تم سحب نقدي بمبلغ ١٬٧٠٠.٠٠ جنيه من ماكينة الصراف الآلي فرع المنصورة ببطاقتكم ****٤٥٣٨ بتاريخ ٢٩/٠٩/٢٠٢٦ الساعة ١٢:٠١. الرصيد المتاح ٤١٬٩٧٦.٦٦ جنيه."
+  },
+  {
+   "id": 69,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|80",
+   "gold": "credit",
+   "pred": "transfer_in",
+   "sms": "Luxor Bank: Your A/C xx4881 was credited EGP 3,755.64 on 29 Sep 2026 - SALARY SANABEL TEXTILE MILLS. Avl Bal EGP 54,480.58."
+  },
+  {
+   "id": 162,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|80",
+   "gold": "credit",
+   "pred": "transfer_in",
+   "sms": "Luxor Bank: Your A/C xx8772 was credited EGP 15,493.84 on 03-09-2026 - SALARY SHAMS LOGISTICS. Avl Bal EGP 237,986.98."
+  },
+  {
+   "id": 195,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_in|ar|129",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "Pharos Pay | استلمت 17.00 جنيه من محمد الطوخي - تم الاستلام بنجاح. رصيد المحفظة: 465.25 جنيه"
+  },
+  {
+   "id": 205,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_in|ar|129",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "Pharos Pay | استلمت 3,071.00 جنيه من سيف عبد الرحيم - تم الاستلام بنجاح. رصيد المحفظة: 7,101.88 جنيه"
+  },
+  {
+   "id": 252,
+   "sender": "DeltaPay",
+   "template_id": "DeltaPay|ip_out|mix|98",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "DeltaPay ✓ تم إرسال 469.50 EGP عبر InstaPay إلى Ayman Mansour (ayman.mansou@instapay) | Ref:   IP2609226311559 | 22.09.26 13:59"
+  },
+  {
+   "id": 326,
+   "sender": "DeltaPay",
+   "template_id": "DeltaPay|ip_out|mix|98",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "DeltaPay ✓ تم إرسال 351 EGP عبر InstaPay إلى Reham El Badry (reham.elbadr@instapay) | Ref: IP2605027329211 | 02.05.26 07:28"
+  },
+  {
+   "id": 333,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "سحبت 7700 جنيه كاش من محفظة كايرو عن طريق ماكينة فرع مدينة نصر. رصيدك دلوقتي 181979.97 جنيه"
+  },
+  {
+   "id": 342,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "تم سحب نقدي بمبلغ 4,050.00 من ماكينة الصراف الآلي الزقازيق 4 ببطاقتكم ****4987 بتاريخ 06/04/2026 الساعة 21:46. الرصيد المتاح 57,466.98."
+  },
+  {
+   "id": 350,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_in|ar|129",
+   "gold": "transfer_in",
+   "pred": "credit",
+   "sms": "Pharos Pay | استلمت 654.25 جنيه من أنس موافي - تم الاستلام بنجاح. رصيد المحفظة: 15,020.64 جنيه"
+  },
+  {
+   "id": 376,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "تم سحب نقدي بمبلغ 9,700.00 ج.م من ماكينة الصراف الآلي مول شمس الزمالك ببطاقتكم ****8950 بتاريخ 11/04/26 الساعة 12:18. الرصيد المتاح 37,879.66 ج.م."
+  },
+  {
+   "id": 381,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "تم سحب نقدي بمبلغ 7850 جنيه من ماكينة الصراف الالي مول دهب دمياط ببطاقتكم ****3332 بتاريخ 19/06/2026 الساعة 16:06. الرصيد المتاح 91353.11 جنيه"
+  },
+  {
+   "id": 394,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": "atm_withdrawal",
+   "pred": "debit",
+   "sms": "سحبت 1,100 جنيه كاش من محفظة كايرو عن طريق ماكينة مول فانوس سوهاج. رصيدك دلوقتي 24,532.61 جنيه"
+  },
+  {
+   "id": 415,
+   "sender": "DeltaPay",
+   "template_id": "DeltaPay|ip_out|mix|98",
+   "gold": "transfer_out",
+   "pred": "transfer_in",
+   "sms": "DeltaPay ✓ تم إرسال 10,135.25 EGP عبر InstaPay إلى Mostafa Shalaby (mostafa.shalab51@instapay) | Ref: IP2603303340575 | 30/03/2026 12:38"
+  }
+ ],
+ "merchant": [
+  {
+   "id": 42,
+   "sender": "DeltaPay",
+   "template_id": "DeltaPay|ip_out|ar|100",
+   "gold": "منة الفقي",
+   "pred": "menna.elfeky",
+   "sms": "DeltaPay: تم تحويل 30 جنيه بنجاح إلى منة الفقي (menna.elfeky@instapay) برسوم 0.5 جنيه. الرقم المرجعي IP2606227875840"
+  },
+  {
+   "id": 69,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|80",
+   "gold": "SANABEL TEXTILE MILLS",
+   "pred": "ARY SANABEL TEXTILE MILLS",
+   "sms": "Luxor Bank: Your A/C xx4881 was credited EGP 3,755.64 on 29 Sep 2026 - SALARY SANABEL TEXTILE MILLS. Avl Bal EGP 54,480.58."
+  },
+  {
+   "id": 70,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_out|en|125",
+   "gold": "Mohamed El Kholy",
+   "pred": "Mohamed El Kholy completed",
+   "sms": "Pharos Pay | Transfer of EGP 302.00 to Mohamed El Kholy completed on 04-11-26 08:26 PM. No fees applied. Wallet balance EGP 3590.48"
+  },
+  {
+   "id": 108,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": null,
+   "pred": "بيت سوهاج",
+   "sms": "سحبت 1200 جنيه كاش من محفظة كايرو عن طريق ماكينة مول بيت سوهاج. رصيدك دلوقتي 1143.86 جنيه"
+  },
+  {
+   "id": 112,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_out|en|125",
+   "gold": "Belal El Toukhy",
+   "pred": "Belal El Toukhy completed",
+   "sms": "Pharos Pay | Transfer of LE 3,320.47 to Belal El Toukhy completed on 02 Oct 2026 02:58 PM. No fees applied. Wallet balance LE 30,533.88"
+  },
+  {
+   "id": 162,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|80",
+   "gold": "SHAMS LOGISTICS",
+   "pred": "SHAMS LOG",
+   "sms": "Luxor Bank: Your A/C xx8772 was credited EGP 15,493.84 on 03-09-2026 - SALARY SHAMS LOGISTICS. Avl Bal EGP 237,986.98."
+  },
+  {
+   "id": 193,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|wallet_out|en|125",
+   "gold": "Aya Kandil",
+   "pred": "Aya Kandil completed",
+   "sms": "Pharos Pay | Transfer of LE 53.00 to Aya Kandil completed on 06 Jun 2026 09:53 PM. No fees applied. Wallet balance LE 1,090.81"
+  },
+  {
+   "id": 212,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|81",
+   "gold": null,
+   "pred": "SMOUHA BR branch",
+   "sms": "Dear Customer, a cash deposit of LE 14,431.25 has been made to your account xx5777 at SMOUHA BR branch on 21-05-2026. Available balance: LE 330,738.51."
+  },
+  {
+   "id": 227,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|salary|en|81",
+   "gold": null,
+   "pred": "SHERA MALL BENHA branch",
+   "sms": "Dear Customer, a cash deposit of EGP 8,529.00 has been made to your account xx9362 at SHERA MALL BENHA branch on 26 Sep 2026. Available balance: EGP 147,348.07."
+  },
+  {
+   "id": 261,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": null,
+   "pred": "المنيا 3",
+   "sms": "سحبت 19300 جنيه كاش من محفظة كايرو عن طريق ماكينة المنيا 3. رصيدك دلوقتي 48921.03 جنيه"
+  },
+  {
+   "id": 267,
+   "sender": "Pharos Pay",
+   "template_id": "Pharos Pay|card|ar|138",
+   "gold": null,
+   "pred": "شراع",
+   "sms": "Pharos Pay | تم الدفع بالكارت الافتراضي *6113 بمبلغ 1,145.00 جنيه لدى محمصة شراع ال"
+  },
+  {
+   "id": 342,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": null,
+   "pred": "الزقازيق",
+   "sms": "تم سحب نقدي بمبلغ 4,050.00 من ماكينة الصراف الآلي الزقازيق 4 ببطاقتكم ****4987 بتاريخ 06/04/2026 الساعة 21:46. الرصيد المتاح 57,466.98."
+  },
+  {
+   "id": 376,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": null,
+   "pred": "مول شمس الزمالك",
+   "sms": "تم سحب نقدي بمبلغ 9,700.00 ج.م من ماكينة الصراف الآلي مول شمس الزمالك ببطاقتكم ****8950 بتاريخ 11/04/26 الساعة 12:18. الرصيد المتاح 37,879.66 ج.م."
+  },
+  {
+   "id": 381,
+   "sender": "NileBank",
+   "template_id": "NileBank|atm|ar|3",
+   "gold": null,
+   "pred": "دهب دمياط",
+   "sms": "تم سحب نقدي بمبلغ 7850 جنيه من ماكينة الصراف الالي مول دهب دمياط ببطاقتكم ****3332 بتاريخ 19/06/2026 الساعة 16:06. الرصيد المتاح 91353.11 جنيه"
+  },
+  {
+   "id": 394,
+   "sender": "Cairo Wallet",
+   "template_id": "Cairo Wallet|atm|ar|38",
+   "gold": null,
+   "pred": "مول فانوس سوهاج",
+   "sms": "سحبت 1,100 جنيه كاش من محفظة كايرو عن طريق ماكينة مول فانوس سوهاج. رصيدك دلوقتي 24,532.61 جنيه"
+  }
+ ],
+ "is_transaction": [
+  {
+   "id": 173,
+   "sender": "Giza Finance",
+   "template_id": "Giza Finance|refund|mix|169",
+   "gold": true,
+   "pred": false,
+   "sms": "Giza Finance: تم إلغاء عملية BOSTAN PHARMACY NASR CITY ورد مبلغ EGP 9,759.00 لكارت *0224. Remaining installments cancelled."
+  },
+  {
+   "id": 275,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|card|en|72",
+   "gold": true,
+   "pred": false,
+   "sms": "Dear Customer, your debit card ending 8156 was used for a purchase of LE 139 at KENZ CABS on 02-07-2026 16:47. Available balance: LE 1,512.10. Luxor Bank"
+  },
+  {
+   "id": 277,
+   "sender": "Luxor Bank",
+   "template_id": "Luxor Bank|card|en|72",
+   "gold": true,
+   "pred": false,
+   "sms": "Dear Customer, your debit card ending 8156 was used for a purchase of LE 139 at KENZ CABS on 02-07-2026 16:49. Available balance: LE 1,373.10. Luxor Bank"
+  },
+  {
+   "id": 610,
+   "sender": "DeltaPay",
+   "template_id": "DeltaPay|ip_in|mix|102",
+   "gold": true,
+   "pred": false,
+   "sms": "DeltaPay ✓   تم استلام 47 عبر InstaPay من Rawan Zidan | Ref: IP2608092422505 | 09.08.26 11:34"
+  },
+  {
+   "id": 696,
+   "sender": "Giza Finance",
+   "template_id": "Giza Finance|refund|mix|169",
+   "gold": true,
+   "pred": false,
+   "sms": "Giza Finance: تم إلغاء عملية إلكترونيات روضة شبرا ورد مبلغ EGP 2,092.00 لكارت *1459. Remaining installments cancelled."
+  }
+ ]
+}
