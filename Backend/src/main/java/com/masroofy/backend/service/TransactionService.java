@@ -106,7 +106,12 @@ public class TransactionService {
     // ---- Create ----------------------------------------------------------------------------------------------------
 
     public CreateResult create(UUID userId, CreateTransactionRequest request) {
-        return create(userId, request, NewTransaction.SOURCE_MANUAL, transactionId -> { });
+        return create(userId, request, NewTransaction.SOURCE_MANUAL);
+    }
+
+    /** Same as {@link #create(UUID, CreateTransactionRequest)}, recording where the entry came from. */
+    public CreateResult create(UUID userId, CreateTransactionRequest request, String source) {
+        return create(userId, request, source, transactionId -> { });
     }
 
     /**
