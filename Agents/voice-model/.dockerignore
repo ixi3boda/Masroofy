@@ -1,0 +1,16 @@
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+.gradio/
+results/
+eval/
+tests/
+docs/
+*.db
+.env
+*.zip
+setup.sh
+setup.bat
