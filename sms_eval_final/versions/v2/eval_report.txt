@@ -1,0 +1,140 @@
+
+=== random  (n=2200)
+  tx_precision        1.000
+  tx_recall           0.999
+  tx_f1               0.999
+  non_tx_rejected     1.000
+  full_record_exact   0.942
+  type                0.989
+  amount              1.000
+  currency            1.000
+  fee                 0.989
+  balance_after       0.998
+  merchant            0.969
+  channel             0.995
+  datetime            0.999
+  account_last4       1.000
+  by provenance:   approximate: full=0.90 tx_f1=1.00  fictional: full=0.93 tx_f1=1.00  verified: full=0.96 tx_f1=1.00
+  by sender:
+    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=0.99 full=0.99
+    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.91 datetime=1.00 full=0.91
+    [CIB         ] n= 230 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.99 datetime=1.00 full=0.99
+    [Cairo Wallet] n= 128 tx_f1=0.99 rejected= 1.000 amount=1.00 type=0.96 merchant=0.96 datetime=1.00 full=0.93
+    [DeltaPay    ] n= 123 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.96 merchant=0.99 datetime=1.00 full=0.95
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.91 datetime=1.00 full=0.88
+    [HSBC        ] n= 131 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.97 merchant=0.97 datetime=1.00 full=0.95
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Luxor Bank  ] n= 134 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.98 merchant=0.95 datetime=1.00 full=0.92
+    [NileBank    ] n= 184 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.99 merchant=0.97 datetime=1.00 full=0.96
+    [Orange Cash ] n= 107 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.95 datetime=1.00 full=0.88
+    [Pharos Pay  ] n= 214 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.98 merchant=0.94 datetime=1.00 full=0.89
+    [Sinai Pay   ] n=  61 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.88
+    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.97 datetime=1.00 full=0.97
+    [VF-Cash     ] n= 288 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+
+=== unseen_wording  (n=2200)
+  tx_precision        0.945
+  tx_recall           0.941
+  tx_f1               0.943
+  non_tx_rejected     0.895
+  full_record_exact   0.530
+  type                0.809
+  amount              0.996
+  currency            0.999
+  fee                 0.988
+  balance_after       0.922
+  merchant            0.815
+  channel             0.939
+  datetime            0.999
+  account_last4       0.940
+  by provenance:   approximate: full=0.63 tx_f1=0.97  fictional: full=0.70 tx_f1=0.97  verified: full=0.36 tx_f1=0.92
+  by sender:
+    [BanK-AlAhly ] n= 226 tx_f1=0.95 rejected= 0.000 amount=1.00 type=0.81 merchant=0.82 datetime=0.99 full=0.47
+    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.86 merchant=0.71 datetime=1.00 full=0.47
+    [CIB         ] n= 230 tx_f1=0.93 rejected= 0.607 amount=1.00 type=0.60 merchant=0.80 datetime=1.00 full=0.35
+    [Cairo Wallet] n= 128 tx_f1=0.97 rejected= 0.828 amount=1.00 type=0.78 merchant=0.77 datetime=1.00 full=0.63
+    [DeltaPay    ] n= 123 tx_f1=0.91 rejected= 1.000 amount=1.00 type=0.83 merchant=0.99 datetime=1.00 full=0.65
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.84
+    [HSBC        ] n= 131 tx_f1=0.80 rejected= 0.673 amount=0.98 type=0.67 merchant=0.69 datetime=1.00 full=0.32
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 0.778 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Luxor Bank  ] n= 134 tx_f1=0.97 rejected= 0.806 amount=1.00 type=0.94 merchant=0.92 datetime=1.00 full=0.74
+    [NileBank    ] n= 184 tx_f1=0.98 rejected= 0.868 amount=1.00 type=0.82 merchant=0.82 datetime=1.00 full=0.62
+    [Orange Cash ] n= 107 tx_f1=0.80 rejected= 1.000 amount=0.92 type=0.92 merchant=0.65 datetime=1.00 full=0.32
+    [Pharos Pay  ] n= 214 tx_f1=0.98 rejected= 1.000 amount=1.00 type=0.97 merchant=0.90 datetime=1.00 full=0.81
+    [Sinai Pay   ] n=  61 tx_f1=0.80 rejected= 0.822 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.38
+    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.82 datetime=1.00 full=0.82
+    [VF-Cash     ] n= 288 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.52 merchant=0.66 datetime=1.00 full=0.17
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+
+=== unseen_sender  (n=2200)
+  tx_precision        0.940
+  tx_recall           0.935
+  tx_f1               0.938
+  non_tx_rejected     0.885
+  full_record_exact   0.447
+  type                0.865
+  amount              0.990
+  currency            0.993
+  fee                 0.981
+  balance_after       0.889
+  merchant            0.785
+  channel             0.922
+  datetime            0.999
+  account_last4       0.829
+  by provenance:   approximate: full=0.77 tx_f1=1.00  fictional: full=0.60 tx_f1=0.96  verified: full=0.26 tx_f1=0.91
+  by sender:
+    [BanK-AlAhly ] n= 226 tx_f1=0.98 rejected= 0.000 amount=1.00 type=0.83 merchant=0.78 datetime=0.99 full=0.07
+    [Banque Misr ] n= 128 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.95 merchant=0.51 datetime=1.00 full=0.17
+    [CIB         ] n= 230 tx_f1=0.85 rejected= 0.607 amount=1.00 type=0.86 merchant=0.76 datetime=1.00 full=0.51
+    [Cairo Wallet] n= 128 tx_f1=0.99 rejected= 1.000 amount=1.00 type=0.85 merchant=0.88 datetime=1.00 full=0.54
+    [DeltaPay    ] n= 123 tx_f1=0.91 rejected= 1.000 amount=1.00 type=0.91 merchant=0.93 datetime=1.00 full=0.65
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.81
+    [HSBC        ] n= 131 tx_f1=0.80 rejected= 0.673 amount=0.84 type=0.89 merchant=0.67 datetime=1.00 full=0.49
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Luxor Bank  ] n= 134 tx_f1=0.98 rejected= 0.871 amount=1.00 type=0.95 merchant=0.85 datetime=1.00 full=0.66
+    [NileBank    ] n= 184 tx_f1=0.96 rejected= 0.684 amount=1.00 type=0.71 merchant=0.75 datetime=1.00 full=0.47
+    [Orange Cash ] n= 107 tx_f1=0.88 rejected= 1.000 amount=0.95 type=0.72 merchant=0.87 datetime=1.00 full=0.39
+    [Pharos Pay  ] n= 214 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.94 merchant=0.85 datetime=1.00 full=0.66
+    [Sinai Pay   ] n=  61 tx_f1=0.74 rejected= 0.756 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.00
+    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.92 datetime=1.00 full=0.92
+    [VF-Cash     ] n= 288 tx_f1=0.96 rejected= 0.944 amount=1.00 type=0.81 merchant=0.62 datetime=1.00 full=0.19
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+
+=== real_formats  (n=1200)
+  tx_precision        0.896
+  tx_recall           0.929
+  tx_f1               0.912
+  non_tx_rejected     0.793
+  full_record_exact   0.209
+  type                0.775
+  amount              0.984
+  currency            0.984
+  fee                 0.978
+  balance_after       0.752
+  merchant            0.505
+  channel             0.888
+  datetime            0.997
+  account_last4       0.786
+  by provenance:   approximate: full=0.21 tx_f1=0.95  verified: full=0.21 tx_f1=0.91
+  by sender:
+    [BanK-AlAhly ] n= 226 tx_f1=0.98 rejected= 0.000 amount=1.00 type=0.76 merchant=0.72 datetime=0.99 full=0.08
+    [Banque Misr ] n= 128 tx_f1=0.97 rejected= 1.000 amount=1.00 type=0.83 merchant=0.44 datetime=1.00 full=0.28
+    [CIB         ] n= 230 tx_f1=0.93 rejected= 0.607 amount=0.99 type=0.82 merchant=0.64 datetime=1.00 full=0.47
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [HSBC        ] n= 131 tx_f1=0.75 rejected= 0.673 amount=0.81 type=0.72 merchant=0.66 datetime=1.00 full=0.30
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 0.630 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange Cash ] n= 107 tx_f1=0.76 rejected= 1.000 amount=1.00 type=0.91 merchant=0.34 datetime=1.00 full=0.16
+    [VF-Cash     ] n= 288 tx_f1=0.90 rejected= 0.853 amount=1.00 type=0.58 merchant=0.00 datetime=1.00 full=0.00
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=0.00 datetime=1.00 full=0.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=0.00 datetime=1.00 full=0.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
