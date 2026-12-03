@@ -24,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from . import fuzzy
+from . import fuzzy, phonetic
 from .config import DATA_DIR
 from .normalize import PREPOSITION_PREFIXES, Token, fold_phrase, prefix_variants
 
@@ -156,6 +156,21 @@ class Gazetteer:
         self.fuzzy_aliases: list[tuple[str, Merchant]] = [
             (" ".join(k), mm) for k, (mm, amb) in self.index.items() if not amb and len(" ".join(k)) >= 4
         ]
+        # Non-ambiguous aliases with spaces and punctuation removed: "mc donalds" -> "mcdonalds".
+        self.joined_aliases: dict[str, Merchant] = {}
+        # Consonant skeletons of every non-ambiguous alias (see phonetic.py).
+        self.skeletons: list[tuple[str, Merchant]] = []
+        seen_sk: set[tuple[str, str]] = set()
+        for k, (mm, amb) in self.index.items():
+            if amb:
+                continue
+            joined = _join_key("".join(k))
+            if len(joined) >= 4:
+                self.joined_aliases.setdefault(joined, mm)
+            sk = phonetic.skeleton("".join(k))
+            if len(sk) >= phonetic.MIN_EXACT_LEN and (sk, mm.name) not in seen_sk:
+                seen_sk.add((sk, mm.name))
+                self.skeletons.append((sk, mm))
 
     def __len__(self) -> int:
         return len(self.merchants)
@@ -272,6 +287,50 @@ class Gazetteer:
                     if score >= threshold and score > best_score:
                         best_score = score
                         best = MerchantMatch(m.name, m.category, tok.index, tok.index + 1, 0.7, "fuzzy", tok.text)
+        if best is None:
+            best = self._find_joined(tokens, skip)
+        return best
+
+    def _find_joined(self, tokens: list[Token], skip: set[int]) -> Optional[MerchantMatch]:
+        """Two Latin words that form one alias when glued: "Mc Donalds" -> McDonald's."""
+        for a, b in zip(tokens, tokens[1:]):
+            if a.index in skip or b.index in skip or not (a.is_latin and b.is_latin):
+                continue
+            m = self.joined_aliases.get(_join_key(a.fold + b.fold))
+            if m is not None:
+                return MerchantMatch(m.name, m.category, a.index, b.index + 1, 0.8, "fuzzy", f"{a.text} {b.text}")
+        return None
+
+    # ------------------------------------------------------------------ phonetic
+    def find_phonetic(self, tokens: list[Token], skip: Optional[set[int]] = None,
+                      blocked: Optional[set[str]] = None) -> Optional[MerchantMatch]:
+        """A brand written in Arabic letters that is not in the alias list ("سلوانترا" -> Cilantro).
+
+        Only Arabic-script words are tried: Whisper spells Latin brands correctly or not at all, and
+        Latin skeletons of ordinary English words collide with brands ("breakfast" ~ "Breadfast").
+        Confidence is low on purpose, so the merchant is flagged for review.
+        """
+        skip = skip or set()
+        blocked = blocked or set()
+        best: Optional[MerchantMatch] = None
+        best_key = (99, 0)
+        for tok in tokens:
+            if tok.index in skip or tok.is_number or not tok.is_arabic:
+                continue
+            variants = [w for _, w in prefix_variants(tok.fold)]
+            if any(w in blocked or w in STOPWORDS or w in GENERIC_PLACES for w in variants):
+                continue
+            for word in variants:
+                sk = phonetic.arabic_skeleton(word)
+                if len(sk) < phonetic.MIN_EXACT_LEN:
+                    continue
+                for alias_sk, m in self.skeletons:
+                    if phonetic.skeleton_match(sk, alias_sk):
+                        key = (phonetic.edit_distance(sk, alias_sk), -len(sk))
+                        if key < best_key:
+                            best_key = key
+                            best = MerchantMatch(m.name, m.category, tok.index, tok.index + 1, 0.55, "phonetic",
+                                                 tok.text)
         return best
 
     # ------------------------------------------------------------------- pattern
@@ -358,6 +417,10 @@ class Gazetteer:
             display = _restore_case(text, original_text)
             return MerchantMatch(display, None, start, end, 0.5, "pattern", text)
         return None
+
+
+def _join_key(s: str) -> str:
+    return re.sub(r"[\s'’.\-&+]", "", s.lower())
 
 
 def _midsentence_capitalized(text: str) -> set[str]:

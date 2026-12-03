@@ -13,11 +13,13 @@ why. If a backend fails at runtime (e.g. the model cannot be downloaded
 because there is no internet) auto mode falls back to the next one with a
 warning instead of crashing.
 
-Why force Arabic by default (ASR_LANGUAGE=ar)? Whisper's language detection
-often picks English for code-switched Egyptian speech and then translates or
-garbles the Arabic part. Forcing "ar" keeps Arabic words in Arabic script and
-the initial prompt (see config) nudges it to keep brand names in Latin and
-numbers as digits. The evaluation script can compare ar vs auto.
+Language (ASR_LANGUAGE, default "ar_en"): Whisper's language detection, limited
+to Arabic and English. Forcing "ar" (the old default) wrote English speech in
+Arabic letters ("spent" -> "سبنت"); plain "auto" sometimes picked Persian for
+short Egyptian clips. On the synthetic test set, ar_en sent every Arabic and
+code-switched clip to Arabic and every English clip to English. The Arabic
+initial prompt (see config) nudges Whisper to keep brand names in Latin and
+numbers as digits; English audio gets its own prompt (empty by default).
 """
 from __future__ import annotations
 
@@ -197,6 +199,37 @@ def decode_audio_16k(path: Path) -> Any:
     return pcm.astype(np.float32) / 32768.0
 
 
+AR_EN = "ar_en"
+
+
+def _pick_ar_or_en(model: Any, audio: Any, en_margin: float) -> str:
+    """Whisper language detection, limited to Arabic and English.
+
+    WHY: plain detection sometimes picks Persian or Urdu for short Egyptian clips and then writes
+    Persian letters ("رسید" for "رصيد"); forcing Arabic turns English speech into Arabic letters
+    ("spent" -> "سبنت"). Comparing only P(ar) and P(en) avoids both. English must beat Arabic by
+    `en_margin`, because a sentence with a few English words is still Arabic speech.
+    """
+    try:
+        _, _, probs = model.detect_language(audio=audio, vad_filter=True)
+    except Exception as exc:  # pragma: no cover - depends on the faster-whisper version
+        logger.info("Language detection failed (%s); using Arabic.", exc)
+        return "ar"
+    p = dict(probs)
+    return "en" if p.get("en", 0.0) > p.get("ar", 0.0) + en_margin else "ar"
+
+
+def _prompt_for(lang: Optional[str], settings: Settings) -> Optional[str]:
+    """The initial prompt for the decoding language.
+
+    WHY per language: the default prompt is an Arabic sentence. Given English audio, large-v3-turbo
+    answered it with "اشتركوا في القناة" (a YouTube-subtitle hallucination, which we then delete),
+    so six of thirty English test clips came back empty. English gets its own prompt (empty by default).
+    """
+    prompt = settings.asr_initial_prompt_en if lang == "en" else settings.asr_initial_prompt
+    return prompt or None
+
+
 class FasterWhisperBackend:
     name = "faster_whisper"
 
@@ -257,7 +290,7 @@ class FasterWhisperBackend:
                     force_device: Optional[str]) -> ASRResult:
         model, load_ms, device = self._load(settings, force_device)
         t0 = time.perf_counter()
-        lang = None if language in (None, "auto") else language
+        lang = None if language in (None, "auto", AR_EN) else language
         audio_input: Any = str(path)
         decoded_duration: Optional[float] = None
         try:
@@ -274,6 +307,10 @@ class FasterWhisperBackend:
                 raise AudioValidationError(
                     "audio_too_long",
                     f"Recording is {decoded_duration:.1f} s; the limit is {settings.asr_max_duration_s:.0f} s.")
+            if language == AR_EN:
+                lang = _pick_ar_or_en(model, audio_input, settings.asr_en_margin)
+        elif language == AR_EN:
+            lang = "ar"  # could not decode the audio ourselves, so we cannot run detection: keep the safe choice
         try:
             segments_iter, info = model.transcribe(
                 audio_input,
@@ -281,7 +318,7 @@ class FasterWhisperBackend:
                 beam_size=settings.whisper_beam_size,
                 vad_filter=True,
                 condition_on_previous_text=False,  # recordings are short; also avoids repeated-text loops
-                initial_prompt=settings.asr_initial_prompt or None,
+                initial_prompt=_prompt_for(lang, settings),
             )
             segments = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segments_iter]
         except Exception as exc:
@@ -320,10 +357,11 @@ class OpenAIAPIBackend:
         try:
             with open(path, "rb") as fh:
                 params: dict[str, Any] = {"model": settings.openai_asr_model, "file": fh}
-                if language not in (None, "auto"):
+                if language not in (None, "auto", AR_EN):
                     params["language"] = language
-                if settings.asr_initial_prompt:
-                    params["prompt"] = settings.asr_initial_prompt
+                prompt = _prompt_for(language, settings)
+                if prompt:
+                    params["prompt"] = prompt
                 resp = client.audio.transcriptions.create(**params)
         except Exception as exc:
             raise ASRBackendError(f"OpenAI transcription failed: {exc}")
@@ -413,7 +451,7 @@ def transcribe(audio_path: str | os.PathLike[str], language: Optional[str] = Non
     """Validate the file and transcribe it. Raises AudioValidationError for bad input only."""
     settings = settings or get_settings()
     path, duration = validate_audio(audio_path, settings.asr_max_duration_s)
-    lang = (language or settings.asr_language or "ar").lower()
+    lang = (language or settings.asr_language or AR_EN).lower()
     chain, messages = backend_chain(settings, backend)
     for m in messages:
         logger.info(m)

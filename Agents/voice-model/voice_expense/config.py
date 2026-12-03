@@ -87,8 +87,10 @@ class Settings:
     asr_backend: str = "auto"
     whisper_model: str = "small"
     whisper_device: str = "cpu"
-    asr_language: str = "ar"
+    asr_language: str = "ar_en"
+    asr_en_margin: float = 0.0  # ar_en mode: English must beat Arabic by this much (0..1)
     asr_initial_prompt: str = DEFAULT_INITIAL_PROMPT
+    asr_initial_prompt_en: str = ""  # prompt when the audio is decoded as English (the Arabic one causes hallucinations)
     asr_max_duration_s: float = 60.0
     max_upload_mb: float = 10.0
     openai_asr_model: str = "whisper-1"
@@ -143,8 +145,10 @@ def get_settings() -> Settings:
         asr_backend=_get_str("ASR_BACKEND", "auto").lower(),
         whisper_model=_get_str("WHISPER_MODEL", "small"),
         whisper_device=_get_str("WHISPER_DEVICE", "cpu").lower(),
-        asr_language=_get_str("ASR_LANGUAGE", "ar").lower(),
+        asr_language=_get_str("ASR_LANGUAGE", "ar_en").lower(),
+        asr_en_margin=_get_float("ASR_EN_MARGIN", 0.0),
         asr_initial_prompt=_get_str("ASR_INITIAL_PROMPT", DEFAULT_INITIAL_PROMPT),
+        asr_initial_prompt_en=_get_str("ASR_INITIAL_PROMPT_EN", ""),
         asr_max_duration_s=_get_float("ASR_MAX_DURATION_S", 60.0),
         max_upload_mb=_get_float("MAX_UPLOAD_MB", 10.0),
         openai_asr_model=_get_str("OPENAI_ASR_MODEL", "whisper-1"),
@@ -175,9 +179,9 @@ def get_settings() -> Settings:
     if s.llm_provider not in {"none", "anthropic", "openai_compatible"}:
         s.warnings.append(f"Unknown LLM_PROVIDER={s.llm_provider!r}; using 'none'.")
         s.llm_provider = "none"
-    if s.asr_language not in {"auto", "ar", "en"}:
-        s.warnings.append(f"Unknown ASR_LANGUAGE={s.asr_language!r}; using 'ar'.")
-        s.asr_language = "ar"
+    if s.asr_language not in {"auto", "ar", "en", "ar_en"}:
+        s.warnings.append(f"Unknown ASR_LANGUAGE={s.asr_language!r}; using 'ar_en'.")
+        s.asr_language = "ar_en"
     for w in s.warnings:
         logger.warning(w)
     try:

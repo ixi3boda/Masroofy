@@ -154,13 +154,13 @@ def parse_text(req: ParseTextRequest) -> ExpenseDraft:
 async def parse_audio(
     file: UploadFile = File(..., description="wav / mp3 / m4a / ogg / webm recording, max 60 s"),
     reference_time: Optional[str] = Form(None, description="ISO datetime, e.g. 2026-11-20T14:00:00+02:00"),
-    language: Optional[str] = Form(None, description="ar | en | auto (default from settings)"),
+    language: Optional[str] = Form(None, description="ar_en | ar | en | auto (default from settings)"),
     extractor: Optional[str] = Form(None, description="rules | llm | hybrid"),
 ) -> ExpenseDraft:
     settings = get_settings()
     ref = _parse_reference(reference_time)
-    if language is not None and language not in ("ar", "en", "auto"):
-        raise APIError(422, "invalid_language", "language must be ar, en or auto")
+    if language is not None and language not in ("ar_en", "ar", "en", "auto"):
+        raise APIError(422, "invalid_language", "language must be ar_en, ar, en or auto")
     if extractor is not None and extractor not in ("rules", "llm", "hybrid"):
         raise APIError(422, "invalid_extractor", "extractor must be rules, llm or hybrid")
     suffix = Path(file.filename or "audio.wav").suffix.lower() or ".wav"

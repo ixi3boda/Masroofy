@@ -7,8 +7,10 @@ not just a code, and numbers.py uses those spans.
 
 Rules (see docs/DECISIONS.md):
     * No currency mentioned -> EGP (default), with lower confidence.
-    * GBP is detected only with "استرليني"/"sterling"/"£"/"gbp", and that check
+    * GBP is detected only with "استرليني"/"sterling"/"british"/"gbp", and that check
       runs BEFORE the generic "pound(s)" -> EGP rule.
+    * "£" and "lbs" are EGP: nobody SAYS "£". Whisper writes it (and "lbs") when an Egyptian
+      says "pounds", so in this app it means Egyptian pounds.
     * قرش / piasters are never a currency on their own; numbers.py only uses
       them as a fraction ("عشرة جنيه وخمسين قرش" = 10.50).
 """
@@ -24,12 +26,12 @@ _CURRENCY_PHRASES: list[tuple[str, str]] = [
     # GBP first so "جنيه استرليني" / "pounds sterling" never become EGP.
     ("جنيه استرليني", "GBP"), ("جنيهات استرليني", "GBP"), ("استرليني", "GBP"),
     ("pound sterling", "GBP"), ("pounds sterling", "GBP"), ("british pounds", "GBP"),
-    ("british pound", "GBP"), ("sterling", "GBP"), ("£", "GBP"), ("gbp", "GBP"),
+    ("british pound", "GBP"), ("sterling", "GBP"), ("gbp", "GBP"),
     # EGP
     ("جنيه مصري", "EGP"), ("egyptian pounds", "EGP"), ("egyptian pound", "EGP"),
     ("ج.م", "EGP"), ("ج م", "EGP"), ("l.e", "EGP"), ("l e", "EGP"),
     ("جنيه", "EGP"), ("جنيهات", "EGP"), ("جنية", "EGP"), ("ج", "EGP"), ("le", "EGP"),
-    ("egp", "EGP"), ("pounds", "EGP"), ("pound", "EGP"), ("ginih", "EGP"), ("geneh", "EGP"),
+    ("egp", "EGP"), ("pounds", "EGP"), ("pound", "EGP"), ("£", "EGP"), ("lbs", "EGP"), ("lb", "EGP"), ("ginih", "EGP"), ("geneh", "EGP"),
     ("gneh", "EGP"), ("genih", "EGP"), ("gnih", "EGP"), ("geneih", "EGP"), ("ginee", "EGP"),
     ("quid", "GBP"),
     # USD
@@ -114,6 +116,11 @@ def find_currencies(tokens: list[Token], skip: Optional[set[int]] = None) -> lis
                 break
         if not matched:
             i += 1
+    # "£25 sterling": once GBP is named, "£" in the same sentence is GBP too.
+    if any(s.code == "GBP" for s in spans):
+        for s in spans:
+            if s.text == "£":
+                s.code = "GBP"
     return spans
 
 

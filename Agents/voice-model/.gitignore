@@ -9,6 +9,9 @@ results/
 .env
 voice-expense-pipeline.zip
 eval/audio/synthetic/
+eval/audio/holdout_v2/
+eval/audio/challenge_unseen/
+eval/audio/multi_expense/
 eval/audio/real/
 eval/audio/collected/
 eval/dataset/real_labels.csv

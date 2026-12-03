@@ -197,7 +197,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             k += 1
         examples = picked
     print(f"Engines available: {engines}. Generating {len(examples)} files into {args.out}")
-    made, skipped, failed = asyncio.run(generate(examples, Path(args.out), engines))
+    # Resolve to an absolute path: manifest paths are written relative to the project root.
+    made, skipped, failed = asyncio.run(generate(examples, Path(args.out).resolve(), engines))
     print(f"\nDone: {made} created, {skipped} already existed, {failed} failed.")
     print(f"Manifest: {Path(args.out) / 'manifest.csv'}")
     if failed and made == 0:
