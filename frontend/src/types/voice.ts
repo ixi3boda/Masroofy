@@ -1,8 +1,4 @@
-import { VOICE_LANGUAGES } from '@/constants/app';
 import { ExpenseCategory } from './transaction';
-
-/** The languages voice entry understands. */
-export type VoiceLanguage = (typeof VOICE_LANGUAGES)[number];
 
 /** What was understood from a transcript, before the user reviews it. */
 export interface VoiceInterpretation {

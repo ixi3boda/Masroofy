@@ -8,7 +8,7 @@ export type { MockTestAccount } from './data/authAccounts';
 export { mockDashboardSummary } from './data/dashboard';
 export { mockBudgets, mockSalaryPlan, mockSavingsGoals } from './data/planning';
 export { mockBankMessages, mockSharedMessageText, mockTrackingAccounts } from './data/smsMessages';
-export { MOCK_SPEECH_AFTER_SECONDS, mockVoiceLevels, mockVoiceMerchants, mockVoiceSamples } from './data/voice';
+export { MOCK_SPEECH_AFTER_SECONDS, mockVoiceLevels, mockVoiceMerchants, mockVoiceSample } from './data/voice';
 export { MOCK_FAILING_TITLE, MOCK_TODAY, mockRecentSearches, mockTransactions } from './data/transactions';
 export { mockAuthService } from './services/mockAuthService';
 export { mockBudgetService } from './services/mockBudgetService';

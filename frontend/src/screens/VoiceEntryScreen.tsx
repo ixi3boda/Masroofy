@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
-import SegmentedControl from '@components/atoms/SegmentedControl';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import OptionCard from '@components/molecules/OptionCard';
 import PageIntro from '@components/molecules/PageIntro';
@@ -15,17 +14,14 @@ import { router } from '@/navigation/router';
 import { voiceService } from '@/services/voiceService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
 import { strings } from '@/strings';
-import { VOICE_LANGUAGE_OPTIONS } from '@/utils/voice';
 
 const copy = strings.voice.entry;
 
 const typeManually = () => router.replace(ROUTES.transactions.add);
 
-/** 06-01 · Voice Entry: pick a language and consent before the first recording. */
+/** 06-01 · Voice Entry: consent before the first recording. Arabic and English are both understood. */
 const VoiceEntryScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.app.home);
-  const language = useVoiceEntryStore((state) => state.language);
-  const setLanguage = useVoiceEntryStore((state) => state.setLanguage);
   const consented = useVoiceEntryStore((state) => state.consented);
   const toggleConsent = useVoiceEntryStore((state) => state.toggleConsent);
   const [consentMissing, setConsentMissing] = useState(false);
@@ -59,14 +55,13 @@ const VoiceEntryScreen: React.FC = () => {
       }
     >
       <PageIntro heading={copy.heading} description={copy.description} />
-      <SegmentedControl options={VOICE_LANGUAGE_OPTIONS} value={language} onChange={setLanguage} scrollable />
 
       <VoiceCaptureCard
         recording={false}
         onToggleRecording={start}
         title={copy.idleTitle}
         status={copy.idleStatus}
-        caption={copy.example(voiceService.getExample(language))}
+        caption={copy.example(voiceService.getExample())}
       />
 
       {consented ? null : <FeedbackBanner title={copy.permissionTitle} message={copy.permissionMessage} />}

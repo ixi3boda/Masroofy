@@ -25,7 +25,6 @@ const copy = strings.voice.processing;
  */
 const VoiceProcessingScreen: React.FC = () => {
   const transcript = useVoiceEntryStore((state) => state.transcript);
-  const language = useVoiceEntryStore((state) => state.language);
   const cancel = useGoBack(ROUTES.voice.entry);
 
   useEffect(() => {
@@ -63,7 +62,7 @@ const VoiceProcessingScreen: React.FC = () => {
 
       <StateSummary icon="audio-lines" heading={copy.heading} description={copy.description} />
 
-      <DividedCard title={copy.transcriptTitle(strings.voice.languages[language])}>
+      <DividedCard title={copy.transcriptTitle}>
         <AppText variant="subheading14">{transcript}</AppText>
         <DetailList details={copy.steps} />
       </DividedCard>

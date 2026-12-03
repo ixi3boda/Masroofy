@@ -7,6 +7,7 @@ import SelectField from '@components/atoms/SelectField';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import OptionCard from '@components/molecules/OptionCard';
 import TranscriptCard from '@components/molecules/TranscriptCard';
+import DatePickerField from '@components/organisms/DatePickerField';
 import OptionList, { OptionListItem } from '@components/organisms/OptionList';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORIES, CATEGORY_ICONS } from '@/constants/categories';
@@ -20,7 +21,7 @@ import { useVoiceEntryStore } from '@/store/voiceEntryStore';
 import { strings } from '@/strings';
 import { TransactionCategory, TransactionDraft } from '@/types/transaction';
 import { getErrorMessage } from '@/utils/errors';
-import { formatCurrency, formatDate, formatMonthName } from '@/utils/formatters';
+import { formatCurrency, formatDate, formatMonthName, parseDate } from '@/utils/formatters';
 import { findSameTransaction, parseTransactionDraft } from '@/utils/transactions';
 
 const copy = strings.voice.review;
@@ -51,7 +52,6 @@ const VoiceReviewScreen: React.FC = () => {
 const VoiceReviewForm: React.FC<{ initialDraft: TransactionDraft }> = ({ initialDraft }) => {
   const goBack = useGoBack(ROUTES.voice.entry);
   const isMounted = useIsMounted();
-  const language = useVoiceEntryStore((state) => state.language);
   const [transcript, setTranscript] = useState(() => useVoiceEntryStore.getState().transcript);
   const [draft, setDraft] = useState(initialDraft);
   const [correcting, setCorrecting] = useState(false);
@@ -72,7 +72,7 @@ const VoiceReviewForm: React.FC<{ initialDraft: TransactionDraft }> = ({ initial
   }, []);
   const changeAmount = useCallback((amount: string) => change({ amount }), [change]);
   const changeMerchant = useCallback((title: string) => change({ title }), [change]);
-  const changeDate = useCallback((date: string) => change({ date }), [change]);
+  const changeDate = useCallback((date: string) => change({ date: formatDate(date) }), [change]);
   const toggleCategories = useCallback(() => setOpenPicker((open) => (open === 'category' ? null : 'category')), []);
   const toggleAccounts = useCallback(() => setOpenPicker((open) => (open === 'account' ? null : 'account')), []);
   const chooseCategory = useCallback(
@@ -129,7 +129,6 @@ const VoiceReviewForm: React.FC<{ initialDraft: TransactionDraft }> = ({ initial
   };
 
   const label = (text: string) => (correcting ? copy.required(text) : text);
-  const languageName = strings.voice.languages[language];
   const account = accounts.find(({ id }) => id === draft.accountId);
 
   return (
@@ -152,7 +151,7 @@ const VoiceReviewForm: React.FC<{ initialDraft: TransactionDraft }> = ({ initial
         )
       }
     >
-      <Chip label={correcting ? copy.correctChip(languageName) : copy.chip(languageName)} />
+      <Chip label={correcting ? copy.correctChip : copy.chip} />
 
       <TranscriptCard
         transcript={transcript}
@@ -185,11 +184,12 @@ const VoiceReviewForm: React.FC<{ initialDraft: TransactionDraft }> = ({ initial
       {openPicker === 'category' ? (
         <OptionList options={CATEGORY_OPTIONS} value={draft.category} onChange={chooseCategory} />
       ) : null}
-      <Input
+      <DatePickerField
         label={label(copy.date(draft.date === formatDate(today)))}
-        placeholder={copy.datePlaceholder}
-        value={draft.date}
-        onChangeText={changeDate}
+        value={parseDate(draft.date)}
+        onChange={changeDate}
+        today={today}
+        max={today}
         hasError={!!errors.date}
         errorMessage={errors.date}
       />

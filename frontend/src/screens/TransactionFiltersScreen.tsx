@@ -5,8 +5,8 @@ import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
 import SegmentedControl from '@components/atoms/SegmentedControl';
-import DateRangeCard from '@components/molecules/DateRangeCard';
 import SectionHeader from '@components/molecules/SectionHeader';
+import DateRangeCard from '@components/organisms/DateRangeCard';
 import OptionList from '@components/organisms/OptionList';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORIES } from '@/constants/categories';
@@ -17,7 +17,6 @@ import { transactionService } from '@/services/transactionService';
 import { useTransactionFilterStore } from '@/store/transactionFilterStore';
 import { strings } from '@/strings';
 import { TransactionFilters, TransactionTypeFilter } from '@/types/transaction';
-import { formatDate, parseDate } from '@/utils/formatters';
 
 const shared = strings.transactions;
 const copy = shared.filters;
@@ -38,19 +37,14 @@ const TransactionFiltersScreen: React.FC = () => {
   const [filters] = useState(() => useTransactionFilterStore.getState().filters);
   const today = transactionService.getToday();
 
-  const [from, setFrom] = useState(() => formatDate(filters?.from ?? `${today.slice(0, 7)}-01`));
-  const [to, setTo] = useState(() => formatDate(filters?.to ?? today));
+  const [from, setFrom] = useState(() => filters?.from ?? `${today.slice(0, 7)}-01`);
+  const [to, setTo] = useState(() => filters?.to ?? today);
   const [type, setType] = useState<TransactionTypeFilter>(
     () => filters?.type ?? TYPES.find((value) => value === params.type) ?? 'all',
   );
   const [category, setCategory] = useState<TransactionFilters['category']>(filters?.category ?? 'all');
   const [accountId, setAccountId] = useState(filters?.accountId ?? 'all');
   const [showAllCategories, setShowAllCategories] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const fromDate = parseDate(from);
-  const toDate = parseDate(to);
-  const rangeReversed = !!fromDate && !!toDate && fromDate > toDate;
 
   // Collapsed, the list is the chosen (or first) category + All, as in the design; the rest are one tap away.
   const available = useMemo(
@@ -81,9 +75,7 @@ const TransactionFiltersScreen: React.FC = () => {
   const showCategories = useCallback(() => setShowAllCategories(true), []);
 
   const apply = () => {
-    setSubmitted(true);
-    if (!fromDate || !toDate || rangeReversed) return;
-    useTransactionFilterStore.getState().applyFilters({ from: fromDate, to: toDate, type, category, accountId });
+    useTransactionFilterStore.getState().applyFilters({ from, to, type, category, accountId });
     // Returns to the results when editing them, otherwise takes this form's place.
     router.dismissTo(ROUTES.transactions.filtered);
   };
@@ -108,14 +100,7 @@ const TransactionFiltersScreen: React.FC = () => {
         {copy.intro}
       </AppText>
 
-      <DateRangeCard
-        from={from}
-        to={to}
-        onChangeFrom={setFrom}
-        onChangeTo={setTo}
-        fromError={submitted && !fromDate ? copy.dateError : undefined}
-        toError={submitted ? (!toDate ? copy.dateError : rangeReversed ? copy.rangeError : undefined) : undefined}
-      />
+      <DateRangeCard from={from} to={to} onChangeFrom={setFrom} onChangeTo={setTo} today={today} />
 
       <SectionHeader title={copy.typeHeading} />
       <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} scrollable />

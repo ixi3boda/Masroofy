@@ -1,14 +1,9 @@
 /** Copy for the "06 / Voice Transactions" screens. Notes marked "mock only" are shown only while voice runs on mock data. */
 export const voiceStrings = {
-  languages: {
-    en: 'English',
-    'ar-EG': 'Arabic (Egypt)',
-  },
-
   entry: {
     title: 'Voice Entry',
     heading: 'Start with your own words',
-    description: 'Choose a language, then review microphone consent before recording in the app.',
+    description: 'Speak in Arabic, English or a mix of both, then review microphone consent before recording.',
     idleTitle: 'Ready when you are',
     idleStatus: 'Not listening · No recording has started',
     example: (sample: string) => `Example: “${sample}”`,
@@ -46,7 +41,7 @@ export const voiceStrings = {
     previewChip: 'Processing preview · Simulated',
     heading: 'Preparing your review',
     description: 'Interpreting the recorded words. Nothing is saved automatically.',
-    transcriptTitle: (language: string) => `Transcript · ${language}`,
+    transcriptTitle: 'Transcript',
     steps: [
       { label: 'Recording', value: 'Ended' },
       { label: 'Interpret details', value: 'In progress' },
@@ -61,8 +56,8 @@ export const voiceStrings = {
   review: {
     title: 'Review Voice Entry',
     correctTitle: 'Correct Voice Entry',
-    chip: (language: string) => `${language} · Review before saving`,
-    correctChip: (language: string) => `${language} · Correction required`,
+    chip: 'Review before saving',
+    correctChip: 'Correction required',
     transcriptCaption: 'Edit words here before confirming the details below.',
     correctCaption: 'Edit the words, then verify every required field below.',
     amount: 'Amount · EGP',
@@ -72,7 +67,6 @@ export const voiceStrings = {
     account: 'Account',
     required: (label: string) => `${label} · Required`,
     categoryPlaceholder: 'Select a category',
-    datePlaceholder: 'e.g. 28 Oct 2026',
     accountPlaceholder: 'Select an account',
     checkTitle: 'Check the account and date',
     checkMessage: 'Voice entries are easy to mishear. Confirm the account and date before saving.',
@@ -122,7 +116,7 @@ export const voiceStrings = {
     heading: 'We couldn’t make that out',
     description: 'No clear speech or reliable transcript was available. No transaction details have been guessed.',
     tryTitle: 'Try again in the app',
-    tryMessage: 'Check microphone permission, choose English or Arabic (Egypt), and speak clearly in a quiet place.',
+    tryMessage: 'Check microphone permission and speak clearly in a quiet place, in Arabic or English.',
     manualMessage: 'You can always enter the details manually instead.',
     bannerTitle: 'Nothing recorded',
     bannerMessage: 'No expense was saved and no balance changed.',

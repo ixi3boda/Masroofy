@@ -7,6 +7,7 @@ import BadgeDollarSign from 'lucide-react-native/icons/badge-dollar-sign';
 import Bell from 'lucide-react-native/icons/bell';
 import Bike from 'lucide-react-native/icons/bike';
 import Building2 from 'lucide-react-native/icons/building-2';
+import Calendar from 'lucide-react-native/icons/calendar';
 import CalendarCheck from 'lucide-react-native/icons/calendar-check';
 import Camera from 'lucide-react-native/icons/camera';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
@@ -107,6 +108,7 @@ const ICONS = {
   'wifi-off': WifiOff,
   'file-warning': FileWarning,
   'file-check': FileCheck,
+  calendar: Calendar,
   'calendar-check': CalendarCheck,
   'message-warning': MessageSquareWarning,
   laptop: Laptop,

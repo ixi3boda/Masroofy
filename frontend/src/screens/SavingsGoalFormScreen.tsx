@@ -5,6 +5,7 @@ import Card from '@components/atoms/Card';
 import Input from '@components/atoms/Input';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import PageIntro from '@components/molecules/PageIntro';
+import DatePickerField from '@components/organisms/DatePickerField';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { useIsMounted } from '@/hooks/useIsMounted';
@@ -14,7 +15,8 @@ import { savingsService } from '@/services/savingsService';
 import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
 import { getErrorMessage } from '@/utils/errors';
-import { formatDate, formatNumber, parseDate } from '@/utils/formatters';
+import { addDays } from '@/utils/dates';
+import { formatNumber } from '@/utils/formatters';
 import { parseAmount } from '@/utils/validators';
 
 const copy = strings.planning.savings.form;
@@ -30,21 +32,20 @@ const SavingsGoalFormScreen: React.FC = () => {
   const [goal] = useState(() => (id ? savingsService.getGoal(id) : undefined));
   const [name, setName] = useState(goal?.name ?? '');
   const [target, setTarget] = useState(goal ? formatNumber(goal.target) : '');
-  const [date, setDate] = useState(goal?.targetDate ? formatDate(goal.targetDate) : '');
+  const [date, setDate] = useState<string | null>(goal?.targetDate ?? null);
   const [monthly, setMonthly] = useState(goal?.monthlyAmount ? formatNumber(goal.monthlyAmount) : '');
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  const today = transactionService.getToday();
   const parsedTarget = parseAmount(target);
-  const parsedDate = date.trim() ? parseDate(date) : null;
   const parsedMonthly = monthly.trim() ? parseAmount(monthly) : null;
   const errors = {
     name: !name.trim(),
     target: parsedTarget === null,
-    date: !!date.trim() && (parsedDate === null || parsedDate <= transactionService.getToday()),
     monthly: !!monthly.trim() && parsedMonthly === null,
-    plan: !date.trim() && !monthly.trim(),
+    plan: !date && !monthly.trim(),
   };
   const show = (field: keyof typeof errors) => submitted && errors[field];
 
@@ -58,7 +59,7 @@ const SavingsGoalFormScreen: React.FC = () => {
         {
           name: name.trim(),
           target: parsedTarget,
-          targetDate: parsedDate ?? undefined,
+          targetDate: date ?? undefined,
           monthlyAmount: parsedMonthly ?? undefined,
         },
         goal?.id,
@@ -105,14 +106,13 @@ const SavingsGoalFormScreen: React.FC = () => {
           hasError={show('target')}
           errorMessage={copy.errors.target}
         />
-        <Input
+        <DatePickerField
           label={copy.date}
-          placeholder={copy.datePlaceholder}
           value={date}
-          onChangeText={setDate}
+          onChange={setDate}
+          today={today}
+          min={addDays(today, 1)}
           hint={copy.dateHint}
-          hasError={show('date')}
-          errorMessage={copy.errors.date}
         />
       </Card>
 

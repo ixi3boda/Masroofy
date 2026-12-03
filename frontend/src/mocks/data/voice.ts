@@ -1,11 +1,7 @@
 import { ExpenseCategory } from '@/types/transaction';
-import { VoiceLanguage } from '@/types/voice';
 
-/** The phrase the mock "hears" in each language: the Uber expense already recorded on 28 Oct (06-04 → 06-06). QA-only. */
-export const mockVoiceSamples: Record<VoiceLanguage, string> = {
-  en: 'I spent 120 pounds on Uber today',
-  'ar-EG': 'صرفت 120 جنيه على أوبر النهارده',
-};
+/** The phrase the mock "hears": the Uber expense already recorded on 28 Oct (06-04 → 06-06). QA-only. */
+export const mockVoiceSample = 'I spent 120 pounds on Uber today';
 
 /** Seconds of recording before the sample is heard: stopping earlier gives "no speech" (06-07). QA-only. */
 export const MOCK_SPEECH_AFTER_SECONDS = 2;

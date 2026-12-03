@@ -266,7 +266,6 @@ export const planningStrings = {
       target: 'Target amount · EGP',
       targetPlaceholder: 'Enter target amount',
       date: 'Target date',
-      datePlaceholder: 'e.g. 30 Apr 2027',
       dateHint: 'When would you like to reach your goal?',
       monthly: 'Monthly planning amount · EGP (optional)',
       monthlyPlaceholder: 'Enter an amount',
@@ -274,7 +273,6 @@ export const planningStrings = {
       errors: {
         name: 'Enter a goal name.',
         target: 'Enter a target greater than EGP 0.',
-        date: 'Enter a future date like 30 Apr 2027.',
         monthly: 'Enter an amount greater than EGP 0, or leave it empty.',
         plan: 'Add a target date or a monthly planning amount.',
       },

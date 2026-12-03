@@ -1,10 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import Button from '@components/atoms/Button';
-import Input from '@components/atoms/Input';
 import SelectField from '@components/atoms/SelectField';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import PageIntro from '@components/molecules/PageIntro';
 import SectionHeader from '@components/molecules/SectionHeader';
+import DatePickerField from '@components/organisms/DatePickerField';
 import OptionList from '@components/organisms/OptionList';
 import ProgressItemCard from '@components/organisms/ProgressItemCard';
 import ScreenLayout from '@components/templates/ScreenLayout';
@@ -16,7 +16,7 @@ import { salaryService } from '@/services/salaryService';
 import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
 import { SalaryFrequency } from '@/types/planning';
-import { formatCurrency, formatDate, formatMonthName, formatOrdinal, parseDate } from '@/utils/formatters';
+import { formatCurrency, formatDate, formatMonthName, formatOrdinal } from '@/utils/formatters';
 import { getNextPayday } from '@/utils/planning';
 import { parseAmount } from '@/utils/validators';
 
@@ -42,9 +42,8 @@ const SalaryScheduleScreen: React.FC = () => {
   const [frequency, setFrequency] = useState(draft.frequency);
   const [payday, setPayday] = useState(draft.payday);
   const [accountId, setAccountId] = useState(draft.accountId);
-  const [startDate, setStartDate] = useState(() => formatDate(draft.startDate));
+  const [startDate, setStartDate] = useState(draft.startDate);
   const [paydaysOpen, setPaydaysOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
 
   const accounts = salaryService.getAccounts();
   const accountOptions = useMemo(
@@ -62,14 +61,12 @@ const SalaryScheduleScreen: React.FC = () => {
     setPaydaysOpen(false);
   }, []);
 
-  const parsedStart = parseDate(startDate);
-  const nextPayday = getNextPayday({ payday, startDate: parsedStart ?? draft.startDate }, transactionService.getToday());
+  const today = transactionService.getToday();
+  const nextPayday = getNextPayday({ payday, startDate }, today);
   const amount = parseAmount(draft.amount);
 
   const done = () => {
-    setSubmitted(true);
-    if (!parsedStart) return;
-    update({ frequency, payday, accountId, startDate: parsedStart });
+    update({ frequency, payday, accountId, startDate });
     goBack();
   };
 
@@ -105,16 +102,10 @@ const SalaryScheduleScreen: React.FC = () => {
       <SectionHeader title={copy.account} />
       <OptionList options={accountOptions} value={accountId} onChange={setAccountId} />
 
-      <Input
-        label={salaryCopy.setup.startDate}
-        value={startDate}
-        onChangeText={setStartDate}
-        hasError={submitted && !parsedStart}
-        errorMessage={strings.transactions.form.validation.date}
-      />
+      <DatePickerField label={salaryCopy.setup.startDate} value={startDate} onChange={setStartDate} today={today} />
 
       <FeedbackBanner
-        title={copy.bannerTitle(formatMonthName(parsedStart ?? draft.startDate))}
+        title={copy.bannerTitle(formatMonthName(startDate))}
         message={copy.bannerMessage(formatDate(nextPayday))}
       />
     </ScreenLayout>

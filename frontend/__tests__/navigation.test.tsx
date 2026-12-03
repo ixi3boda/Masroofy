@@ -167,6 +167,16 @@ describe('Home buttons reach every Transactions and SMS screen', () => {
     await expectScreen(ROUTES.transactions.category, tx.categoryPicker.expense.title);
   });
 
+  it('the date is picked from a calendar, never typed', async () => {
+    await open(ROUTES.transactions.add);
+    await tap('28 Oct 2026');
+    await tapLabel('27 October 2026');
+    expect(await screen.findByText('27 Oct 2026')).toBeTruthy();
+    // Today (28 Oct in mock mode) is the latest day a transaction can have.
+    await tap('27 Oct 2026');
+    expect(screen.getByLabelText('29 October 2026')).toBeDisabled();
+  });
+
   it('SMS Detection → Bank Messages → Import', async () => {
     await open(ROUTES.app.home);
     await tap(dashboard.quickActions.smsDetection);

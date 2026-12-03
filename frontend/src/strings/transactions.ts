@@ -35,8 +35,6 @@ export const transactionStrings = {
     otherCategories: (names: string[]) =>
       `Other categories: ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`,
     showCategories: 'Choose another category',
-    dateError: 'Enter a date like 28 Oct 2026.',
-    rangeError: 'Use a date on or after the From date.',
     apply: 'Apply filters',
   },
 
@@ -108,7 +106,6 @@ export const transactionStrings = {
     amountRequired: `Amount · ${CURRENCY} · Required`,
     categoryPlaceholder: 'Choose a category',
     date: 'Date',
-    datePlaceholder: 'e.g. 28 Oct 2026',
     accountPlaceholder: 'Select an account',
     notes: 'Notes (optional)',
     retry: 'Retry',

@@ -19,7 +19,7 @@ import {
 } from '@/types/planning';
 import { BankMessage, BankMessageReview, TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionInput } from '@/types/transaction';
-import { VoiceInterpretation, VoiceLanguage } from '@/types/voice';
+import { VoiceInterpretation } from '@/types/voice';
 
 /**
  * The auth contract every implementation follows (mock and API), so screens
@@ -111,9 +111,12 @@ export interface SmsService {
  */
 export interface VoiceService {
   /** The sample phrase shown before recording. */
-  getExample(language: VoiceLanguage): string;
-  /** What `seconds` of recording picked up: the words so far ('' before any clear speech) and recent levels, 0–1. */
-  listen(seconds: number, language: VoiceLanguage): { transcript: string; levels: number[] };
+  getExample(): string;
+  /**
+   * What `seconds` of recording picked up: the words so far ('' before any clear speech) and recent
+   * levels, 0–1. Arabic, English and a mix of both are understood, so there is no language to pick.
+   */
+  listen(seconds: number): { transcript: string; levels: number[] };
   /** Amount, merchant, category and date read from the words; `null` when they hold no amount. */
   interpret(transcript: string): Promise<VoiceInterpretation | null>;
   /** Records that the voice entry is this existing transaction; nothing new is added. */

@@ -1,7 +1,8 @@
-import { MOCK_SPEECH_AFTER_SECONDS, mockVoiceLevels, mockVoiceMerchants, mockVoiceSamples } from '@/mocks/data/voice';
+import { MOCK_SPEECH_AFTER_SECONDS, mockVoiceLevels, mockVoiceMerchants, mockVoiceSample } from '@/mocks/data/voice';
 import { MOCK_TODAY } from '@/mocks/data/transactions';
 import { VoiceService } from '@/services/types';
 import { VoiceInterpretation } from '@/types/voice';
+import { addDays } from '@/utils/dates';
 
 /**
  * Stand-in for speech recognition: it never opens the microphone. Recording
@@ -26,13 +27,6 @@ const toWesternDigits = (text: string) =>
     .replace(/[,٬]/g, '')
     .replace('٫', '.');
 
-/** One day before an ISO calendar date. */
-const dayBefore = (isoDate: string) => {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-};
-
 const interpretWords = (transcript: string): VoiceInterpretation | null => {
   const amountText = transcript.match(AMOUNT)?.[1];
   const amount = amountText ? Number(toWesternDigits(amountText)) : 0;
@@ -43,18 +37,18 @@ const interpretWords = (transcript: string): VoiceInterpretation | null => {
     amount,
     merchant: known?.merchant ?? '',
     category: known?.category ?? 'other',
-    date: YESTERDAY.test(transcript) ? dayBefore(MOCK_TODAY) : MOCK_TODAY,
+    date: YESTERDAY.test(transcript) ? addDays(MOCK_TODAY, -1) : MOCK_TODAY,
     accountId: known?.accountId,
   };
 };
 
 export const mockVoiceService: VoiceService = {
-  getExample: (language) => mockVoiceSamples[language],
+  getExample: () => mockVoiceSample,
 
-  listen(seconds, language) {
+  listen(seconds) {
     const shift = seconds % mockVoiceLevels.length;
     return {
-      transcript: seconds >= MOCK_SPEECH_AFTER_SECONDS ? mockVoiceSamples[language] : '',
+      transcript: seconds >= MOCK_SPEECH_AFTER_SECONDS ? mockVoiceSample : '',
       levels: [...mockVoiceLevels.slice(shift), ...mockVoiceLevels.slice(0, shift)],
     };
   },

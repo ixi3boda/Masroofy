@@ -11,8 +11,8 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
-/** Languages voice entry offers, in the order of the language switch. */
-export const VOICE_LANGUAGES = ['en', 'ar-EG'] as const;
-
 /** Paydays a salary plan can fall on; capped at 28 so every month has one. */
 export const SALARY_PAYDAYS = [1, 5, 10, 15, 20, 25, 28];
+
+/** First day of the calendar week: Saturday (6), as in Egypt. 0 = Sunday. */
+export const WEEK_STARTS_ON = 6;

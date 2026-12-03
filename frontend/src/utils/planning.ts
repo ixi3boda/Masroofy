@@ -3,6 +3,7 @@ import type { ProgressBarTone } from '@components/atoms/ProgressBar';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { strings } from '@/strings';
 import { Budget, SalaryPlan, SavingsGoal } from '@/types/planning';
+import { addMonths } from './dates';
 import { formatCurrency, formatMonthYear, formatPercent } from './formatters';
 
 const budgetCopy = strings.planning.budgets;
@@ -47,12 +48,6 @@ export const toBudgetSummary = (budget: Budget, month: string) => {
     },
     details,
   };
-};
-
-/** `YYYY-MM-DD` of the first day `months` months after the month of `isoDate`. */
-const addMonths = (isoDate: string, months: number): string => {
-  const date = new Date(Date.UTC(Number(isoDate.slice(0, 4)), Number(isoDate.slice(5, 7)) - 1 + months, 1));
-  return date.toISOString().slice(0, 10);
 };
 
 const withDay = (monthStart: string, day: number) => `${monthStart.slice(0, 8)}${String(day).padStart(2, '0')}`;

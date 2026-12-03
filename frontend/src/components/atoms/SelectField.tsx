@@ -15,6 +15,10 @@ export interface SelectFieldProps {
   /** Trailing glyph; defaults to the picker chevron. */
   icon?: IconName;
   hasError?: boolean;
+  /** Shown under the field while `hasError`, like Input's. */
+  errorMessage?: string;
+  /** Helper line under the field when there is no error. */
+  hint?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -29,6 +33,8 @@ const SelectField: React.FC<SelectFieldProps> = ({
   onPress,
   icon = 'chevron-down',
   hasError = false,
+  errorMessage,
+  hint,
   style,
 }) => (
   <View style={[styles.wrapper, style]}>
@@ -58,6 +64,15 @@ const SelectField: React.FC<SelectFieldProps> = ({
       </AppText>
       {onPress ? <Icon name={icon} size={18} color={colors.text.muted} /> : null}
     </Pressable>
+    {hasError && errorMessage ? (
+      <AppText variant="body12" color={colors.tone.error.foreground} style={fieldStyles.helper}>
+        {errorMessage}
+      </AppText>
+    ) : hint ? (
+      <AppText variant="body12" color={colors.text.secondary} style={fieldStyles.helper}>
+        {hint}
+      </AppText>
+    ) : null}
   </View>
 );
 
