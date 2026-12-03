@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.example</groupId>
-    <artifactId>finance-backend</artifactId>
-    <version>1.0.0</version>
-    <name>finance-backend</name>
+    <groupId>com.masroofy</groupId>
+    <artifactId>masroofy-savings</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <name>Masroofy Savings</name>
     <description>Fetches EGP exchange rates, EGX stock prices and gold prices, and serves them to the Android app</description>
 
     <properties>

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Finance backend image: builds the jar with Maven, then runs it on a small Java 21 runtime.
+# Masroofy savings image: builds the jar with Maven, then runs it on a small Java 21 runtime.
 #   docker build -t finance-backend:local .
 
 # ---- build --------------------------------------------------------------------------------
@@ -10,7 +10,7 @@ COPY src ./src
 # Maven's downloads stay in a cache between builds (BuildKit, the default since Docker 23).
 # Tests run with ./mvnw package outside Docker; skipped here to keep image builds fast.
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package \
- && cp target/finance-backend-*.jar /src/app.jar
+ && cp target/masroofy-savings-*.jar /src/app.jar
 
 # ---- run ----------------------------------------------------------------------------------
 FROM eclipse-temurin:21-jre-alpine

@@ -1,4 +1,4 @@
-# Finance backend (Spring Boot)
+# Masroofy savings backend (Spring Boot)
 
 Fetches exchange rates for every currency (AllRatesToday daily reference rate), EGX stock prices and
 the EGX30 index (TradingView, plus Yahoo Finance and EGX when they answer), and gold and silver prices
@@ -19,14 +19,14 @@ Gold, silver, every currency and every stock, with 1M / 3M / 6M / 1Y / All range
 and a table view. The address remembers the chart, e.g. `/charts.html#gold/21/3M`.
 
 The schedule is a Spring `@Scheduled` cron (`app.update.cron` in
-`src/main/resources/application.properties`) with `zone = Africa/Cairo`, so it is right
+`src/main/resources/application.yml`) with `zone = Africa/Cairo`, so it is right
 whatever the server's timezone is, summer time included. It also runs once at startup.
 
 ## Run
 
     ./mvnw spring-boot:run            # development (Windows: mvnw.cmd spring-boot:run)
-    ./mvnw package                    # runs the tests, builds target/finance-backend-1.0.0.jar
-    java -jar target/finance-backend-1.0.0.jar
+    ./mvnw package                    # runs the tests, builds target/masroofy-savings-0.1.0-SNAPSHOT.jar
+    java -jar target/masroofy-savings-0.1.0-SNAPSHOT.jar
 
 Needs Java 21 and PostgreSQL. You don't need Maven installed: `mvnw` downloads it the first time.
 
