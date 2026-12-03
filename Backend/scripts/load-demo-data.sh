@@ -7,7 +7,8 @@
 #   ./scripts/load-demo-data.sh you@example.com saver      # another profile: standard, saver, freelancer,
 #                                                          # student or family
 #
-# Running it again replaces that user's accounts, transactions, transfers and budgets; other users are not touched.
+# Running it again replaces that user's accounts, transactions, transfers, budgets and stored SMS; other users are
+# not touched.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

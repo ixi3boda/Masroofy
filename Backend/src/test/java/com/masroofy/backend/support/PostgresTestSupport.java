@@ -14,7 +14,10 @@ public abstract class PostgresTestSupport {
             new PostgreSQLContainer<>("postgres:16-alpine")
                     .withDatabaseName("masroofy_test")
                     .withUsername("masroofy")
-                    .withPassword("masroofy");
+                    .withPassword("masroofy")
+                    // Every cached Spring test context keeps its own pool of 10 connections open; the default limit
+                    // of 100 runs out once there are a dozen of them ("FATAL: sorry, too many clients already").
+                    .withCommand("postgres", "-c", "max_connections=300");
 
     static {
         POSTGRES.start();

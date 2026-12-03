@@ -20,6 +20,18 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  # The SMS model (Agents/sms). Loads the model ONCE at startup and keeps it in memory (one worker).
+  sms-model:
+    build:
+      context: ../Agents/sms
+    image: masroofy-sms-model:local
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: ${SMS_MODEL_LOG_LEVEL:-INFO}
+    # Only reachable from this machine (Swagger UI at http://localhost:8001/docs); the backend uses the inner network.
+    ports:
+      - "127.0.0.1:${SMS_MODEL_PORT:-8001}:8000"
+
   backend:
     build:
       context: .
@@ -27,6 +39,8 @@ services:
     restart: unless-stopped
     depends_on:
       db:
+        condition: service_healthy
+      sms-model:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
@@ -46,6 +60,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SMS_MODEL_URL: http://sms-model:8000
       DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
       DEMO_DATA_FOR_NEW_USERS: ${DEMO_DATA_FOR_NEW_USERS:-false}
       DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-}

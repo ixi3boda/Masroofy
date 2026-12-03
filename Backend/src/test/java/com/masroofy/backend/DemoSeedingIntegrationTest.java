@@ -166,7 +166,19 @@ class DemoSeedingIntegrationTest extends PostgresTestSupport {
     @Test
     void restartingKeepsOneProfilePerDemoUserAndFreshData() throws Exception {
         seeder.run(null);
+        // An SMS the demo user had stored and confirmed before the restart.
+        jdbc.update("""
+                INSERT INTO pending_transactions (id, user_id, body, body_sha256, model_type, confidence, status,
+                                                  transaction_id, resolved_at, created_at, updated_at)
+                SELECT gen_random_uuid(), u.id, 'sms', repeat('a', 64), 'debit', 0.9, 'confirmed',
+                       (SELECT t.id FROM transactions t WHERE t.user_id = u.id LIMIT 1), now(), now(), now()
+                FROM users u WHERE u.email = ?""", MARIAM);
         seeder.run(null);
+
+        // The reset clears it with the rest of the ledger: nothing left pointing at deleted rows.
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM pending_transactions p JOIN users u ON u.id = p.user_id WHERE u.email = ?""",
+                Integer.class, MARIAM)).isZero();
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE email = ?", Integer.class, MARIAM))
                 .isEqualTo(1);

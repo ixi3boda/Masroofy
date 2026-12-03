@@ -189,6 +189,20 @@ class DashboardRepositoryTest extends PostgresTestSupport {
                 "pending_review", false);
 
         assertThat(repository.pendingReviewCount(user)).isEqualTo(1);
+
+        // SMS waiting for review count too; confirmed / ignored ones and other users' do not.
+        String insertSms = """
+                INSERT INTO pending_transactions (id, user_id, body, body_sha256, model_type, confidence, status,
+                                                  resolved_at, created_at, updated_at)
+                VALUES (gen_random_uuid(), ?, ?, ?, 'debit', 0.9, ?, %s, now(), now())""";
+        jdbc.update(insertSms.formatted("NULL"), user, "sms 1", "1".repeat(64), "pending");
+        jdbc.update(insertSms.formatted("NULL"), user, "sms 2", "2".repeat(64), "pending");
+        jdbc.update(insertSms.formatted("now()"), user, "sms 3", "3".repeat(64), "ignored");
+        jdbc.update(insertSms.formatted("now()"), user, "sms 4", "4".repeat(64), "confirmed");
+        jdbc.update(insertSms.formatted("NULL"), other, "sms 5", "5".repeat(64), "pending");
+
+        assertThat(repository.pendingReviewCount(user)).isEqualTo(3);
+        assertThat(repository.pendingReviewCount(other)).isEqualTo(2);
     }
 
     @Test

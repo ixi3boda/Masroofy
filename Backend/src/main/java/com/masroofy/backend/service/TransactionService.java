@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -99,6 +100,16 @@ public class TransactionService {
     // ---- Create ----------------------------------------------------------------------------------------------------
 
     public CreateResult create(UUID userId, CreateTransactionRequest request) {
+        return create(userId, request, NewTransaction.SOURCE_MANUAL, transactionId -> { });
+    }
+
+    /**
+     * Same rules as {@link #create(UUID, CreateTransactionRequest)}, for a transaction from another source (an SMS).
+     * {@code inSameDbTransaction} runs after the insert, in the same database transaction, with the new transaction's
+     * id; if it throws, nothing is saved. It does not run when {@code clientRequestId} was already used (a replay).
+     */
+    CreateResult create(UUID userId, CreateTransactionRequest request, String source,
+                        Consumer<UUID> inSameDbTransaction) {
         User user = loadUser(userId);
         ZoneId zone = DashboardService.zoneOf(user.timezone());
         Instant now = clock.instant();
@@ -131,13 +142,14 @@ public class TransactionService {
         NewTransaction tx = new NewTransaction(UUID.randomUUID(), userId, account.id(), category.id(), type, amount,
                 account.currency(), fxRate, occurredAt, title, trimToNull(request.note()),
                 fingerprint(userId, account.id(), type, amount, request.date(), title), request.clientRequestId(),
-                now);
+                source, now);
 
         try {
             transactionTemplate.executeWithoutResult(status -> {
                 transactionRepository.insert(tx);
                 auditLogRepository.insert(UUID.randomUUID(), userId, AuditLogRepository.ENTITY_TRANSACTION, tx.id(),
                         AuditLogRepository.ACTION_CREATE, null, auditJson(tx), now);
+                inSameDbTransaction.accept(tx.id());
             });
         } catch (DuplicateKeyException e) {
             // Another request with the same clientRequestId committed first.
@@ -294,7 +306,7 @@ public class TransactionService {
         after.put("occurred_at", tx.occurredAt().toString());
         after.put("merchant", tx.merchant());
         after.put("note", tx.note());
-        after.put("source", NewTransaction.SOURCE_MANUAL);
+        after.put("source", tx.source());
         after.put("status", NewTransaction.STATUS_CONFIRMED);
         after.put("fingerprint", tx.fingerprint());
         after.put("client_request_id", tx.clientRequestId().toString());
