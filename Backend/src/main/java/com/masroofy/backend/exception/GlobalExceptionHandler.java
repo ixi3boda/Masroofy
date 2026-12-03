@@ -19,6 +19,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -67,6 +69,20 @@ public class GlobalExceptionHandler {
                                                                 HttpServletRequest request) {
         return respond(ErrorCode.VALIDATION_FAILED, request,
                 List.of(new FieldErrorDetail(ex.getParameterName(), "NotNull", "Is required")));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleMissingPart(MissingServletRequestPartException ex,
+                                                           HttpServletRequest request) {
+        return respond(ErrorCode.VALIDATION_FAILED, request,
+                List.of(new FieldErrorDetail(ex.getRequestPartName(), "NotNull", "Is required")));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex,
+                                                        HttpServletRequest request) {
+        return respond(ErrorCode.VALIDATION_FAILED, request,
+                List.of(new FieldErrorDetail("file", "TooLarge", "Must be at most 10 MB")));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

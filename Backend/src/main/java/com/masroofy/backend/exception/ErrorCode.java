@@ -27,12 +27,16 @@ public enum ErrorCode {
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "This request id was already used for a different transaction."),
     /** The account's currency has no exchange rate to the user's base currency yet. */
     FX_RATE_UNAVAILABLE(HttpStatus.UNPROCESSABLE_ENTITY, "There is no exchange rate for this account's currency yet."),
+    /** The voice service could not use the recording or sentence (unreadable audio, no amount, bad correction...). */
+    VOICE_INPUT_REJECTED(HttpStatus.UNPROCESSABLE_ENTITY, "The voice entry could not be used. Check it and try again."),
     TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Too many incorrect attempts. Request a new code."),
     RESEND_COOLDOWN(HttpStatus.TOO_MANY_REQUESTS, "Please wait before requesting another code."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again later."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Try again later."),
     EMAIL_DELIVERY_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "We could not send the email. Try again later."),
     AUTH_PROVIDER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Authentication is temporarily unavailable. Try again later."),
+    /** The Python voice service is not running, timed out or failed. Safe to retry later. */
+    VOICE_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Voice entry is temporarily unavailable. Try again later."),
     /** The database cannot be reached. Safe to retry later. */
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "The service is temporarily unavailable. Try again later.");
 

@@ -99,6 +99,11 @@ public class TransactionService {
     // ---- Create ----------------------------------------------------------------------------------------------------
 
     public CreateResult create(UUID userId, CreateTransactionRequest request) {
+        return create(userId, request, NewTransaction.SOURCE_MANUAL);
+    }
+
+    /** Same as {@link #create(UUID, CreateTransactionRequest)}, recording where the entry came from. */
+    public CreateResult create(UUID userId, CreateTransactionRequest request, String source) {
         User user = loadUser(userId);
         ZoneId zone = DashboardService.zoneOf(user.timezone());
         Instant now = clock.instant();
@@ -131,7 +136,7 @@ public class TransactionService {
         NewTransaction tx = new NewTransaction(UUID.randomUUID(), userId, account.id(), category.id(), type, amount,
                 account.currency(), fxRate, occurredAt, title, trimToNull(request.note()),
                 fingerprint(userId, account.id(), type, amount, request.date(), title), request.clientRequestId(),
-                now);
+                now, source);
 
         try {
             transactionTemplate.executeWithoutResult(status -> {
@@ -294,7 +299,7 @@ public class TransactionService {
         after.put("occurred_at", tx.occurredAt().toString());
         after.put("merchant", tx.merchant());
         after.put("note", tx.note());
-        after.put("source", NewTransaction.SOURCE_MANUAL);
+        after.put("source", tx.source());
         after.put("status", NewTransaction.STATUS_CONFIRMED);
         after.put("fingerprint", tx.fingerprint());
         after.put("client_request_id", tx.clientRequestId().toString());

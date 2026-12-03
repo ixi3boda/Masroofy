@@ -70,7 +70,7 @@ public class TransactionRepository {
                                           fingerprint, client_request_id, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 tx.id(), tx.userId(), tx.accountId(), tx.categoryId(), tx.type(), tx.amount(), tx.currency(),
-                tx.fxRateToBase(), toDb(tx.occurredAt()), tx.merchant(), tx.note(), NewTransaction.SOURCE_MANUAL,
+                tx.fxRateToBase(), toDb(tx.occurredAt()), tx.merchant(), tx.note(), tx.source(),
                 NewTransaction.STATUS_CONFIRMED, tx.fingerprint(), tx.clientRequestId(), toDb(tx.createdAt()),
                 toDb(tx.createdAt()));
     }
