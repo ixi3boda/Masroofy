@@ -12,7 +12,10 @@ Every place where the brief left a choice open, what we chose and why.
 
 ## Currency
 - Default **EGP** (confidence 0.7) when no currency is said.
-- **GBP** only with استرليني / sterling / £ / gbp; this check runs before the generic "pound(s)" → EGP rule.
+- **GBP** only with استرليني / sterling / british / gbp; this check runs before the generic "pound(s)" → EGP rule.
+- **£ and "lbs" are EGP.** Nobody says "£": Whisper writes it (and "lbs") when an Egyptian says "pounds", so in a
+  voice app for Egypt it means Egyptian pounds. (It used to mean GBP; synthetic-audio tests showed every English
+  "pounds" sentence turning into GBP.)
 - "bucks" → USD, "quid" → GBP.
 - The single letters "ج" and "LE" count as currency only right after a number.
 
@@ -46,7 +49,8 @@ Every place where the brief left a choice open, what we chose and why.
 - Word-level script check: only Arabic-script words → "ar", only Latin → "en", both → "mixed". Franco-Arabic is reported as "en" because the schema has only three values; the dataset keeps a separate "franco" group for evaluation.
 
 ## ASR
-- **Default `ASR_LANGUAGE=ar`.** Whisper's language detection often picks English for code-switched Egyptian speech and then garbles the Arabic part. Forcing Arabic keeps Arabic words in Arabic script. `evaluate.py --mode audio --compare` measures ar vs auto so the team can confirm on real recordings.
+- **Default `ASR_LANGUAGE=ar_en`** (was `ar`). Whisper's own language detection, but choosing only between Arabic and English. Forcing Arabic wrote English speech in Arabic letters ("Spent 250 EGP" → "سبنت 250 جنيه"), and plain `auto` sometimes picked Persian for short Egyptian clips ("رسید"). On the 100 synthetic clips, `ar_en` sent all 30 Arabic and all 30 code-switched clips to Arabic and all 30 English clips to English. `ASR_EN_MARGIN` makes English need a larger lead if real recordings show code-switched speech going to English.
+- **Prompt per language.** The Arabic prompt is only used when decoding Arabic. With English audio it made large-v3-turbo hallucinate "اشتركوا في القناة" (deleted by the hallucination filter, leaving an empty transcript) on 6 of 30 English clips. `ASR_INITIAL_PROMPT_EN` is empty by default.
 - **Initial prompt** (`ASR_INITIAL_PROMPT`) is a short example in the mixed style we want: Western digits, Latin brand names inside Arabic ("دفعت 150 جنيه في Uber ..."). Whisper conditions on the previous text, so this nudges it to write "150" instead of "مية وخمسين" and "Uber" instead of "اوبر", which makes extraction easier.
 - **CPU by default (`WHISPER_DEVICE=cpu`).** Many laptops have an NVIDIA GPU but not the CUDA 12/cuDNN libraries, and then Whisper crashes with "cublas64_12.dll not found". CPU works everywhere. Set `cuda` or `auto` on machines with CUDA installed (Colab). If a GPU run still fails because of missing libraries, the code retries on the CPU with a warning.
 - **faster-whisper** is the default: no torch, int8 on CPU, float16 on GPU, `beam_size=5`, `vad_filter=True` (cuts silence, which also reduces hallucinations). The model is loaded once per process; load time is reported separately (`timings_ms.model_load`).

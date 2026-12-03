@@ -109,3 +109,18 @@ def test_piasters_only(now) -> None:
     r = extract_rules("دفعت 50 قرش", now)
     assert r.fields["amount"] == Decimal("0.50")
     assert extract_rules("دفعت 10 جنيه و 50 قرش", now).fields["amount"] == Decimal("10.50")
+
+
+@pytest.mark.parametrize("text,value", [
+    # How Whisper writes Egyptian amounts: MSA words, digits mixed with words.
+    ("بماءتان وعشرون", 220), ("ثلاثمئة", 300), ("خمسمئة", 500), ("بخمسة واتلاتين", 35),
+    ("1000 وربع", 1250), ("1000 ونص", 1500), ("500 ونص", 550), ("1000 و 250", 1250),
+    ("150 ونص", Decimal("150.5")),
+])
+def test_whisper_number_forms(text: str, value) -> None:
+    assert parse_number(text) == Decimal(value)
+
+
+def test_digit_scale_does_not_glue_quantities() -> None:
+    assert parse_number("100 و 3 علب") == 100
+    assert parse_number("1500 و 3") == 1500

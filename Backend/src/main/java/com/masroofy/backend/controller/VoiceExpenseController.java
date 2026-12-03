@@ -64,7 +64,8 @@ public class VoiceExpenseController {
     }
 
     @Operation(summary = "Turn a typed sentence into a draft",
-            description = "Returns the voice service's draft (snake_case fields). Nothing is saved.")
+            description = "Returns the voice service's draft (snake_case fields). Nothing is saved. Several "
+                    + "expenses in one sentence come back in `items` (see parse-audio).")
     @PostMapping(value = "/parse-text", consumes = MediaType.APPLICATION_JSON_VALUE)
     public JsonNode parseText(@Valid @RequestBody ParseVoiceTextRequest request) {
         return voice.parseText(request.text(), request.referenceTime(), request.extractor());
@@ -72,7 +73,9 @@ public class VoiceExpenseController {
 
     @Operation(summary = "Turn a recording into a draft",
             description = "Multipart upload, at most 10 MB (.m4a, .wav, .mp3, .ogg...). Returns the voice service's "
-                    + "draft with the transcript. Nothing is saved.")
+                    + "draft with the transcript. Nothing is saved. One recording can hold several expenses: when "
+                    + "`expense_count` > 1, show every entry of `items` and confirm each one separately (its own "
+                    + "`clientRequestId`); the top-level fields are only the first expense.")
     @PostMapping(value = "/parse-audio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public JsonNode parseAudio(@RequestPart("file") MultipartFile file,
                                @RequestParam(value = "referenceTime", required = false) String referenceTime,

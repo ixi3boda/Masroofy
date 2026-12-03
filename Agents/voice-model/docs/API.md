@@ -10,7 +10,7 @@ All times use Africa/Cairo. Send `reference_time` when you want relative words (
 ```json
 {
   "status": "ok", "version": "1.0.0",
-  "asr_backend": "faster_whisper", "asr_backend_setting": "auto", "asr_language": "ar",
+  "asr_backend": "faster_whisper", "asr_backend_setting": "auto", "asr_language": "ar_en",
   "extractor_mode": "hybrid", "llm_provider": "none", "llm_available": false,
   "llm_unavailable_reason": "LLM_PROVIDER=none", "timezone": "Africa/Cairo"
 }
@@ -62,7 +62,7 @@ How the app should use it:
 |---|---|---|
 | `file` | yes | recording (.wav .mp3 .m4a .ogg .webm .flac .aac .opus), ≤ 10 MB, ≤ 60 s |
 | `reference_time` | no | `2026-11-20T14:00:00+02:00` |
-| `language` | no | `ar` \| `en` \| `auto` |
+| `language` | no | `ar_en` (default: Arabic or English, detected) \| `ar` \| `en` \| `auto` |
 | `extractor` | no | `rules` \| `llm` \| `hybrid` |
 
 ```bash

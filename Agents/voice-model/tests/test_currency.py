@@ -30,7 +30,9 @@ def _cur(text: str) -> tuple[str, float]:
     ("200 درهم", "AED"),
     ("30 جنيه استرليني", "GBP"),
     ("40 pounds sterling", "GBP"),
-    ("£25", "GBP"),
+    ("£25", "EGP"),  # Whisper's spelling of spoken "pounds"
+    ("230 lbs", "EGP"),
+    ("£25 sterling", "GBP"),
     ("دفعتها بالدولار 30", "USD"),
 ])
 def test_currency_codes(text: str, code: str) -> None:

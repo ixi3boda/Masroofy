@@ -118,3 +118,29 @@ def test_clinic_specialty_is_not_a_name(text: str, now) -> None:
 def test_new_merchants(text: str, merchant: str, category: str, now) -> None:
     r = extract_rules(text, now)
     assert r.fields["merchant"] == merchant and r.fields["category"] == category
+
+
+@pytest.mark.parametrize("text,merchant", [
+    # Brands Whisper wrote in Arabic letters with a spelling that is not in the alias list.
+    ("دفعت 80 جنيه كوفي في سلوانترا", "Cilantro"),
+    ("دفعت 45 جنيه في استرقس", "Starbucks"),
+    ("طلبت من تلبات بـ 75 جنيه", "Talabat"),
+    # A Latin brand split in two.
+    ("اتعشيت في Mc Donalds بـ 320 جنيه", "McDonald's"),
+])
+def test_whisper_spellings(text: str, merchant: str, now) -> None:
+    assert extract_rules(text, now).fields["merchant"] == merchant
+
+
+@pytest.mark.parametrize("text", [
+    "Breakfast for 70 pounds",          # "breakfast" sounds like Breadfast: Latin words are never matched by sound
+    "طلبت أكل بـ 200 جنيه",            # "طلبت" (I ordered) has Talabat's consonants: verbs are blocked
+    "اشتريت كريم للشعر بـ 90 جنيه",     # short skeletons (كريم ~ Careem) are not matched by sound
+])
+def test_sound_matching_does_not_invent_merchants(text: str, now) -> None:
+    assert extract_rules(text, now).fields["merchant"] is None
+
+
+def test_sound_match_is_flagged_for_review(now) -> None:
+    r = extract_rules("دفعت 45 جنيه في استرقس", now)
+    assert r.fields["merchant"] == "Starbucks" and "merchant" in r.needs_review

@@ -194,6 +194,8 @@ def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
     if merchant_match is None:
         merchant_match = gaz.find_fuzzy(tokens, skip=used | amount_idx, blocked=blocked)
     if merchant_match is None:
+        merchant_match = gaz.find_phonetic(tokens, skip=used | amount_idx, blocked=blocked)
+    if merchant_match is None:
         merchant_match = gaz.find_pattern(tokens, skip=used | amount_idx, blocked=blocked, original_text=text)
     merchant_idx = merchant_match.token_indices if merchant_match else set()
     # 7. category

@@ -80,7 +80,7 @@ Copy `.env.example` to `.env`. Everything has a safe default; the most useful se
 | `ASR_BACKEND` | `auto` | `auto`, `faster_whisper`, `openai_api`, `mock` |
 | `WHISPER_MODEL` | `small` | `base` (fast), `small` (CPU default), `medium`/`large-v3` (GPU) |
 | `WHISPER_DEVICE` | `cpu` | `cpu` always works; `cuda`/`auto` only with NVIDIA CUDA 12 + cuDNN installed (e.g. Colab) |
-| `ASR_LANGUAGE` | `ar` | forcing Arabic works better for Egyptian/mixed speech; `auto` to compare |
+| `ASR_LANGUAGE` | `ar_en` | detect Arabic vs English only (`ar`, `en`, `auto` also accepted); see docs/DECISIONS.md |
 | `EXTRACTOR_MODE` | `hybrid` | `rules`, `llm`, `hybrid` (rules first, LLM only when unsure) |
 | `LLM_PROVIDER` | `none` | `anthropic` or `openai_compatible` |
 | `MULTI_EXPENSE` | `1` | split one recording with several expenses into one draft each (see below) |
