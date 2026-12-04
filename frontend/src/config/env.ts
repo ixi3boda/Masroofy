@@ -6,7 +6,7 @@
  */
 
 export type DataSource = 'mock' | 'api';
-export type ServiceName = 'auth' | 'dashboard' | 'sms' | 'transactions';
+export type ServiceName = 'auth' | 'dashboard' | 'sms' | 'transactions' | 'voice' | 'planning';
 
 /** Services that have a backend API today. `api` for any other one falls back to `mock`. */
 const HAS_API: Record<ServiceName, boolean> = {
@@ -14,6 +14,8 @@ const HAS_API: Record<ServiceName, boolean> = {
   dashboard: true,
   sms: false,
   transactions: true,
+  voice: false,
+  planning: false,
 };
 
 const warn = (message: string) => {
@@ -34,6 +36,8 @@ const requested: Record<ServiceName, DataSource> = {
   auth: parseSource('EXPO_PUBLIC_AUTH_SOURCE', process.env.EXPO_PUBLIC_AUTH_SOURCE) ?? API_MODE,
   dashboard: parseSource('EXPO_PUBLIC_DASHBOARD_SOURCE', process.env.EXPO_PUBLIC_DASHBOARD_SOURCE) ?? API_MODE,
   sms: parseSource('EXPO_PUBLIC_SMS_SOURCE', process.env.EXPO_PUBLIC_SMS_SOURCE) ?? API_MODE,
+  voice: parseSource('EXPO_PUBLIC_VOICE_SOURCE', process.env.EXPO_PUBLIC_VOICE_SOURCE) ?? API_MODE,
+  planning: parseSource('EXPO_PUBLIC_PLANNING_SOURCE', process.env.EXPO_PUBLIC_PLANNING_SOURCE) ?? API_MODE,
   transactions:
     parseSource('EXPO_PUBLIC_TRANSACTIONS_SOURCE', process.env.EXPO_PUBLIC_TRANSACTIONS_SOURCE) ?? API_MODE,
 };
@@ -68,6 +72,8 @@ const SOURCES: Record<ServiceName, DataSource> = {
   dashboard: DASHBOARD_SOURCE,
   sms: resolveSource('sms'),
   transactions: resolveTransactionsSource(),
+  voice: resolveSource('voice'),
+  planning: resolveSource('planning'),
 };
 
 /** Where a service gets its data: its in-memory mock or the real backend. */

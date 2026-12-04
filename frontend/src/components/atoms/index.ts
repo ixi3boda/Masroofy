@@ -2,6 +2,8 @@ export { default as Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
 export { default as Button } from './Button';
 export type { ButtonVariant, ButtonSize, ButtonProps } from './Button';
+export { default as CalendarDay } from './CalendarDay';
+export type { CalendarDayProps } from './CalendarDay';
 export { default as Card } from './Card';
 export type { CardVariant, CardProps } from './Card';
 export { default as ChartBar } from './ChartBar';

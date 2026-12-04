@@ -42,6 +42,15 @@ export const commonStrings = {
     flashOff: 'Flash off',
   },
 
+  calendar: {
+    /** Sunday first, as `Date.getUTCDay()` counts; the calendar reorders them from `WEEK_STARTS_ON`. */
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    placeholder: 'Choose a date',
+    today: 'Today',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+  },
+
   dateRange: {
     title: 'Date range',
     from: 'From',

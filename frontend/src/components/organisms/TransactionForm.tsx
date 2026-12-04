@@ -6,7 +6,9 @@ import SelectField from '@components/atoms/SelectField';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import { strings } from '@/strings';
 import { TransactionDraft, TransactionDraftErrors, TransactionType } from '@/types/transaction';
+import { formatDate, parseDate } from '@/utils/formatters';
 import AmountEntryCard from './AmountEntryCard';
+import DatePickerField from './DatePickerField';
 import OptionList, { OptionListItem } from './OptionList';
 
 const shared = strings.transactions;
@@ -21,6 +23,8 @@ export interface TransactionFormProps {
   overline?: string;
   onChange: (changes: Partial<TransactionDraft>) => void;
   onPickCategory: () => void;
+  /** ISO date of today: the latest date a transaction can have. */
+  today: string;
 }
 
 /** The fields shared by Add Expense, Add Income and Edit Transaction. */
@@ -32,6 +36,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   overline,
   onChange,
   onPickCategory,
+  today,
 }) => {
   const [accountsOpen, setAccountsOpen] = useState(false);
   const account = accounts.find(({ value }) => value === draft.accountId);
@@ -39,7 +44,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   // One stable handler per field: typing in one re-renders that field only.
   const changeAmount = useCallback((amount: string) => onChange({ amount }), [onChange]);
   const changeTitle = useCallback((title: string) => onChange({ title }), [onChange]);
-  const changeDate = useCallback((date: string) => onChange({ date }), [onChange]);
+  const changeDate = useCallback((date: string) => onChange({ date: formatDate(date) }), [onChange]);
   const changeNote = useCallback((note: string) => onChange({ note }), [onChange]);
   const toggleAccounts = useCallback(() => setAccountsOpen((open) => !open), []);
   const chooseAccount = useCallback(
@@ -76,11 +81,12 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           hasError={!!errors.category}
         />
         {errors.category ? <FeedbackBanner tone="error" title={errors.category} /> : null}
-        <Input
+        <DatePickerField
           label={copy.date}
-          placeholder={copy.datePlaceholder}
-          value={draft.date}
-          onChangeText={changeDate}
+          value={parseDate(draft.date)}
+          onChange={changeDate}
+          today={today}
+          max={today}
           hasError={!!errors.date}
           errorMessage={errors.date}
         />

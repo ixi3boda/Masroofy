@@ -111,6 +111,7 @@ export const useTransactionForm = ({ type, transaction }: TransactionFormOptions
       accounts,
       onChange: update,
       onPickCategory: pickCategory,
+      today: transactionService.getToday(),
     },
     changed,
     invalid: outcome === 'invalid' && Object.values(errors).some(Boolean),

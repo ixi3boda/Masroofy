@@ -3,9 +3,11 @@ import { categoryStrings } from './categories';
 import { commonStrings } from './common';
 import { dashboardStrings } from './dashboard';
 import { errorStrings } from './errors';
+import { planningStrings } from './planning';
 import { smsStrings } from './sms';
 import { transactionStrings } from './transactions';
 import { validationStrings } from './validation';
+import { voiceStrings } from './voice';
 
 /**
  * All user-facing copy, grouped by feature. Screens and components read text
@@ -20,5 +22,7 @@ export const strings = {
   dashboard: dashboardStrings,
   sms: smsStrings,
   transactions: transactionStrings,
+  voice: voiceStrings,
+  planning: planningStrings,
   errors: errorStrings,
 };

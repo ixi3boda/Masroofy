@@ -62,6 +62,29 @@ export const parseDate = (text: string): string | null => {
 /** "2026-10-28T14:32" → "28 Oct 2026 · 14:32" (local time as written, no timezone conversion). */
 export const formatDateTime = (isoDateTime: string): string => `${formatDate(isoDateTime)} · ${isoDateTime.slice(11, 16)}`;
 
+/** 0.6917 → "69.2%", 0.75 → "75%": one decimal, only when there is one. */
+export const formatPercent = (fraction: number): string => `${Number((fraction * 100).toFixed(1))}%`;
+
+/** 6 → "00:06", 75 → "01:15" */
+export const formatDuration = (seconds: number): string =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd" */
+export const formatOrdinal = (value: number): string => {
+  const lastTwo = value % 100;
+  const suffix = lastTwo >= 11 && lastTwo <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][value % 10] ?? 'th');
+  return `${value}${suffix}`;
+};
+
+/** "2026-11-01" → "Nov" */
+export const formatShortMonth = (isoDate: string): string => MONTHS[Number(isoDate.slice(5, 7)) - 1];
+
+/** "2026-11-01", "2027-04-01" → "Nov 2026–Apr 2027"; one month → "Nov 2026". */
+export const formatMonthSpan = (from: string, to: string): string => {
+  const label = (isoDate: string) => `${formatShortMonth(isoDate)} ${isoDate.slice(0, 4)}`;
+  return from.slice(0, 7) === to.slice(0, 7) ? label(from) : `${label(from)}–${label(to)}`;
+};
+
 /** "2026-10-28" → "October" */
 export const formatMonthName = (isoDate: string): string => MONTH_NAMES[Number(isoDate.slice(5, 7)) - 1];
 

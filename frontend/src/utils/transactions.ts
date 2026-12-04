@@ -165,3 +165,10 @@ export const parseTransactionDraft = (
     },
   };
 };
+
+/** A recorded transaction with the same amount, title and day: saving the input as well would duplicate it. */
+export const findSameTransaction = (transactions: Transaction[], { amount, title, date }: TransactionInput) =>
+  transactions.find(
+    (candidate) =>
+      candidate.amount === amount && candidate.date === date && candidate.title.toLowerCase() === title.toLowerCase(),
+  );

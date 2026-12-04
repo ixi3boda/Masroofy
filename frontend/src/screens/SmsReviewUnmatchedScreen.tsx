@@ -10,6 +10,7 @@ import DividedCard from '@components/molecules/DividedCard';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import OptionCard from '@components/molecules/OptionCard';
 import SectionHeader from '@components/molecules/SectionHeader';
+import DatePickerField from '@components/organisms/DatePickerField';
 import OptionList, { OptionListItem } from '@components/organisms/OptionList';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { isMockSource } from '@/config/env';
@@ -18,6 +19,7 @@ import { useGoBack } from '@/hooks/useBackNavigation';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { smsService } from '@/services/smsService';
+import { transactionService } from '@/services/transactionService';
 import { useSmsReviewStore } from '@/store/smsReviewStore';
 import { strings } from '@/strings';
 import { TransactionCategory } from '@/types/transaction';
@@ -45,7 +47,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
 
   const [amount, setAmount] = useState(() => (message ? String(message.amount) : ''));
   const [merchant, setMerchant] = useState(message?.merchant ?? '');
-  const [dateTime, setDateTime] = useState(() => (message ? formatDateTime(message.receivedAt) : ''));
+  const [date, setDate] = useState(() => message?.receivedAt.slice(0, 10) ?? '');
   const [category, setCategory] = useState<TransactionCategory | null>(message?.suggestedCategory ?? null);
   const [categoryConfirmed, setCategoryConfirmed] = useState(false);
   const [accountId, setAccountId] = useState<string | null>(null);
@@ -87,7 +89,6 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
   const invalid = {
     amount: parsedAmount === null,
     merchant: !merchant.trim(),
-    dateTime: !dateTime.trim(),
     category: category === null,
     account: !account,
     checks: !detailsChecked || !accountChecked,
@@ -101,7 +102,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
       messageId: message.id,
       title: merchant.trim(),
       amount: parsedAmount,
-      dateTime: dateTime.trim(),
+      dateTime: formatDateTime(`${date}T${message.receivedAt.slice(11, 16)}`),
       source: message.cardLast4
         ? strings.sms.reviewedPreview.sourceValue(message.bank, message.cardLast4)
         : message.bank,
@@ -165,12 +166,13 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         hasError={showError('merchant')}
         errorMessage={review.errors.required}
       />
-      <Input
+      <DatePickerField
         label={copy.dateLabel}
-        value={dateTime}
-        onChangeText={setDateTime}
-        hasError={showError('dateTime')}
-        errorMessage={review.errors.required}
+        value={date}
+        onChange={setDate}
+        today={transactionService.getToday()}
+        max={transactionService.getToday()}
+        hint={copy.timeHint(message.receivedAt.slice(11, 16))}
       />
 
       <SelectField

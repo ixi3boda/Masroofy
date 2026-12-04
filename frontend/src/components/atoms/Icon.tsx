@@ -2,10 +2,12 @@ import React, { memo } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 // One module per icon: the package root would bundle every Lucide icon (~1,700), since Metro does not tree-shake.
 import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
+import AudioLines from 'lucide-react-native/icons/audio-lines';
 import BadgeDollarSign from 'lucide-react-native/icons/badge-dollar-sign';
 import Bell from 'lucide-react-native/icons/bell';
 import Bike from 'lucide-react-native/icons/bike';
 import Building2 from 'lucide-react-native/icons/building-2';
+import Calendar from 'lucide-react-native/icons/calendar';
 import CalendarCheck from 'lucide-react-native/icons/calendar-check';
 import Camera from 'lucide-react-native/icons/camera';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
@@ -17,6 +19,7 @@ import Circle from 'lucide-react-native/icons/circle';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleUserRound from 'lucide-react-native/icons/circle-user-round';
+import Clapperboard from 'lucide-react-native/icons/clapperboard';
 import CloudOff from 'lucide-react-native/icons/cloud-off';
 import CopyCheck from 'lucide-react-native/icons/copy-check';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
@@ -35,6 +38,7 @@ import MailCheck from 'lucide-react-native/icons/mail-check';
 import MessageSquareText from 'lucide-react-native/icons/message-square-text';
 import MessageSquareWarning from 'lucide-react-native/icons/message-square-warning';
 import Mic from 'lucide-react-native/icons/mic';
+import MicOff from 'lucide-react-native/icons/mic-off';
 import Pencil from 'lucide-react-native/icons/pencil';
 import PiggyBank from 'lucide-react-native/icons/piggy-bank';
 import Plus from 'lucide-react-native/icons/plus';
@@ -78,6 +82,8 @@ const ICONS = {
   sms: MessageSquareText,
   scan: ScanLine,
   mic: Mic,
+  'mic-off': MicOff,
+  'audio-lines': AudioLines,
   home: House,
   settings: Settings,
   groceries: ShoppingCart,
@@ -87,6 +93,7 @@ const ICONS = {
   dining: Utensils,
   health: HeartPulse,
   shopping: ShoppingBag,
+  entertainment: Clapperboard,
   other: Ellipsis,
   check: Check,
   'chevron-down': ChevronDown,
@@ -101,6 +108,7 @@ const ICONS = {
   'wifi-off': WifiOff,
   'file-warning': FileWarning,
   'file-check': FileCheck,
+  calendar: Calendar,
   'calendar-check': CalendarCheck,
   'message-warning': MessageSquareWarning,
   laptop: Laptop,
