@@ -5,7 +5,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A manually entered income or expense, ready to insert into TRANSACTION. {@code amount} is positive and in the
+ * A confirmed income or expense, ready to insert into TRANSACTION: entered by hand ({@link #SOURCE_MANUAL}) or read
+ * from a bank SMS ({@link #SOURCE_SMS}). {@code amount} is positive and in the
  * account's {@code currency}; {@code fxRateToBase} is base-currency units per 1 unit of it.
  */
 public record NewTransaction(
@@ -22,8 +23,10 @@ public record NewTransaction(
         String note,
         String fingerprint,
         UUID clientRequestId,
+        String source,
         Instant createdAt) {
 
     public static final String SOURCE_MANUAL = "manual";
+    public static final String SOURCE_SMS = "sms";
     public static final String STATUS_CONFIRMED = "confirmed";
 }

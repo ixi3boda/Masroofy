@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -42,7 +43,8 @@ public class FirebaseIdentityClientImpl implements FirebaseIdentityClient {
     private final FirebaseProperties properties;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public FirebaseIdentityClientImpl(FirebaseAuth firebaseAuth, RestClient firebaseRestClient,
+    public FirebaseIdentityClientImpl(FirebaseAuth firebaseAuth,
+                                      @Qualifier("firebaseRestClient") RestClient firebaseRestClient,
                                       FirebaseProperties properties) {
         this.firebaseAuth = firebaseAuth;
         this.restClient = firebaseRestClient;

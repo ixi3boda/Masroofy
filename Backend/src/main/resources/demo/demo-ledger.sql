@@ -263,6 +263,7 @@ BEGIN
     v_this_month := to_char(c.this_start AT TIME ZONE c.tz, 'FMMonth');
 
     -- Start clean (this user only)
+    DELETE FROM pending_transactions WHERE user_id = p_user_id;   -- SMS waiting for review, and their links
     DELETE FROM transfers    WHERE user_id = p_user_id;   -- removes transfer legs too
     DELETE FROM transactions WHERE user_id = p_user_id;
     DELETE FROM budgets      WHERE user_id = p_user_id;

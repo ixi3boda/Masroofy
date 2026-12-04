@@ -300,7 +300,8 @@ To (re)load the data for any other existing account by hand:
 ./scripts/load-demo-data.sh you@example.com saver      # or freelancer / student / family
 ```
 
-Running it again replaces that user's accounts, transactions, transfers and budgets; other users are not touched.
+Running it again replaces that user's accounts, transactions, transfers, budgets and stored SMS; other users are not
+touched.
 
 ## Add Transaction (03-06 → 03-14)
 
@@ -333,3 +334,64 @@ screen; all of them end in `POST /api/v1/transactions`.
 
 `audit_log` (entity doc `AUDIT_LOG`, with a CHECK that `create` has only `after`, `update` both, `delete` only
 `before`); `transactions.client_request_id` with a unique index per user; the Cash backfill.
+
+## SMS (04 / SMS Capture)
+
+The app sends each bank or wallet SMS to the backend; the SMS model reads it; a transaction is kept as a **pending
+transaction** until the user confirms it (it becomes a real transaction) or ignores it. All endpoints need the
+Bearer token and only ever see the caller's own SMS (another user's id is `404`).
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/sms/parse` | Reads the SMS. A transaction is stored as `pending` → **201** with its `id`. OTPs, ads, declined / pending payments, reminders → **200** `transaction: false`, **not stored**. The same SMS text again → **200** with the row already stored (its current status); never stored twice. |
+| `GET /api/v1/sms/pending?status=pending&limit=50` | The review list, newest first. `status`: `pending` (default), `confirmed`, `ignored` or `all`; `limit` 1–200. |
+| `GET /api/v1/sms/pending/{id}` | One stored SMS. |
+| `POST /api/v1/sms/pending/{id}/confirm` | Creates the transaction (`source: sms`) and marks the SMS `confirmed`, in one database transaction → **201** `{ pending, transaction }`. Confirming again → **200**, same transaction. Ignored SMS → **409**. |
+| `POST /api/v1/sms/pending/{id}/ignore` | Marks it `ignored`; no transaction. Again → 200. Already confirmed → **409**. |
+
+```jsonc
+// POST /api/v1/sms/parse
+{ "sender": "CIB", "body": "CIB: Purchase of EGP 850.00 at CARREFOUR using card **4821 on 28 Oct 2026 14:32" }
+// 201, Location: /api/v1/sms/pending/{id}
+{ "id": "…", "status": "pending", "transaction": true, "type": "debit", "direction": "OUT", "amount": "850.00",
+  "currency": "EGP", "merchant": "CARREFOUR", "channel": "card", "date": "2026-10-28", "time": "14:32",
+  "accountLast4": "4821", "account": { "id": "…", "name": "CIB Account" }, "confidence": 0.98 }
+
+// POST /api/v1/sms/pending/{id}/confirm — only the category is required
+{ "categoryKey": "groceries" }
+// 201, Location: /api/v1/transactions/{transactionId}
+{ "pending": { "id": "…", "status": "confirmed", "transactionId": "…", … },
+  "transaction": { "id": "…", "type": "EXPENSE", "amount": "850.00", "title": "CARREFOUR", "source": "sms", … } }
+```
+
+Confirm takes the same optional fields as Add Transaction (`type`, `amount`, `title`, `accountId`, `date`, `time`,
+`note`, `categoryKey` or `categoryId`); each one the app leaves out comes from the SMS:
+
+- **type:** `EXPENSE` when money left (`direction: OUT`), `INCOME` when it arrived (`IN`). Type `other` has no
+  direction, so the app must send `type`.
+- **account:** the account whose card matched; without one the app must send `accountId`.
+- **amount:** the SMS amount, **plus its fee** for an expense (what left the account). When the SMS currency is not
+  the account's (a USD purchase on an EGP card), the app must send the amount the account was charged
+  (`amount: CurrencyMismatch` otherwise).
+- **title:** the merchant / person in the SMS, else the sender. **date/time:** the SMS's; without a date, when the
+  SMS reached the backend.
+- Then the Add Transaction rules apply (category kind, date not in the future, exchange rate, `audit_log`). One `400`
+  lists everything still missing. The pending id is the transaction's `clientRequestId`, so a retry, or several
+  confirms at once, create exactly one transaction.
+
+Other details: `direction` is `OUT` for debit, transfer_out, atm_withdrawal, bill_payment and `IN` for credit,
+transfer_in; money is a string with two decimals; absent fields are unknown. Errors: `400 VALIDATION_FAILED`,
+`404 NOT_FOUND`, `409 PENDING_TRANSACTION_RESOLVED`, `503 SMS_MODEL_UNAVAILABLE` (model not running; nothing stored).
+
+### Database (migration V6)
+
+`pending_transactions`: the SMS as received (`body`, `sender`), what the model read (`model_type`, `direction`,
+`amount`, `currency`, `fee`, `balance_after`, `merchant`, `channel`, `sms_date`, `sms_time`, `account_last4`,
+`confidence`), the matched `account_id`, and the review (`status` pending / confirmed / ignored, `transaction_id`,
+`resolved_at`). Flyway creates it at startup, locally and in Docker alike. The database rejects inconsistent rows:
+only a confirmed row has a transaction, a resolved row has `resolved_at`, amounts are positive, and
+`(user_id, body_sha256)` is unique so the same SMS cannot be stored twice. Deleting a user deletes their SMS.
+
+The model runs as its own service, `sms-model` in `docker-compose.yml` (see `../Agents/sms/README.md`). It loads
+the model once at startup; the backend waits for it to be healthy and calls it at `SMS_MODEL_URL`
+(`http://sms-model:8000` in Docker, `http://localhost:8001` when the backend runs outside Docker).

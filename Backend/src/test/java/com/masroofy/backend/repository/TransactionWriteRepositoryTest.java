@@ -56,7 +56,8 @@ class TransactionWriteRepositoryTest extends PostgresTestSupport {
 
     private NewTransaction expense(UUID clientRequestId, UUID categoryId) {
         return new NewTransaction(UUID.randomUUID(), user, cib, categoryId, "expense", new BigDecimal("850.00"),
-                "EGP", BigDecimal.ONE, NOW, "Carrefour", "Weekly groceries", "a".repeat(64), clientRequestId, NOW);
+                "EGP", BigDecimal.ONE, NOW, "Carrefour", "Weekly groceries", "a".repeat(64), clientRequestId,
+                NewTransaction.SOURCE_MANUAL, NOW);
     }
 
     // ---- Accounts --------------------------------------------------------------------------------------------------
@@ -150,7 +151,8 @@ class TransactionWriteRepositoryTest extends PostgresTestSupport {
         UUID other = fx.user("same-id-" + UUID.randomUUID() + "@example.com");
         UUID otherAccount = fx.account(other, "Cash", "cash", "EGP", "0", CREATED);
         transactions.insert(new NewTransaction(UUID.randomUUID(), other, otherAccount, LedgerFixtures.GROCERIES,
-                "expense", BigDecimal.TEN, "EGP", BigDecimal.ONE, NOW, "Kiosk", null, "b".repeat(64), requestId, NOW));
+                "expense", BigDecimal.TEN, "EGP", BigDecimal.ONE, NOW, "Kiosk", null, "b".repeat(64), requestId,
+                NewTransaction.SOURCE_MANUAL, NOW));
 
         // The same user may not (last: a violation ends the test's database transaction).
         assertThatThrownBy(() -> transactions.insert(expense(requestId, LedgerFixtures.GROCERIES)))

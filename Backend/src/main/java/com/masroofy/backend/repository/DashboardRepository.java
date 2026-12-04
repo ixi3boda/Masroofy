@@ -163,11 +163,16 @@ public class DashboardRepository {
                 userId, toDb(asOf), limit);
     }
 
-    /** Captured transactions (SMS, receipt, voice) still waiting for the user to confirm them. */
+    /**
+     * Items still waiting for the user to confirm them: captured transactions (receipt, voice, ...) in review, and
+     * SMS read by the SMS model that are neither confirmed nor ignored yet.
+     */
     public long pendingReviewCount(UUID userId) {
-        Long count = jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM transactions WHERE user_id = ? AND status = 'pending_review' AND NOT is_deleted",
-                Long.class, userId);
+        Long count = jdbcTemplate.queryForObject("""
+                SELECT (SELECT count(*) FROM transactions
+                        WHERE user_id = ? AND status = 'pending_review' AND NOT is_deleted)
+                     + (SELECT count(*) FROM pending_transactions WHERE user_id = ? AND status = 'pending')""",
+                Long.class, userId, userId);
         return count == null ? 0 : count;
     }
 }

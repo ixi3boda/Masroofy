@@ -25,6 +25,8 @@ public enum ErrorCode {
     EMAIL_ALREADY_VERIFIED(HttpStatus.CONFLICT, "This email is already verified. You can log in."),
     /** The same clientRequestId was sent again with a different transaction. */
     IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "This request id was already used for a different transaction."),
+    /** The pending SMS transaction was already confirmed or ignored, so it cannot be ignored or confirmed now. */
+    PENDING_TRANSACTION_RESOLVED(HttpStatus.CONFLICT, "This SMS was already confirmed or ignored."),
     /** The account's currency has no exchange rate to the user's base currency yet. */
     FX_RATE_UNAVAILABLE(HttpStatus.UNPROCESSABLE_ENTITY, "There is no exchange rate for this account's currency yet."),
     TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Too many incorrect attempts. Request a new code."),
@@ -33,7 +35,8 @@ public enum ErrorCode {
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Try again later."),
     EMAIL_DELIVERY_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "We could not send the email. Try again later."),
     AUTH_PROVIDER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Authentication is temporarily unavailable. Try again later."),
-    /** The database cannot be reached. Safe to retry later. */
+    /** The SMS model service cannot be reached or failed. Safe to retry later. */
+    SMS_MODEL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Reading SMS messages is temporarily unavailable. Try again later."),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "The service is temporarily unavailable. Try again later.");
 
     private final HttpStatus status;
