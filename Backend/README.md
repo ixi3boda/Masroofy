@@ -393,5 +393,8 @@ only a confirmed row has a transaction, a resolved row has `resolved_at`, amount
 `(user_id, body_sha256)` is unique so the same SMS cannot be stored twice. Deleting a user deletes their SMS.
 
 The model runs as its own service, `sms-model` in `docker-compose.yml` (see `../Agents/sms/README.md`). It loads
-the model once at startup; the backend waits for it to be healthy and calls it at `SMS_MODEL_URL`
-(`http://sms-model:8000` in Docker, `http://localhost:8001` when the backend runs outside Docker).
+the model once at startup; when its container exists the backend waits for it to be healthy (the dependency is
+`required: false`, so `docker compose start backend` still works without it and only `POST /sms/parse` fails) and
+calls it at `SMS_MODEL_URL` (`http://sms-model:8000` in Docker, `http://localhost:8001` when the backend runs outside
+Docker).
+

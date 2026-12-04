@@ -4,6 +4,7 @@ import { spacing } from '@theme/index';
 import Input from '@components/atoms/Input';
 import SelectField from '@components/atoms/SelectField';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
+import { TRANSACTION_NOTE_MAX_LENGTH, TRANSACTION_TITLE_MAX_LENGTH } from '@/constants/app';
 import { strings } from '@/strings';
 import { TransactionDraft, TransactionDraftErrors, TransactionType } from '@/types/transaction';
 import { formatDate, parseDate } from '@/utils/formatters';
@@ -70,6 +71,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           label={copy[type].title}
           value={draft.title}
           onChangeText={changeTitle}
+          maxLength={TRANSACTION_TITLE_MAX_LENGTH}
           hasError={!!errors.title}
           errorMessage={errors.title}
         />
@@ -99,7 +101,14 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         />
         {accountsOpen ? <OptionList options={accounts} value={draft.accountId} onChange={chooseAccount} /> : null}
         {errors.accountId ? <FeedbackBanner tone="error" title={errors.accountId} /> : null}
-        <Input label={copy.notes} value={draft.note} onChangeText={changeNote} />
+        <Input
+          label={copy.notes}
+          value={draft.note}
+          onChangeText={changeNote}
+          maxLength={TRANSACTION_NOTE_MAX_LENGTH}
+          hasError={!!errors.note}
+          errorMessage={errors.note}
+        />
       </View>
     </>
   );

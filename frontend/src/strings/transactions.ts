@@ -121,6 +121,8 @@ export const transactionStrings = {
       date: 'Enter a date like 28 Oct 2026.',
       dateInFuture: 'The date can’t be in the future.',
       account: 'Select an account.',
+      amountTooLarge: 'Enter an amount up to 999,999,999,999.99.',
+      tooLong: (max: number) => `Use at most ${max} characters.`,
       otherFields: 'Correct the highlighted fields, then save again. Your other details are still here.',
     },
 
@@ -173,11 +175,11 @@ export const transactionStrings = {
       screenTitle: 'Transaction Saved',
       heading: 'Expense recorded',
       description: (title: string, month: string) =>
-        `Your ${title} expense is in ${month}’s spending. Everything is up to date.`,
+        `Your expense at ${title} is in ${month}’s spending. Everything is up to date.`,
       included: (month: string, total: string) => `Included in ${month} spending of ${total}.`,
       onceTitle: 'One transaction, one record',
       onceMessage: (amount: string, title: string) =>
-        `This ${amount} ${title} expense was saved once, with no additional expense.`,
+        `This ${amount} expense at ${title} was saved once, with no additional expense.`,
       done: 'Back to Home',
       another: 'Add another',
     },
@@ -188,7 +190,7 @@ export const transactionStrings = {
       included: (month: string, total: string) => `${month} income is ${total}.`,
       onceTitle: 'One deposit, one record',
       onceMessage: (amount: string, title: string) =>
-        `This ${amount} ${title} income was saved once, with no additional deposit.`,
+        `This ${amount} income (${title}) was saved once, with no additional deposit.`,
       done: 'Done',
       another: 'Add Another',
     },

@@ -40,8 +40,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # Waits for the SMS model when it is part of the stack, but doesn't need it: without the container (never
+      # created, or stopped) the backend still starts and only POST /sms/parse fails. Needs Compose 2.20+.
       sms-model:
         condition: service_healthy
+        required: false
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
       PORT: 8080
