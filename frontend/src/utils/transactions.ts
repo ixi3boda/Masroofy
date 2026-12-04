@@ -1,3 +1,4 @@
+import { TRANSACTION_AMOUNT_MAX, TRANSACTION_NOTE_MAX_LENGTH, TRANSACTION_TITLE_MAX_LENGTH } from '@/constants/app';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { strings } from '@/strings';
 import { TrackingAccount } from '@/types/sms';
@@ -69,7 +70,7 @@ export const filterTransactions = (
   );
 
 /** The form fields that can show an error. */
-type FormField = 'amount' | 'title' | 'category' | 'date' | 'accountId';
+type FormField = 'amount' | 'title' | 'category' | 'date' | 'accountId' | 'note';
 
 /** Server `fieldErrors[].field` → the form field it belongs to. */
 const SERVER_FIELDS: Partial<Record<string, FormField>> = {
@@ -80,7 +81,11 @@ const SERVER_FIELDS: Partial<Record<string, FormField>> = {
   date: 'date',
   time: 'date',
   accountId: 'accountId',
+  note: 'note',
 };
+
+/** Bean Validation codes the backend sends when a value is too long or too large. */
+const TOO_BIG = new Set(['Size', 'Digits', 'DecimalMax', 'Max']);
 
 /**
  * The backend's field errors (`VALIDATION_FAILED`) as the form's own messages, or
@@ -89,11 +94,13 @@ const SERVER_FIELDS: Partial<Record<string, FormField>> = {
 export const toDraftErrors = (fieldErrors: FieldError[], type: TransactionType): TransactionDraftErrors | null => {
   const { validation } = copy.form;
   const messages: Record<FormField, (code: string) => string> = {
-    amount: () => copy.form[type].amountError,
-    title: () => copy.form[type].titleError,
+    amount: (code) => (TOO_BIG.has(code) ? validation.amountTooLarge : copy.form[type].amountError),
+    title: (code) =>
+      TOO_BIG.has(code) ? validation.tooLong(TRANSACTION_TITLE_MAX_LENGTH) : copy.form[type].titleError,
     category: () => validation.category,
     date: (code) => (code === 'InFuture' ? validation.dateInFuture : validation.date),
     accountId: () => validation.account,
+    note: () => validation.tooLong(TRANSACTION_NOTE_MAX_LENGTH),
   };
   const errors: TransactionDraftErrors = {};
   for (const { field, code } of fieldErrors) {
@@ -127,7 +134,7 @@ export const toTransactionDraft = (transaction: Transaction): TransactionDraft =
 
 /**
  * The input to save, or the message for each field that stops it being saved.
- * `today` (`YYYY-MM-DD`) is the latest date allowed, as on the server.
+ * `today` (`YYYY-MM-DD`) is the latest date allowed, and the limits are the server's.
  */
 export const parseTransactionDraft = (
   draft: TransactionDraft,
@@ -137,12 +144,26 @@ export const parseTransactionDraft = (
 ): { input: TransactionInput } | { errors: TransactionDraftErrors } => {
   const { validation } = copy.form;
   const amount = parseAmount(draft.amount);
+  const amountTooLarge = amount !== null && amount > TRANSACTION_AMOUNT_MAX;
   const title = draft.title.trim();
+  const titleTooLong = title.length > TRANSACTION_TITLE_MAX_LENGTH;
+  const note = draft.note.trim();
+  const noteTooLong = note.length > TRANSACTION_NOTE_MAX_LENGTH;
   const date = parseDate(draft.date);
   const inFuture = date !== null && date > today;
   const accountMissing = accountRequired && !draft.accountId;
 
-  if (amount !== null && title && draft.category && date && !inFuture && !accountMissing) {
+  if (
+    amount !== null &&
+    !amountTooLarge &&
+    title &&
+    !titleTooLong &&
+    !noteTooLong &&
+    draft.category &&
+    date &&
+    !inFuture &&
+    !accountMissing
+  ) {
     return {
       input: {
         amount: type === 'expense' ? -amount : amount,
@@ -150,18 +171,24 @@ export const parseTransactionDraft = (
         category: draft.category,
         date,
         accountId: draft.accountId ?? undefined,
-        note: draft.note.trim() || undefined,
+        note: note || undefined,
       },
     };
   }
 
   return {
     errors: {
-      amount: amount === null ? copy.form[type].amountError : undefined,
-      title: title ? undefined : copy.form[type].titleError,
+      amount:
+        amount === null ? copy.form[type].amountError : amountTooLarge ? validation.amountTooLarge : undefined,
+      title: !title
+        ? copy.form[type].titleError
+        : titleTooLong
+          ? validation.tooLong(TRANSACTION_TITLE_MAX_LENGTH)
+          : undefined,
       category: draft.category ? undefined : validation.category,
       date: !date ? validation.date : inFuture ? validation.dateInFuture : undefined,
       accountId: accountMissing ? validation.account : undefined,
+      note: noteTooLong ? validation.tooLong(TRANSACTION_NOTE_MAX_LENGTH) : undefined,
     },
   };
 };

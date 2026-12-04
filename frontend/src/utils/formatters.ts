@@ -25,8 +25,9 @@ export const formatExactNumber = (value: number): string => {
 /** 30000 → "30,000", 850.5 → "850.50": piastres show only when there are some. */
 export const formatNumber = (value: number): string => formatExactNumber(value).replace(/\.00$/, '');
 
-/** 24550 → "EGP 24,550" */
-export const formatCurrency = (value: number): string => `${CURRENCY} ${formatNumber(value)}`;
+/** 24550 → "EGP 24,550", -850 → "− EGP 850" (the same minus as `formatSignedCurrency`) */
+export const formatCurrency = (value: number): string =>
+  `${value < 0 ? '− ' : ''}${CURRENCY} ${formatNumber(Math.abs(value))}`;
 
 /** 850 → "EGP 850.00", for confirmations that need the exact amount. */
 export const formatExactCurrency = (value: number): string => `${CURRENCY} ${formatExactNumber(value)}`;

@@ -34,6 +34,8 @@ export interface InputProps {
   onSubmitEditing?: () => void;
   /** Focus as soon as the screen opens, e.g. a dedicated search screen. */
   autoFocus?: boolean;
+  /** Most characters the field accepts; longer typing or pasting is cut off. */
+  maxLength?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -55,6 +57,7 @@ const Input: React.FC<InputProps> = ({
   returnKeyType,
   onSubmitEditing,
   autoFocus = false,
+  maxLength,
   style,
 }) => {
   const [focused, setFocused] = useState(false);
@@ -92,6 +95,7 @@ const Input: React.FC<InputProps> = ({
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
           autoFocus={autoFocus}
+          maxLength={maxLength}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         />
