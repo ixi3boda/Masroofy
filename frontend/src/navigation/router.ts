@@ -22,6 +22,7 @@ const guarded =
 export const router = {
   push: guarded((...args: Parameters<typeof expoRouter.push>) => expoRouter.push(...args)),
   replace: guarded((...args: Parameters<typeof expoRouter.replace>) => expoRouter.replace(...args)),
+  dismiss: guarded((...args: Parameters<typeof expoRouter.dismiss>) => expoRouter.dismiss(...args)),
   dismissTo: guarded((...args: Parameters<typeof expoRouter.dismissTo>) => expoRouter.dismissTo(...args)),
   back: guarded(() => expoRouter.back()),
   canGoBack: () => expoRouter.canGoBack(),

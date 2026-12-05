@@ -13,6 +13,7 @@ import { useGoBack } from '@/hooks/useBackNavigation';
 import { useDeleteTransaction } from '@/hooks/useDeleteTransaction';
 import { useTransactionForm } from '@/hooks/useTransactionForm';
 import { ROUTES } from '@/navigation/routes';
+import { router } from '@/navigation/router';
 import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
 import { Transaction } from '@/types/transaction';
@@ -32,14 +33,25 @@ const EditForm: React.FC<{ transaction: Transaction }> = ({ transaction }) => {
   const disablePrevention = usePreventRemove(changed && !leaving, ({ repeat }) => setBlocked({ resume: repeat }));
 
   // Saved or deleted: leave without asking about unsaved changes.
-  const leave = () => {
+  const allowLeaving = () => {
     setLeaving(true);
     setBlocked(null);
     disablePrevention();
+  };
+  const leave = () => {
+    allowLeaving();
     goBack();
   };
+  // Edit is opened from the deleted transaction's Details, which has nothing left to show: close both
+  // at once, back to where Details was opened from (as Delete on Details does). Two separate backs
+  // would not work: the router drops the second one as a double tap and Details stays blank.
+  const leaveDeleted = () => {
+    allowLeaving();
+    if (router.canGoBack()) router.dismiss(2);
+    else router.replace(ROUTES.transactions.list);
+  };
 
-  const deletion = useDeleteTransaction(transaction, leave);
+  const deletion = useDeleteTransaction(transaction, leaveDeleted);
   const save = async () => {
     if (await submit()) leave();
   };

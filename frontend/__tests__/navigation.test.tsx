@@ -158,6 +158,31 @@ describe('Home buttons reach every Transactions and SMS screen', () => {
     await expectScreen(ROUTES.transactions.edit, tx.edit.title);
   });
 
+  it('Details → Edit → Delete goes back to the list, not to a blank Details', async () => {
+    await open(ROUTES.app.home);
+    await tap(dashboard.recentTransactions.viewAll);
+    await expectScreen(ROUTES.transactions.list, tx.list.title);
+    const before = (await screen.findAllByText('Carrefour')).length;
+    await tap('Carrefour');
+    await tap(tx.details.edit);
+    await expectScreen(ROUTES.transactions.edit, tx.edit.title);
+
+    await tap(tx.edit.delete);
+    await pause();
+    fireEvent.press((await screen.findAllByText(tx.deleteDialog.confirm))[0]);
+    // Step through the delete and the navigation after it: the deleted transaction's Details must never
+    // show again. (Going back to it, then back again, can leave it blank: the router drops the second back.)
+    const visited = new Set<string>();
+    for (let step = 0; step < 100; step += 1) {
+      await wait(10);
+      visited.add(screen.getPathname());
+    }
+    expect(visited).not.toContain(toUrl(ROUTES.transactions.details));
+
+    await expectScreen(ROUTES.transactions.list, tx.list.title);
+    expect(screen.queryAllByText('Carrefour')).toHaveLength(before - 1);
+  });
+
   it('Add Transaction (quick action and + button) → Category picker', async () => {
     await open(ROUTES.app.home);
     await tap(dashboard.quickActions.addTransaction);
