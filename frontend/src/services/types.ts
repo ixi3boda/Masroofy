@@ -68,6 +68,8 @@ export interface TransactionService {
   /** Newest date first. The same array until something changes. */
   getTransactions(): Transaction[];
   getTransaction(id: string): Transaction | undefined;
+  /** Fetches what `getTransactions()` returns. */
+  loadTransactions(): Promise<Transaction[]>;
   /** Accounts a transaction can be recorded against; the first is the default. Empty until `loadAccounts()`. */
   getAccounts(): TrackingAccount[];
   /** Fetches what `getAccounts()` returns. Call it before showing a form. */

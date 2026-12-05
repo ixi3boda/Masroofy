@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { colors, spacing } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -11,19 +11,21 @@ import AmountSummaryCard from '@components/molecules/AmountSummaryCard';
 
 import DividedCard from '@components/molecules/DividedCard';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
+import InlineLoader from '@components/molecules/InlineLoader';
 import ListRow from '@components/molecules/ListRow';
 import ReceiptPreview from '@components/molecules/ReceiptPreview';
+import StateSummary from '@components/molecules/StateSummary';
 import DetailList from '@components/organisms/DetailList';
 import DeleteTransactionDialog from '@components/organisms/DeleteTransactionDialog';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { useDeleteTransaction } from '@/hooks/useDeleteTransaction';
-import { useServiceData } from '@/hooks/useServiceData';
+import { useTransactions } from '@/hooks/useTransactions';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
-import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
+import { TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionReceipt } from '@/types/transaction';
 import { formatCurrency, formatDate, formatExactNumber, formatMonthName } from '@/utils/formatters';
 import { getTransactionType } from '@/utils/transactions';
@@ -51,14 +53,15 @@ const AttachedReceipt: React.FC<{ receipt: TransactionReceipt }> = ({ receipt })
 
 interface DetailsProps {
   transaction: Transaction;
+  accounts: TrackingAccount[];
   goBack: () => void;
 }
 
-const Details: React.FC<DetailsProps> = ({ transaction, goBack }) => {
-  const { id, title, category, date, time, amount, accountId, note, smsBank, receipt } = transaction;
+const Details: React.FC<DetailsProps> = ({ transaction, accounts, goBack }) => {
+  const { id, title, category, date, time, amount, accountId, note, smsBank, fromSms, receipt } = transaction;
   const type = getTransactionType(transaction);
   const deletion = useDeleteTransaction(transaction, goBack);
-  const account = transactionService.getAccounts().find((candidate) => candidate.id === accountId);
+  const account = accounts.find((candidate) => candidate.id === accountId);
 
   return (
     <ScreenLayout
@@ -99,7 +102,7 @@ const Details: React.FC<DetailsProps> = ({ transaction, goBack }) => {
           details={[
             { label: shared.account, value: account?.label ?? copy.noAccount },
             { label: shared.category, value: strings.categories[category] },
-            { label: copy.recordedVia, value: smsBank ? copy.sources.sms : copy.sources.manual },
+            { label: copy.recordedVia, value: smsBank || fromSms ? copy.sources.sms : copy.sources.manual },
           ]}
         />
         {note ? (
@@ -122,19 +125,35 @@ const Details: React.FC<DetailsProps> = ({ transaction, goBack }) => {
   );
 };
 
-/** 03-05 / 03-05B · Transaction Details. Steps back by itself when the record no longer exists. */
+/**
+ * 03-05 / 03-05B · Transaction Details. Opened from Home it may not be loaded yet, so it loads
+ * the list first; it steps back by itself when the record no longer exists after a fresh load.
+ */
 const TransactionDetailsScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack(ROUTES.transactions.list);
-  const transaction = useServiceData(useCallback(() => transactionService.getTransaction(id), [id]));
+  const { transactions, accounts, refreshed, error, retry } = useTransactions();
+  const transaction = transactions.find((candidate) => candidate.id === id);
+  const gone = !transaction && refreshed;
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!transactionService.getTransaction(id)) goBack();
-    }, [id, goBack]),
+  useEffect(() => {
+    if (gone) goBack();
+  }, [gone, goBack]);
+
+  if (transaction) return <Details transaction={transaction} accounts={accounts} goBack={goBack} />;
+  if (gone) return null;
+  return (
+    <ScreenLayout title={copy.title} onBack={goBack}>
+      {error ? (
+        <>
+          <StateSummary icon="wifi-off" tone="error" heading={copy.loadFailed} description={error} />
+          <Button title={copy.retry} onPress={retry} />
+        </>
+      ) : (
+        <InlineLoader label={copy.loading} />
+      )}
+    </ScreenLayout>
   );
-
-  return transaction ? <Details transaction={transaction} goBack={goBack} /> : null;
 };
 
 const styles = StyleSheet.create({

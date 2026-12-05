@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.masroofy.backend.dto.response.DashboardResponse.AccountRef;
 import com.masroofy.backend.dto.response.DashboardResponse.CategoryRef;
+import com.masroofy.backend.dto.response.TransactionPageResponse;
 import com.masroofy.backend.dto.response.TransactionResponse;
 import com.masroofy.backend.exception.ApiException;
 import com.masroofy.backend.exception.ErrorCode;
@@ -194,6 +195,55 @@ class TransactionControllerTest {
         mvc.perform(get("/api/v1/transactions/txn-1").header("Authorization", "Bearer good"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].code").value("TypeMismatch"));
+        verifyNoInteractions(transactionService);
+    }
+
+    // ---- List (03-01) ----------------------------------------------------------------------------------------------
+
+    @Test
+    void listPassesTheQueryThroughAndOmitsTheCursorOnTheLastPage() throws Exception {
+        loggedIn();
+        when(transactionService.list(USER_ID, "2026-11-01", "2026-11-30", "EXPENSE", "abc", 20))
+                .thenReturn(new TransactionPageResponse(java.util.List.of(sample()), "next-page"));
+        when(transactionService.list(USER_ID, null, null, null, null, TransactionService.DEFAULT_PAGE_SIZE))
+                .thenReturn(new TransactionPageResponse(java.util.List.of(), null));
+
+        mvc.perform(get("/api/v1/transactions").header("Authorization", "Bearer good")
+                        .param("from", "2026-11-01").param("to", "2026-11-30").param("type", "EXPENSE")
+                        .param("cursor", "abc").param("limit", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(TX_ID.toString()))
+                .andExpect(jsonPath("$.items[0].signedAmount").value("-850.00"))
+                .andExpect(jsonPath("$.items[0].source").value("manual"))
+                .andExpect(jsonPath("$.nextCursor").value("next-page"));
+
+        mvc.perform(get("/api/v1/transactions").header("Authorization", "Bearer good"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.nextCursor").doesNotExist());
+    }
+
+    @Test
+    void listReturnsTheServicesValidationErrors() throws Exception {
+        loggedIn();
+        when(transactionService.list(USER_ID, "bad", null, null, null, TransactionService.DEFAULT_PAGE_SIZE))
+                .thenThrow(new ApiException(ErrorCode.VALIDATION_FAILED, ErrorCode.VALIDATION_FAILED.defaultMessage(),
+                        java.util.Map.<String, Object>of(), java.util.List.of(
+                        new com.masroofy.backend.exception.FieldErrorDetail("from", "Format",
+                                "Use the format YYYY-MM-DD")), null));
+
+        mvc.perform(get("/api/v1/transactions").header("Authorization", "Bearer good").param("from", "bad"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("from"));
+    }
+
+    @Test
+    void listRejectsANonNumericLimitAndAMissingToken() throws Exception {
+        loggedIn();
+        mvc.perform(get("/api/v1/transactions").header("Authorization", "Bearer good").param("limit", "ten"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/transactions")).andExpect(status().isUnauthorized());
         verifyNoInteractions(transactionService);
     }
 }

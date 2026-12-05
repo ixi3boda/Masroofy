@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.dto.request.CreateTransactionRequest;
 import com.masroofy.backend.dto.response.DashboardResponse.AccountRef;
 import com.masroofy.backend.dto.response.DashboardResponse.CategoryRef;
+import com.masroofy.backend.dto.response.TransactionPageResponse;
 import com.masroofy.backend.dto.response.TransactionResponse;
 import com.masroofy.backend.exception.ApiException;
 import com.masroofy.backend.exception.ErrorCode;
@@ -17,6 +18,7 @@ import com.masroofy.backend.repository.AccountRepository;
 import com.masroofy.backend.repository.AuditLogRepository;
 import com.masroofy.backend.repository.CategoryRepository;
 import com.masroofy.backend.repository.TransactionRepository;
+import com.masroofy.backend.repository.TransactionRepository.PageCursor;
 import com.masroofy.backend.repository.TransactionRepository.TransactionRow;
 import com.masroofy.backend.repository.UserRepository;
 import java.math.BigDecimal;
@@ -32,7 +34,9 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,7 +55,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Adds and reads manual income / expense transactions (Figma 03-06 → 03-14). Spec: Backend/docs/add-transaction.md.
+ * Adds manual income / expense transactions (Figma 03-06 → 03-14) and reads them, one or a page at a time (03-01). Spec: Backend/docs/add-transaction.md.
  *
  * <p>Rules: the amount is stored positive with {@code type} giving the direction; the currency is the account's;
  * {@code fx_rate_to_base} is fixed at the moment the money moved; a date without a time becomes "now" for today and
@@ -66,6 +70,8 @@ public class TransactionService {
     }
 
     static final LocalDate OLDEST_DATE = LocalDate.of(2000, 1, 1);
+    public static final int DEFAULT_PAGE_SIZE = 50;
+    public static final int MAX_PAGE_SIZE = 200;
     static final LocalTime DEFAULT_TIME = LocalTime.NOON;
 
     private static final Logger log = LoggerFactory.getLogger(TransactionService.class);
@@ -174,6 +180,97 @@ public class TransactionService {
         return transactionRepository.findVisible(userId, transactionId)
                 .map(row -> toResponse(row, DashboardService.zoneOf(user.timezone())))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+    }
+
+    /**
+     * One page of the user's confirmed incomes and expenses, newest first (03-01 All Transactions). Every argument is
+     * optional: {@code from} / {@code to} are local dates (YYYY-MM-DD, both included, in the user's time zone),
+     * {@code type} EXPENSE or INCOME, {@code cursor} the previous page's {@code nextCursor}, {@code limit} 1 to
+     * {@value #MAX_PAGE_SIZE} (default {@value #DEFAULT_PAGE_SIZE}).
+     */
+    public TransactionPageResponse list(UUID userId, String from, String to, String type, String cursor,
+                                        Integer limit) {
+        User user = loadUser(userId);
+        ZoneId zone = DashboardService.zoneOf(user.timezone());
+        List<FieldErrorDetail> errors = new ArrayList<>();
+        LocalDate fromDate = parseDate("from", from, errors);
+        LocalDate toDate = parseDate("to", to, errors);
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            errors.add(new FieldErrorDetail("to", "Invalid", "Must be on or after from"));
+        }
+        String wantedType = null;
+        if (type != null && !type.isBlank()) {
+            wantedType = switch (type.trim().toUpperCase(Locale.ROOT)) {
+                case "EXPENSE" -> "expense";
+                case "INCOME" -> "income";
+                default -> {
+                    errors.add(new FieldErrorDetail("type", "Invalid", "Must be EXPENSE or INCOME"));
+                    yield null;
+                }
+            };
+        }
+        PageCursor after = null;
+        if (cursor != null && !cursor.isBlank()) {
+            after = decodeCursor(cursor.trim());
+            if (after == null) {
+                errors.add(new FieldErrorDetail("cursor", "Invalid", "Use the nextCursor of the previous page"));
+            }
+        }
+        int size = limit == null ? DEFAULT_PAGE_SIZE : limit;
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            errors.add(new FieldErrorDetail("limit", "Invalid", "Must be between 1 and " + MAX_PAGE_SIZE));
+        }
+        if (!errors.isEmpty()) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, ErrorCode.VALIDATION_FAILED.defaultMessage(),
+                    Map.of(), errors, null);
+        }
+
+        Instant fromInstant = fromDate == null ? null : fromDate.atStartOfDay(zone).toInstant();
+        Instant untilInstant = toDate == null ? null : toDate.plusDays(1).atStartOfDay(zone).toInstant();
+        // One row more than asked tells whether another page exists.
+        List<TransactionRow> rows = transactionRepository.findPage(userId, fromInstant, untilInstant, wantedType,
+                after, size + 1);
+        boolean more = rows.size() > size;
+        List<TransactionRow> page = more ? rows.subList(0, size) : rows;
+        String next = more ? encodeCursor(page.get(page.size() - 1)) : null;
+        return new TransactionPageResponse(page.stream().map(row -> toResponse(row, zone)).toList(), next);
+    }
+
+    private static LocalDate parseDate(String field, String value, List<FieldErrorDetail> errors) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            LocalDate date = LocalDate.parse(value.trim());
+            if (date.isBefore(OLDEST_DATE)) {
+                errors.add(new FieldErrorDetail(field, "Invalid", "Must be " + OLDEST_DATE + " or later"));
+                return null;
+            }
+            return date;
+        } catch (DateTimeParseException e) {
+            errors.add(new FieldErrorDetail(field, "Invalid", "Use the format YYYY-MM-DD"));
+            return null;
+        }
+    }
+
+    /** Opaque to the app: base64url of "occurredAt|id" of the last row of the page. */
+    static String encodeCursor(TransactionRow last) {
+        String raw = last.occurredAt() + "|" + last.id();
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** The cursor's position, or null when it is not one this API made. */
+    static PageCursor decodeCursor(String cursor) {
+        try {
+            String raw = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
+            int bar = raw.indexOf('|');
+            if (bar < 0) {
+                return null;
+            }
+            return new PageCursor(Instant.parse(raw.substring(0, bar)), UUID.fromString(raw.substring(bar + 1)));
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            return null;
+        }
     }
 
     // ---- Rules -----------------------------------------------------------------------------------------------------
