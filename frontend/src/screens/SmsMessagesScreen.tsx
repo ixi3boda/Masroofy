@@ -9,11 +9,11 @@ import TabPanel from '@components/atoms/TabPanel';
 import DividedCard from '@components/molecules/DividedCard';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import ListRow from '@components/molecules/ListRow';
-import InlineLoader from '@components/molecules/InlineLoader';
 import SectionHeader from '@components/molecules/SectionHeader';
 import StateSummary from '@components/molecules/StateSummary';
 import BankMessageCard from '@components/organisms/BankMessageCard';
 import BottomTabBar, { TabKey } from '@components/organisms/BottomTabBar';
+import SkeletonList from '@components/organisms/SkeletonList';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { useSmsMessages } from '@/hooks/useSmsMessages';
@@ -241,7 +241,7 @@ const SmsMessagesScreen: React.FC = () => {
           {tab === 'new' ? <NewTab {...tabProps} /> : <ReviewedTab {...tabProps} />}
         </TabPanel>
       ) : status === 'loading' ? (
-        <InlineLoader label={copy.loading} />
+        <SkeletonList label={copy.loading} />
       ) : null}
     </ScreenLayout>
   );

@@ -41,7 +41,7 @@ export type { SelectFieldProps } from './SelectField';
 export { default as ShutterButton } from './ShutterButton';
 export type { ShutterButtonProps } from './ShutterButton';
 export { default as Skeleton } from './Skeleton';
-export type { SkeletonProps } from './Skeleton';
+export type { SkeletonTone, SkeletonProps } from './Skeleton';
 export { default as Switch } from './Switch';
 export type { SwitchProps } from './Switch';
 export { default as TabPanel } from './TabPanel';

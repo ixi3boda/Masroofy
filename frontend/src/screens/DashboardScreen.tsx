@@ -6,8 +6,8 @@ import Button from '@components/atoms/Button';
 import IconButton from '@components/atoms/IconButton';
 import { ActionChipProps } from '@components/molecules/ActionChip';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
-import InlineLoader from '@components/molecules/InlineLoader';
 import { QuickActionTileProps } from '@components/molecules/QuickActionTile';
+import StateSummary from '@components/molecules/StateSummary';
 import ActionChipGroup from '@components/organisms/ActionChipGroup';
 import BottomTabBar from '@components/organisms/BottomTabBar';
 import BudgetProgressCard from '@components/organisms/BudgetProgressCard';
@@ -78,6 +78,7 @@ const DevLogOutButton: React.FC = () => {
 const DashboardScreen: React.FC = () => {
   const [summary, setSummary] = useState(dashboardService.getSummary);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Reload every time Home is shown: a screen pushed on top may have changed the numbers.
   useFocusEffect(
@@ -97,8 +98,15 @@ const DashboardScreen: React.FC = () => {
       return () => {
         active = false;
       };
-    }, [])
+      // `attempt` re-runs the load on Try again.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [attempt])
   );
+
+  const retry = useCallback(() => {
+    setLoadError(null);
+    setAttempt((count) => count + 1);
+  }, []);
 
   const {
     periodLabel,
@@ -113,27 +121,36 @@ const DashboardScreen: React.FC = () => {
   // Loaded on focus too, so the dot follows reviews made in the SMS screens.
   const { messages: smsMessages } = useSmsMessages();
   const hasNewSms = smsMessages.some((message) => message.status === 'new');
-  // Nothing loaded yet: only on the first visit with the dashboard on the real API.
+  // Nothing loaded yet: only on the first visit with the dashboard on the real API. Until then the
+  // data sections keep their shape with placeholders; the actions need no data and work at once.
   const loaded = periodLabel !== '';
+  const loading = !loaded;
 
   // Memoized from data that keeps its identity while unchanged, so the memoized sections below skip re-renders.
   const salaryStats = useMemo(
     () => [
-      { label: copy.totalSalary, value: formatCurrency(totalSalary), icon: 'wallet' as const },
-      { label: copy.totalExpense, value: formatCurrency(totalExpense), icon: 'wallet' as const, variant: 'brand' as const },
+      { label: copy.totalSalary, value: formatCurrency(totalSalary), icon: 'wallet' as const, loading },
+      {
+        label: copy.totalExpense,
+        value: formatCurrency(totalExpense),
+        icon: 'wallet' as const,
+        variant: 'brand' as const,
+        loading,
+      },
     ],
-    [totalSalary, totalExpense],
+    [totalSalary, totalExpense, loading],
   );
   const balanceStats = useMemo(
     () => [
-      { label: copy.currentBalance, value: formatCurrency(currentBalance), variant: 'brand' as const },
+      { label: copy.currentBalance, value: formatCurrency(currentBalance), variant: 'brand' as const, loading },
       {
         label: primaryAccount.name,
         value: formatCurrency(primaryAccount.balance),
         caption: copy.cashBalance(formatCurrency(cashBalance)),
+        loading,
       },
     ],
-    [currentBalance, primaryAccount.name, primaryAccount.balance, cashBalance],
+    [currentBalance, primaryAccount.name, primaryAccount.balance, cashBalance, loading],
   );
   const actions = useMemo(() => quickActions(hasNewSms), [hasNewSms]);
   const transactions = useMemo(
@@ -157,21 +174,29 @@ const DashboardScreen: React.FC = () => {
       headerRight={profileButton}
       bottomBar={bottomBar}
     >
-      {loadError ? <FeedbackBanner tone="error" title={copy.loadFailed} message={loadError} /> : null}
-      {loaded ? (
+      {loading && loadError ? (
         <>
+          <StateSummary icon="wifi-off" tone="error" heading={copy.firstLoadFailed} description={loadError} />
+          <Button title={copy.retry} onPress={retry} />
+        </>
+      ) : (
+        <>
+          {loadError ? <FeedbackBanner tone="error" title={copy.loadFailed} message={loadError} /> : null}
           <StatCardRow items={salaryStats} />
           <ActionChipGroup title={copy.moreActions.title} actions={MORE_ACTIONS} />
           <QuickActionsGrid title={copy.quickActions.title} actions={actions} />
           <StatCardRow items={balanceStats} />
-          {budgetLimit > 0 ? (
+          {loaded && budgetLimit > 0 ? (
             <BudgetProgressCard spent={totalExpense} limit={budgetLimit} periodLabel={periodLabel} />
           ) : null}
-          <IncomeExpenseChartCard income={totalSalary} expense={totalExpense} periodLabel={periodLabel} />
-          <RecentTransactions transactions={transactions} onViewAll={openTransactions} />
+          <IncomeExpenseChartCard
+            income={totalSalary}
+            expense={totalExpense}
+            periodLabel={periodLabel}
+            loading={loading}
+          />
+          <RecentTransactions transactions={transactions} onViewAll={openTransactions} loading={loading} />
         </>
-      ) : loadError ? null : (
-        <InlineLoader label={copy.loading} />
       )}
       {__DEV__ ? <DevLogOutButton /> : null}
     </ScreenLayout>

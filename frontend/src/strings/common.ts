@@ -6,6 +6,8 @@ export const commonStrings = {
   resendCode: 'Resend code',
   resendCodeIn: (seconds: number) => `Resend code in ${seconds}s`,
   selected: 'Selected',
+  /** Spoken for a value that is still loading, e.g. "Total Salary, loading". */
+  loading: 'loading',
   /** Spoken after each requirement in a checklist. */
   requirementStatus: { met: 'met', failed: 'not met', pending: 'not checked yet' },
   linkArrow: (label: string) => `${label} →`,

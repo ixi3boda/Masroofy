@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { Redirect } from 'expo-router';
 import Button from '@components/atoms/Button';
+import BrandMark from '@components/molecules/BrandMark';
 import InlineLoader from '@components/molecules/InlineLoader';
 import StateSummary from '@components/molecules/StateSummary';
 import ScreenLayout from '@components/templates/ScreenLayout';
@@ -51,10 +53,19 @@ const StartupScreen: React.FC = () => {
       {failed ? (
         <StateSummary icon="wifi-off" heading={copy.offlineHeading} description={copy.offlineDescription} />
       ) : (
-        <InlineLoader label={copy.checking} />
+        <>
+          <BrandMark style={styles.brand} />
+          <InlineLoader label={copy.checking} style={styles.loader} />
+        </>
       )}
     </ScreenLayout>
   );
 };
+
+const styles = StyleSheet.create({
+  // The app's first screen: the brand sits in the upper third, the status line centred under it.
+  brand: { marginTop: 96 },
+  loader: { alignSelf: 'center' },
+});
 
 export default StartupScreen;

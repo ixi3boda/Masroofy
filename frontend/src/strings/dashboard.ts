@@ -5,8 +5,9 @@ export const dashboardStrings = {
   totalExpense: 'Total Expense',
   currentBalance: 'Current Balance',
   cashBalance: (amount: string) => `Cash · ${amount}`,
-  loading: 'Loading your overview',
   loadFailed: 'Couldn’t update your overview',
+  firstLoadFailed: 'Couldn’t load your overview',
+  retry: 'Try again',
   /** Temporary, dev builds only: lets manual testing switch accounts. */
   devLogOut: 'Log out (testing only)',
 
@@ -46,5 +47,6 @@ export const dashboardStrings = {
   recentTransactions: {
     title: 'Recent Transactions',
     viewAll: 'View All',
+    loading: 'Loading recent transactions',
   },
 };
