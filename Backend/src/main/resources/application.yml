@@ -1,6 +1,9 @@
 spring:
   application:
     name: masroofy-backend
+  config:
+    # Schedule and sources of the market prices (gold, silver, currencies, EGX stocks).
+    import: classpath:market.yml
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/masroofy}
     username: ${DB_USERNAME:masroofy}
@@ -63,6 +66,10 @@ management:
       enabled: false
 
 app:
+  update:
+    # Fetch market prices once when the server starts, so a fresh install has them straight away
+    # (the schedule itself is in market.yml).
+    on-startup: ${MARKET_UPDATE_ON_STARTUP:true}
   firebase:
     # Path to the Firebase service-account JSON. Leave empty to use Application Default Credentials.
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
@@ -108,3 +115,4 @@ app:
         password: ${DEMO_USER2_PASSWORD:}
         full-name: ${DEMO_USER2_NAME:Omar Hassan}
         profile: ${DEMO_USER2_PROFILE:freelancer}
+

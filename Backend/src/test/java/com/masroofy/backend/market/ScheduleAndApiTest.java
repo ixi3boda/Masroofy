@@ -1,7 +1,8 @@
-package com.masroofy.backend;
+package com.masroofy.backend.market;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.controller.MarketDataController;
 import com.masroofy.backend.dto.response.PricePointResponse;
 import com.masroofy.backend.model.FxRate;
@@ -21,27 +22,20 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.scheduling.support.CronExpression;
-import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(properties = {
-        "app.update.on-startup=false",
-        "spring.datasource.url=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="})
-class ScheduleAndApiTest {
+class ScheduleAndApiTest extends MarketTestSupport {
     @Value("${app.update.cron}") String cron;
     @Autowired MarketDataController api;
     @Autowired UpdateService updates;
-    @Autowired JsonMapper json;
+    @Autowired ObjectMapper json;
     @Autowired LatestFxRateRepository fxRepo;
     @Autowired StockPriceRepository stockRepo;
     @Autowired MetalPriceRepository metalRepo;
     @Autowired HistoryCleanup cleanup;
 
     @Test
-    void runsAt9_15_21CairoTime() {
+    void runsAt9_15_21CairoTime() throws Exception {
         CronExpression c = CronExpression.parse(cron);
         ZoneId cairo = ZoneId.of("Africa/Cairo");
         ZonedDateTime t = LocalDateTime.of(2026, 11, 22, 0, 0).atZone(cairo);
@@ -62,7 +56,7 @@ class ScheduleAndApiTest {
     }
 
     @Test
-    void aNewerRateReplacesTheSavedOneAndAnOlderOneIsIgnored() {
+    void aNewerRateReplacesTheSavedOneAndAnOlderOneIsIgnored() throws Exception {
         LocalDate d = LocalDate.of(2026, 11, 20);
         updates.saveFx(List.of(new FxRate(d, "USD", 47.5, 47.5)));
         updates.saveFx(List.of(new FxRate(d, "USD", 47.55, 47.55)));                // a later run, same day
@@ -83,7 +77,7 @@ class ScheduleAndApiTest {
     }
 
     @Test
-    void historyKeepsOnePricePerDayTheLatest() {
+    void historyKeepsOnePricePerDayTheLatest() throws Exception {
         LocalDate d = LocalDate.of(2026, 11, 24);
         updates.saveFx(List.of(new FxRate(d, "ZAR", 3.0, 3.0)));
         updates.saveFx(List.of(new FxRate(d, "ZAR", 3.1, 3.1)));             // later run, same day
@@ -99,7 +93,7 @@ class ScheduleAndApiTest {
     }
 
     @Test
-    void aNewRatesTableDropsCurrenciesItNoLongerHas() {
+    void aNewRatesTableDropsCurrenciesItNoLongerHas() throws Exception {
         LocalDate d = LocalDate.of(2026, 11, 26);
         updates.saveFxSnapshot(List.of(new FxRate(d, "AAA", 1.0, 1.0), new FxRate(d, "BBB", 2.0, 2.0)));
         updates.saveFxSnapshot(List.of(new FxRate(d.plusDays(1), "AAA", 1.1, 1.1)));
@@ -108,7 +102,7 @@ class ScheduleAndApiTest {
     }
 
     @Test
-    void holidayPriceThatDidNotChangeIsNotSavedAsANewDay() {
+    void holidayPriceThatDidNotChangeIsNotSavedAsANewDay() throws Exception {
         var thu = new StockPrice(LocalDate.of(2026, 11, 19), "ETEL.CA", null, null, null, 40.5, 1000L, "tradingview");
         updates.saveStocks(List.of(thu));
         var holiday = new StockPrice(LocalDate.of(2026, 11, 22), "ETEL.CA", null, null, null, 40.5, 1000L, "tradingview");
@@ -148,7 +142,7 @@ class ScheduleAndApiTest {
     }
 
     @Test
-    void daysSavedByEarlierVersionsMoveIntoTheChartsAtStartup() {
+    void daysSavedByEarlierVersionsMoveIntoTheChartsAtStartup() throws Exception {
         // Rows the way earlier versions kept them: every day, and old CBE names.
         LocalDate d = LocalDate.of(2026, 10, 1);
         fxRepo.saveAll(List.of(new FxRate(d, "CHF", 60.0, 60.0), new FxRate(d.plusDays(1), "CHF", 61.0, 61.0),

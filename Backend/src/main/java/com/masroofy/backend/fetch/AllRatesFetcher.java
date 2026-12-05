@@ -14,8 +14,8 @@ import java.util.Map;
 import org.jsoup.Connection;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Exchange rates for every currency in the AllRatesToday daily reference rate, from
@@ -38,11 +38,11 @@ public class AllRatesFetcher {
     /** Rates are saved with 8 decimals, enough for currencies worth a fraction of a piastre. */
     private static final double SCALE = 1e8;
 
-    private final JsonMapper json;
+    private final ObjectMapper json;
     private final String url;
     private final ZoneId zone;
 
-    public AllRatesFetcher(JsonMapper json,
+    public AllRatesFetcher(ObjectMapper json,
                            @Value("${app.fx.allrates-url}") String url,
                            @Value("${app.update.zone}") ZoneId zone) {
         this.json = json;

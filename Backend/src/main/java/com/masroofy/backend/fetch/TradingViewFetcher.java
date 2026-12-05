@@ -15,7 +15,7 @@ import org.jsoup.Connection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Today's EGX prices from TradingView's screener API (unofficial, no key needed).
@@ -30,9 +30,9 @@ public class TradingViewFetcher {
     // EGX trades Sunday to Thursday, 10:00 to 14:30 Cairo time.
     private static final LocalTime MARKET_OPEN = LocalTime.of(10, 0);
 
-    private final JsonMapper json;
+    private final ObjectMapper json;
 
-    public TradingViewFetcher(JsonMapper json) {
+    public TradingViewFetcher(ObjectMapper json) {
         this.json = json;
     }
 
@@ -81,7 +81,7 @@ public class TradingViewFetcher {
 
     /** Answer: {"data":[{"s":"EGX:COMI","d":[open, high, low, close, volume]}, ...]} */
     @SuppressWarnings("unchecked")
-    List<StockPrice> parse(String body, Map<String, String> bySymbol, LocalDate day) {
+    List<StockPrice> parse(String body, Map<String, String> bySymbol, LocalDate day) throws IOException {
         Map<String, Object> answer = json.readValue(body, Map.class);
         List<StockPrice> out = new ArrayList<>();
         Object data = answer.get("data");

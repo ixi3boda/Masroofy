@@ -1,28 +1,40 @@
 # Masroofy Backend
 
-Spring Boot 3.5 (Java 17) API for the Masroofy mobile app (React Native). This module covers **authentication and authorization**
+Spring Boot 3.5 (Java 21) API for the Masroofy mobile app (React Native). This module covers **authentication and authorization**
 (screens 01-01 to 01-08).
 
 - **Firebase Authentication** stores the credentials (password hashing, sign-in, ID and refresh tokens).
 - **PostgreSQL**, accessed with **JdbcTemplate**, stores the `users` profile and the one-time `auth_codes`.
 - **Flyway** creates the schema (`src/main/resources/db/migration`).
+- **Market prices** for the savings screens (gold, silver, exchange rates, EGX stocks) are fetched three times a day
+  and served without login. See [Market prices](#market-prices-gold-silver-currencies-egx-stocks).
 
 ## Project layout
 
 ```
 src/main/java/com/masroofy/backend
 ├── config/       Firebase, Security, CORS, Clock, typed @ConfigurationProperties
-├── controller/   AuthController, UserController (REST endpoints only)
+├── controller/   AuthController, UserController, ... (REST endpoints only); MarketDataController, PricesController
+├── fetch/        Market-price sources: AllRatesFetcher, GoldApiFetcher, TradingViewFetcher, StockFetcher
 ├── dto/
 │   ├── request/  Validated request bodies
 │   └── response/ Response bodies sent to the app
-├── service/      AuthService, AuthCodeService, PasswordPolicy, EmailService (+ SMTP / log implementations)
-├── repository/   JdbcTemplate repositories (UserRepository, AuthCodeRepository)
-├── model/        Entities (User, AuthCode, AuthCodePurpose)
+├── service/      AuthService, AuthCodeService, PasswordPolicy, EmailService (+ SMTP / log implementations);
+│                 UpdateService / UpdateJob (market-price schedule), PriceHistory, MetalCalculator
+├── repository/   JdbcTemplate repositories (UserRepository, AuthCodeRepository); Spring Data JPA for the
+│                 market prices (LatestFxRateRepository, StockPriceRepository, MetalPriceRepository, PricePointRepository)
+├── model/        Entities (User, AuthCode, AuthCodePurpose; FxRate, StockPrice, MetalPrice, PricePoint)
 ├── exception/    ErrorCode, ApiException, ErrorResponse, GlobalExceptionHandler
 ├── security/     FirebaseTokenFilter, AuthenticatedUser, ErrorResponseWriter
 ├── firebase/     FirebaseIdentityClient (Admin SDK + Auth REST API)
 └── util/         EmailUtils (normalise and mask), SecureCodes (codes, tokens, HMAC)
+
+src/main/resources
+├── application.yml   settings (every value can come from an environment variable)
+├── market.yml        market-price schedule and sources (imported by application.yml)
+├── db/migration/     Flyway migrations
+├── demo/             demo ledger (development only)
+└── static/           prices page (/) and charts (/charts.html)
 ```
 
 ## Running with Docker (recommended)
@@ -80,6 +92,7 @@ With the `dev` profile (or `MAIL_PROVIDER=log`), emails are not sent. The codes 
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | when `smtp` | SMTP server. Gmail: `smtp.gmail.com`, `587`, your address, and an [App Password](https://myaccount.google.com/apppasswords). `MAIL_FROM` empty = send as `MAIL_USERNAME`. The app refuses to start if `smtp` is chosen without credentials. |
 | `CORS_ALLOWED_ORIGINS` | no | Comma-separated browser origins. Native apps do not need this; Expo web in development needs `http://localhost:8081`. |
 | `SWAGGER_ENABLED` | no (`true`) | Set `false` to hide Swagger UI and `/v3/api-docs` |
+| `MARKET_UPDATE_ON_STARTUP` | no (`true`) | Also fetch market prices once at startup (the schedule runs either way) |
 
 ## Tests
 
@@ -333,3 +346,79 @@ screen; all of them end in `POST /api/v1/transactions`.
 
 `audit_log` (entity doc `AUDIT_LOG`, with a CHECK that `create` has only `after`, `update` both, `delete` only
 `before`); `transactions.client_request_id` with a unique index per user; the Cash backfill.
+
+## Market prices (gold, silver, currencies, EGX stocks)
+
+The backend fetches exchange rates for every currency, EGX stock prices and the EGX30 index, and gold and silver
+prices at **09:00, 15:00 and 21:00 Cairo time** (and once at startup), saves them in PostgreSQL and serves them as
+JSON. The schedule is a Spring `@Scheduled` cron with `zone = Africa/Cairo` (`app.update.*` in
+`src/main/resources/market.yml`), so it is right whatever the server's timezone is, summer time included.
+Run **one** copy of the backend: two copies would both run the schedule.
+
+| What | Source (`fetch/`) |
+|---|---|
+| Exchange rates | `AllRatesFetcher`: AllRatesToday daily reference rate, free, no key |
+| EGX stocks and EGX30 | `TradingViewFetcher` (today's prices), plus `StockFetcher` (Yahoo Finance and egx.com.eg) when they answer |
+| Gold and silver | `GoldApiFetcher`: gold-api.com, US$ per ounce, turned into EGP per gram by `MetalCalculator` |
+
+One failing source does not stop the others; `/api/status` shows how each did in the last run.
+
+**Web pages** (no login): http://localhost:8080/ shows today's prices and a savings calculator;
+http://localhost:8080/charts.html shows a chart of every item (1M / 3M / 6M / 1Y / All). The page's source code is
+in the separate `prices-web` project (React + TypeScript); `static/` holds its build.
+
+### Database (migration V6)
+
+`fx_rates`, `stock_prices` and `metal_prices` hold the current price of each thing (one row per currency, per
+ticker, and one for gold and silver; a price older than the saved one is ignored). Every saved price also goes into
+`price_history`, one price per item per day: the day's latest, so the three runs of a day update the same point.
+Nothing is fetched from the sources' history APIs: the history is what this backend has saved, day by day.
+These four tables are JPA entities; Flyway creates them and Hibernate only validates them (`ddl-auto: validate`).
+
+### API (all GET, no token needed; `date` in each answer is the day the price is for, YYYY-MM-DD)
+
+| Path | Returns |
+|---|---|
+| `/api/prices` | the current price of everything, grouped as gold, silver, currencies, stocks (used by the web page) |
+| `/api/fx/latest` | current rate of every currency |
+| `/api/stocks/latest` | current price of every ticker and EGX30 |
+| `/api/metals/latest` | current gold and silver prices together (404 before the first fetch) |
+| `/api/history?kind=gold&item=21&from=&to=` | one item's price per day, oldest first (used by the charts) |
+| `/api/status` | how each source did in the last update |
+
+These paths are unversioned (not under `/api/v1`) because the prices page already calls them. As in the rest of
+the API, `null` fields are left out of the JSON.
+
+`/api/history`: `kind` is `gold`, `silver`, `currencies` or `stocks`; `item` is the key that `/api/prices` uses
+(`24`, `21`, `18`, `pound`; `999`, `925`, `800`; `USD`, `EUR`, ...; `COMI.CA`, ..., `EGX30`). `from` and `to`
+(YYYY-MM-DD) are optional; without `from` you get every saved day. Answer:
+`[{"date":"2026-11-25","price":5341.2},{"date":"2026-11-26","price":5357.26}]`. Prices are EGP (per gram for gold
+and silver, per coin for the pound, per 1 unit of a currency, per share; points for EGX30). An unknown `kind` gives
+400.
+
+`/api/fx/latest` item: `{"date":"2026-11-26","currency":"USD","buy":54.8438,"sell":54.8438,"source":"allratestoday","fetchedAt":"..."}`
+
+### Exchange rates
+
+Rates in EGP for **every currency** in the AllRatesToday daily reference rate (160+), per 1 unit of the currency
+(also the yen), from `https://allratestoday.com/api/open/reference-rate` (`app.fx.allrates-url`). The answer is one
+table per day, sampled at 16:00 London, with USD as the base, so EGP per 1 unit of X = value(EGP) / value(X). It is a
+single median rate with no spread, so `buy` and `sell` are the same number. The table changes once a day, so the
+three runs of a day usually save the same rates. Currencies that drop out of the table are deleted.
+
+AllRatesToday says this is a reference rate, not the WM/Refinitiv fix or a regulated benchmark, and not for settling
+financial instruments. Its terms: public pages that show the rates need a visible link to allratestoday.com (the
+prices page has one).
+
+### Gold and silver
+
+    {"date":"2026-11-22","pricedAt":"2026-11-22T04:26:39",
+     "gold":  {"ounceUsd":3539.0,"24":6122.67,"21":5357.33,"18":4592.0,"pound":42858.67},
+     "silver":{"ounceUsd":41.08,"999":71.0,"925":65.74,"800":56.86},
+     "usdEgp":53.81075,"usdEgpDate":"2026-11-19","source":"gold-api.com","fetchedAt":"..."}
+
+World prices come from gold-api.com (`/price/XAU` for gold, `/price/XAG` for silver, US$ per troy ounce). They are
+turned into EGP per gram with the newest USD rate (average of buy and sell): 24K = ounce x rate / 31.1035; 21K and
+18K are 21/24 and 18/24 of that; the gold pound is 8 g of 21K. Silver 999, 925 and 800 are 99.9%, 92.5% and 80%
+pure. These are world-market values: shop prices in Egypt are usually a little higher, and jewellery adds
+workmanship. `pricedAt` is when gold-api.com last updated the gold price (Cairo time).

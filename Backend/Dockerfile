@@ -1,5 +1,5 @@
 # ---- Build stage: compile and package the Spring Boot jar ------------------------------------------------
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
 # Resolve dependencies first so they are cached until pom.xml changes.
@@ -12,8 +12,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package \
     && cp target/masroofy-backend-*.jar /workspace/app.jar
 
 # ---- Runtime stage: JRE only, non-root user --------------------------------------------------------------
-# eclipse-temurin:17-jre is multi-arch (amd64 + arm64/Apple Silicon); the -alpine variant is amd64 only.
-FROM eclipse-temurin:17-jre
+# eclipse-temurin:21-jre is multi-arch (amd64 + arm64/Apple Silicon); the -alpine variant is amd64 only.
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 COPY --from=build --chown=10001:10001 /workspace/app.jar /app/app.jar

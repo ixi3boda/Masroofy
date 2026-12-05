@@ -23,8 +23,8 @@ import org.jsoup.parser.Parser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * EGX stocks from Yahoo Finance's chart API, and EGX indices from the EGX website
@@ -37,13 +37,13 @@ public class StockFetcher {
     static final String YAHOO_CRUMB = "https://query2.finance.yahoo.com/v1/test/getcrumb";
     static final String EGX = "https://www.egx.com.eg/WebService.asmx/getIndexChartData";
 
-    private final JsonMapper json;
+    private final ObjectMapper json;
     // Yahoo answers 429 without a session cookie and a "crumb" token (yfinance does the same).
     private Map<String, String> yahooCookies = Map.of();
     private String yahooCrumb;
     private boolean yahooBlocked;
 
-    public StockFetcher(JsonMapper json) {
+    public StockFetcher(ObjectMapper json) {
         this.json = json;
     }
 

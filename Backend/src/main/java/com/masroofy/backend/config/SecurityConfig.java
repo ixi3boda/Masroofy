@@ -41,6 +41,22 @@ public class SecurityConfig {
             "/api/v1/auth/password/verify-code",
             "/api/v1/auth/password/reset");
 
+    /**
+     * Market prices (gold, silver, currencies, EGX stocks) are public information: readable without a token,
+     * GET only. Includes the prices page and charts served from src/main/resources/static.
+     */
+    static final List<String> PUBLIC_MARKET_GETS = List.of(
+            "/api/prices",
+            "/api/fx/latest",
+            "/api/stocks/latest",
+            "/api/metals/latest",
+            "/api/history",
+            "/api/status",
+            "/",
+            "/index.html",
+            "/charts.html",
+            "/assets/**");
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, FirebaseIdentityClient firebase,
                                                    UserRepository userRepository, ErrorResponseWriter errorWriter,
@@ -93,6 +109,9 @@ public class SecurityConfig {
                 .map(path -> (RequestMatcher) post.matcher(path))
                 .toList());
         matchers.add(post.matcher(HttpMethod.GET, "/actuator/health"));
+        for (String market : PUBLIC_MARKET_GETS) {
+            matchers.add(post.matcher(HttpMethod.GET, market));
+        }
         for (String docs : List.of("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")) {
             matchers.add(post.matcher(HttpMethod.GET, docs));
         }

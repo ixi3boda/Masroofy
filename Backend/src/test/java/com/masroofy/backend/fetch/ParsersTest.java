@@ -3,27 +3,28 @@ package com.masroofy.backend.fetch;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.model.FxRate;
 import com.masroofy.backend.model.StockPrice;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 class ParsersTest {
-
-
+    /** Configured like Spring Boot's own ObjectMapper (unknown properties ignored, java.time support). */
+    private static final ObjectMapper JSON = Jackson2ObjectMapperBuilder.json().build();
 
     @Test
-    void yahooChart() {
+    void yahooChart() throws Exception {
         String body = """
             {"chart":{"result":[{"meta":{"exchangeTimezoneName":"Africa/Cairo","currency":"EGP"},
               "timestamp":[1763622000,1763708400,1763794800],
               "indicators":{"quote":[{"open":[100.5,101.0,null],"high":[102.0,103.0,null],
                 "low":[99.0,100.0,null],"close":[101.2,102.5,null],"volume":[1200000,900000,null]}]}}],
               "error":null}}""";
-        var chart = JsonMapper.builder().build().readValue(body, StockFetcher.YahooChart.class);
+        var chart = JSON.readValue(body, StockFetcher.YahooChart.class);
         List<StockPrice> rows = StockFetcher.parseYahoo(chart, "COMI.CA");
         assertThat(rows).hasSize(2);  // the day with no close is skipped
         assertThat(rows.getFirst().date).isEqualTo(LocalDate.of(2025, 11, 20));
@@ -32,7 +33,7 @@ class ParsersTest {
     }
 
     @Test
-    void egxIndex() {
+    void egxIndex() throws Exception {
         List<StockPrice> rows = StockFetcher.parseEgx(List.of(
                 Map.of("CDAY", "2026-11-19T00:00:00", "INDEX_VALUE", 41234.5),
                 Map.of("CDAY", "11/20/2026 12:00:00 AM", "INDEX_VALUE", "41,300.10")), "EGX30");
@@ -44,7 +45,7 @@ class ParsersTest {
 
     @Test
     void egxAnswerFormats() throws Exception {
-        StockFetcher f = new StockFetcher(JsonMapper.builder().build());
+        StockFetcher f = new StockFetcher(JSON);
         String list = "[{\"CDAY\":\"2026-11-19T00:00:00\",\"INDEX_VALUE\":41234.5}]";
         String xml = "<?xml version=\"1.0\"?><string xmlns=\"http://tempuri.org/\">" + list + "</string>";
         String wrapped = "{\"d\":" + list + "}";
@@ -57,7 +58,7 @@ class ParsersTest {
 
     @Test
     void yahooBlockedSkipsTheRestOfTheRunWithoutWaiting() throws Exception {
-        StockFetcher f = new StockFetcher(JsonMapper.builder().build());
+        StockFetcher f = new StockFetcher(JSON);
         var blocked = StockFetcher.class.getDeclaredField("yahooBlocked");
         blocked.setAccessible(true);
         blocked.set(f, true);
@@ -71,8 +72,8 @@ class ParsersTest {
 
 
     @Test
-    void tradingViewAnswer() {
-        TradingViewFetcher f = new TradingViewFetcher(JsonMapper.builder().build());
+    void tradingViewAnswer() throws Exception {
+        TradingViewFetcher f = new TradingViewFetcher(JSON);
         String body = """
             {"totalCount":3,"data":[
               {"s":"EGX:COMI","d":[100.5,102.0,99.0,101.25,1234567.0]},
@@ -91,7 +92,7 @@ class ParsersTest {
     }
 
     @Test
-    void tradingDayOfTheCurrentPrice() {
+    void tradingDayOfTheCurrentPrice() throws Exception {
         java.time.ZoneId cairo = java.time.ZoneId.of("Africa/Cairo");
         // Sunday 22 Nov 2026 09:00, before the market opens -> Thursday's close.
         assertThat(TradingViewFetcher.sessionDate(java.time.ZonedDateTime.of(2026, 11, 22, 9, 0, 0, 0, cairo)))
@@ -115,7 +116,7 @@ class ParsersTest {
 
     @Test
     void goldApiAnswers() throws Exception {
-        GoldApiFetcher f = new GoldApiFetcher(JsonMapper.builder().build());
+        GoldApiFetcher f = new GoldApiFetcher(JSON);
         // Real answers from https://api.gold-api.com/price/XAU and /XAG on 22 Nov 2026.
         var gold = f.parse("""
             {"currency":"USD","currencySymbol":"$","exchangeRate":1.0,"name":"Gold","price":3539.0,"symbol":"XAU",\
@@ -133,7 +134,7 @@ class ParsersTest {
     }
 
     @Test
-    void egyptianPricesFromWorldPrices() {
+    void egyptianPricesFromWorldPrices() throws Exception {
         var m = com.masroofy.backend.service.MetalCalculator.calculate(LocalDate.of(2026, 11, 22),
                 java.time.LocalDateTime.of(2026, 11, 22, 4, 24), 3539.0, 41.080002, 53.81, LocalDate.of(2026, 11, 19));
         // 3539 * 53.81 / 31.1035 = 6122.58 EGP per gram of pure gold.
@@ -152,7 +153,7 @@ class ParsersTest {
     private static final org.assertj.core.data.Offset<Double> TINY = org.assertj.core.data.Offset.offset(1e-9);
 
     private static AllRatesFetcher allRates() {
-        return new AllRatesFetcher(JsonMapper.builder().build(), "unused", java.time.ZoneId.of("Africa/Cairo"));
+        return new AllRatesFetcher(JSON, "unused", java.time.ZoneId.of("Africa/Cairo"));
     }
 
     @Test
@@ -198,7 +199,7 @@ class ParsersTest {
     }
 
     @Test
-    void referenceRateWithoutRatesOrEgpIsAnError() {
+    void referenceRateWithoutRatesOrEgpIsAnError() throws Exception {
         assertThatThrownBy(() -> allRates().parse("{\"error\":\"x\"}")).hasMessageContaining("no rates");
         assertThatThrownBy(() -> allRates().parse("""
             {"base":"USD","rates":[{"base":"USD","quote":"EUR","value":0.9}]}"""))

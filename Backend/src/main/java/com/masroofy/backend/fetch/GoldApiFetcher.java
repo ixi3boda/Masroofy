@@ -5,8 +5,8 @@ import java.time.Instant;
 import java.util.Map;
 import org.jsoup.Connection;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * World gold and silver prices in US$ per troy ounce from gold-api.com (free, no key):
@@ -19,9 +19,9 @@ public class GoldApiFetcher {
     /** Price in US$ per ounce, and when gold-api.com last updated it. */
     public record Quote(double usd, Instant updatedAt) { }
 
-    private final JsonMapper json;
+    private final ObjectMapper json;
 
-    public GoldApiFetcher(JsonMapper json) {
+    public GoldApiFetcher(ObjectMapper json) {
         this.json = json;
     }
 

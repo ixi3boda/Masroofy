@@ -9,5 +9,3 @@ secrets/
 service-account*.json
 README.md
 
-# The separate savings / market-prices app (its own Dockerfile)
-savings/

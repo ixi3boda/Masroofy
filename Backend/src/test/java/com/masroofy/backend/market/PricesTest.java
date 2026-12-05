@@ -1,7 +1,11 @@
-package com.masroofy.backend;
+package com.masroofy.backend.market;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.controller.PricesController;
 import com.masroofy.backend.dto.response.PricePointResponse;
 import com.masroofy.backend.dto.response.PricesResponse;
@@ -13,19 +17,12 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(properties = {
-        "app.update.on-startup=false",
-        "spring.datasource.url=jdbc:h2:mem:prices;DB_CLOSE_DELAY=-1",
-        "spring.datasource.username=sa",
-        "spring.datasource.password="})
-class PricesTest {
+class PricesTest extends MarketTestSupport {
     @Autowired PricesController api;
     @Autowired com.masroofy.backend.controller.MarketDataController api2;
     @Autowired UpdateService updates;
-    @Autowired JsonMapper json;
+    @Autowired ObjectMapper json;
 
     @Test
     void currentPricesOnly() throws Exception {
@@ -79,5 +76,18 @@ class PricesTest {
 
         String out = json.writeValueAsString(p);
         assertThat(out).contains("\"gold\":{\"date\":\"2026-11-26\"", "\"key\":\"USD\"").doesNotContain("change");
+    }
+
+    @Test
+    void pricesArePublicButOnlyForReading() throws Exception {
+        // No Authorization header: market prices and the web pages need no login.
+        for (String url : List.of("/api/prices", "/api/fx/latest", "/api/stocks/latest", "/api/status",
+                "/api/history?kind=gold&item=21", "/", "/charts.html")) {
+            mvc.perform(get(url)).andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/metals/latest")).andExpect(status().isNotFound());  // nothing fetched yet
+        // Everything else still needs a token.
+        mvc.perform(post("/api/prices")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/dashboard")).andExpect(status().isUnauthorized());
     }
 }

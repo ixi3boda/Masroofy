@@ -1,0 +1,33 @@
+# Market prices (gold, silver, currencies, EGX stocks) for the savings screens.
+# Imported by application.yml (and by the tests' application.yml, so they check these real values).
+spring:
+  # Only the market-price tables (fx_rates, stock_prices, metal_prices, price_history) are JPA entities.
+  # Flyway creates every table (db/migration/V6__create_market_prices.sql); Hibernate only checks
+  # that the entities match them.
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  update:
+    # sec min hour day month weekday -> 09:00, 15:00 and 21:00 every day.
+    # "zone" keeps it on Cairo time (summer time included) whatever the server's timezone.
+    cron: "0 0 9-21/6 * * *"
+    zone: Africa/Cairo
+    # Whether to also run once at startup is app.update.on-startup in application.yml.
+  # Exchange rates: every currency from the AllRatesToday daily reference rate (free, no key).
+  # One table per day, sampled at 16:00 London, base USD; turned into EGP per 1 unit.
+  # Terms: public pages that show the rates need a visible link to allratestoday.com.
+  fx:
+    allrates-url: https://allratestoday.com/api/open/reference-rate
+  # Check each ticker on Yahoo Finance before relying on it (Yahoo data is unofficial).
+  # Yahoo and EGX are asked for this many days back to find the last session; only the newest is kept.
+  stocks:
+    days: 30
+    tickers: COMI.CA,TMGH.CA,EAST.CA,SWDY.CA,HRHO.CA,ETEL.CA
+    indices: EGX30
+    # Today's prices from TradingView (works when Yahoo blocks us).
+    tradingview: true
+  # Gold and silver: world prices from gold-api.com (https://api.gold-api.com/price/XAU and /XAG),
+  # turned into EGP per gram with the US Dollar rate above.

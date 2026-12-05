@@ -1,3 +1,6 @@
+spring:
+  config:
+    import: classpath:market.yml
 app:
   firebase:
     web-api-key: test-key
@@ -5,3 +8,6 @@ app:
     code-secret: test-secret-test-secret-test-secret-123
   mail:
     provider: log
+  update:
+    # Tests never fetch market prices from the internet.
+    on-startup: false
