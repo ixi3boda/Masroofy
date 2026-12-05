@@ -127,3 +127,86 @@ export interface AccountResponse {
   currency: string;
   cardLast4?: string;
 }
+
+/** SMS (API 16), request body: one bank or wallet SMS (docs/frontend-api/13-sms.md). */
+export interface SmsParseRequest {
+  /** Sender name shown on the phone, at most 60 characters. */
+  sender?: string;
+  /** The SMS text, 1–2000 characters. */
+  body: string;
+}
+
+/** The SMS model's `type`; `direction` is `OUT` for money that left, `IN` for money that arrived, absent for `other`. */
+export type SmsModelType =
+  | 'debit'
+  | 'credit'
+  | 'transfer_out'
+  | 'transfer_in'
+  | 'atm_withdrawal'
+  | 'bill_payment'
+  | 'other';
+
+export type PendingTransactionStatus = 'pending' | 'confirmed' | 'ignored';
+
+/**
+ * What the SMS model read. Money is a string with two decimals; fields the SMS lacks are absent. The app is EGP only,
+ * so the SMS `currency` is not read.
+ */
+interface SmsReading {
+  type?: SmsModelType;
+  direction?: 'OUT' | 'IN';
+  amount?: string;
+  fee?: string;
+  balanceAfter?: string;
+  merchant?: string;
+  channel?: string;
+  /** `YYYY-MM-DD` / `HH:mm`, as written in the SMS. */
+  date?: string;
+  time?: string;
+  accountLast4?: string;
+  /** The user's account whose card ends with `accountLast4`, when exactly one does. */
+  account?: { id: string; name: string };
+  confidence: number;
+}
+
+/** API 16: `201` stored as pending (`id`); `200` not a transaction (`transaction: false`, no `id`) or already stored. */
+export interface SmsParseResponse extends SmsReading {
+  id?: string;
+  status?: PendingTransactionStatus;
+  transaction: boolean;
+  /** Why a look-alike (OTP, declined payment, …) is not a transaction. */
+  reason?: string;
+}
+
+/** APIs 17 and 20: one stored SMS and its review status. */
+export interface PendingTransactionResponse extends SmsReading {
+  id: string;
+  status: PendingTransactionStatus;
+  sender?: string;
+  body: string;
+  /** ISO instant: when the app sent the SMS. */
+  receivedAt: string;
+  /** ISO instant: when it was confirmed or ignored. */
+  resolvedAt?: string;
+}
+
+/**
+ * API 19 request: what the user checked on the review. The app always sends the EGP amount it shows, so the
+ * backend's "SMS amount plus fee" default and its currency check never apply (docs/frontend-api/13-sms.md §19).
+ */
+export interface ConfirmPendingSmsRequest {
+  categoryKey: string;
+  type: 'EXPENSE' | 'INCOME';
+  /** Two decimals, e.g. `"850.00"`. */
+  amount: string;
+  title: string;
+  accountId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+}
+
+/** API 19: `201` saved now, `200` saved before (the same transaction). */
+export interface ConfirmPendingSmsResponse {
+  pending: PendingTransactionResponse;
+  transaction: TransactionResponse;
+}

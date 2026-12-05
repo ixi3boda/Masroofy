@@ -9,18 +9,18 @@ import TabPanel from '@components/atoms/TabPanel';
 import DividedCard from '@components/molecules/DividedCard';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import ListRow from '@components/molecules/ListRow';
+import InlineLoader from '@components/molecules/InlineLoader';
 import SectionHeader from '@components/molecules/SectionHeader';
 import StateSummary from '@components/molecules/StateSummary';
 import BankMessageCard from '@components/organisms/BankMessageCard';
 import BottomTabBar, { TabKey } from '@components/organisms/BottomTabBar';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { useGoBack } from '@/hooks/useBackNavigation';
-import { useServiceData } from '@/hooks/useServiceData';
+import { useSmsMessages } from '@/hooks/useSmsMessages';
 import { useTabParam } from '@/hooks/useTabParam';
 import { ROUTES, SMS_REVIEW_ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { dashboardService } from '@/services/dashboardService';
-import { smsService } from '@/services/smsService';
 import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
 import { BankMessage } from '@/types/sms';
@@ -60,7 +60,8 @@ interface TabProps {
 
 /** 04-02: every message still waiting for review. Memoized: the `?tab=` sync after a switch doesn't redraw the list. */
 const NewTab = memo(function NewTab({ newMessages }: TabProps) {
-  const unmatchedBanks = newMessages.filter((message) => !message.match).map((message) => message.bank);
+  // Each bank once: "CIB and NBE", not "CIB, NBE and CIB".
+  const unmatchedBanks = [...new Set(newMessages.filter((message) => !message.match).map((message) => message.bank))];
 
   return (
     <>
@@ -128,22 +129,26 @@ const ReviewedTab = memo(function ReviewedTab({ newMessages, reviewedMessages }:
           />
         </Card>
       ) : null}
-      {reviewedMessages.map(({ id, bank, match, receivedAt, amount, body }) =>
-        match ? (
+      {reviewedMessages.map(({ id, bank, merchant, match, receivedAt, amount, body }) => {
+        // Linked to an existing record (the match path), or reviewed on the backend without one.
+        const shownMerchant = match?.merchant ?? merchant;
+        return (
           <Card key={id}>
-            <Chip label={copy.reviewedChip} tone="success" />
+            <Chip label={match ? copy.reviewedChip : copy.reviewedSavedChip} tone="success" />
             <ListRow
-              title={copy.reviewedRowTitle(bank, match.merchant)}
+              title={shownMerchant ? copy.reviewedRowTitle(bank, shownMerchant) : bank}
               subtitle={formatDateTime(receivedAt)}
               trailing={formatCurrency(amount)}
             />
             <AppText variant="body14" color={colors.text.secondary}>
               {body}
             </AppText>
-            <AppText variant="body12" color={colors.text.secondary}>
-              {copy.reviewedMeta(strings.categories[match.category], match.account.shortLabel)}
-            </AppText>
-            {transactionService.getTransaction(match.transactionId) ? (
+            {match ? (
+              <AppText variant="body12" color={colors.text.secondary}>
+                {copy.reviewedMeta(strings.categories[match.category], match.account.shortLabel)}
+              </AppText>
+            ) : null}
+            {match && transactionService.getTransaction(match.transactionId) ? (
               <Button
                 title={copy.viewTransaction}
                 variant="outline"
@@ -151,8 +156,8 @@ const ReviewedTab = memo(function ReviewedTab({ newMessages, reviewedMessages }:
               />
             ) : null}
           </Card>
-        ) : null,
-      )}
+        );
+      })}
       {newMessages.length > 0 ? (
         <>
           <SectionHeader title={copy.stillNew(newMessages.length)} />
@@ -192,8 +197,8 @@ const ReviewedTab = memo(function ReviewedTab({ newMessages, reviewedMessages }:
 const SmsMessagesScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.app.home);
   const [tab, changeTab] = useTabParam(TAB_ORDER);
-  // Statuses change on the review screens; re-read whenever the list is shown again.
-  const messages = useServiceData(smsService.getMessages);
+  // Statuses change on the review screens; loaded again whenever the list is shown again.
+  const { messages, status, error, retry } = useSmsMessages();
 
   // `messages` keeps its identity until a review changes it, so a tab switch recomputes nothing.
   const tabProps = useMemo(
@@ -225,9 +230,19 @@ const SmsMessagesScreen: React.FC = () => {
       footer={<Button title={copy.importButton} onPress={openImport} />}
       bottomBar={<BottomTabBar activeTab="home" onAddPress={openAdd} onTabPress={openTab} />}
     >
-      <TabPanel index={TAB_ORDER.indexOf(tab)}>
-        {tab === 'new' ? <NewTab {...tabProps} /> : <ReviewedTab {...tabProps} />}
-      </TabPanel>
+      {error ? (
+        <>
+          <FeedbackBanner tone="error" title={copy.loadFailed} message={error} />
+          <Button title={copy.retry} variant="outline" onPress={retry} />
+        </>
+      ) : null}
+      {status === 'ready' ? (
+        <TabPanel index={TAB_ORDER.indexOf(tab)}>
+          {tab === 'new' ? <NewTab {...tabProps} /> : <ReviewedTab {...tabProps} />}
+        </TabPanel>
+      ) : status === 'loading' ? (
+        <InlineLoader label={copy.loading} />
+      ) : null}
     </ScreenLayout>
   );
 };

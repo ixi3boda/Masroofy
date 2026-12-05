@@ -1,7 +1,11 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { NAVIGATION_COOLDOWN_MS as GUARD_MS } from '@/navigation/router';
 import { ROUTES } from '@/navigation/routes';
+import { smsService } from '@/services/smsService';
+import { BankMessage } from '@/types/sms';
 import { useSessionStore } from '@/store/sessionStore';
 import { strings } from '@/strings';
+import { ApiError } from '@/utils/errors';
 
 const APP_DIR = './src/app';
 
@@ -198,6 +202,197 @@ describe('Home buttons reach every Transactions and SMS screen', () => {
       await press(buttons[index]);
       await expectScreen(route, title);
     }
+  });
+
+  it('an import answered instantly (the API) still hands off from Reviewing Message to its review', async () => {
+    // The API has no artificial delays: the import answers and the details are read at once.
+    const message = smsService.getMessage('sms-bm-1') ?? null;
+    const importing = jest.spyOn(smsService, 'importMessage').mockResolvedValue(message);
+    const extracting = jest.spyOn(smsService, 'extractDetails').mockResolvedValue('unmatched');
+    await open(ROUTES.sms.import);
+    await fireEvent.changeText(await screen.findByLabelText(sms.import.fieldLabel), message?.body ?? '');
+    await tap(sms.import.consentTitle);
+    await pause();
+    // Import answers, Reviewing Message opens and reads the details, all without the clock moving.
+    await fireEvent.press((await screen.findAllByText(sms.import.submit))[0]);
+    await act(async () => {});
+    await wait(GUARD_MS * 2);
+    await expectScreen(ROUTES.sms.reviewUnmatched, sms.review.title);
+    importing.mockRestore();
+    extracting.mockRestore();
+  });
+
+  it('Bank Messages: a reviewed SMS without a match is listed, and each bank is named once', async () => {
+    const base = { body: 'CIB: Purchase', kind: 'purchase', cardLast4: '4821' } as const;
+    const messages: BankMessage[] = [
+      { ...base, id: 'n-1', bank: 'CIB', receivedAt: '2026-10-30T21:10', amount: 75, status: 'new', merchant: 'UBER' },
+      { ...base, id: 'n-2', bank: 'CIB', receivedAt: '2026-10-28T14:32', amount: 850, status: 'new' },
+      {
+        ...base,
+        id: 'r-1',
+        bank: 'NBE',
+        receivedAt: '2026-10-29T10:05',
+        amount: 120.5,
+        status: 'reviewed',
+        merchant: 'METRO',
+        reviewedAt: '2026-10-29T12:00:00Z',
+      },
+    ];
+    const listing = jest.spyOn(smsService, 'getMessages').mockReturnValue(messages);
+    const loading = jest.spyOn(smsService, 'loadMessages').mockResolvedValue(messages);
+
+    await open(ROUTES.sms.messages);
+    expect(await screen.findByText(sms.messages.newFootnote('CIB'))).toBeTruthy();
+
+    await open(ROUTES.sms.messages, '?tab=reviewed');
+    expect(await screen.findByText(sms.messages.reviewedRowTitle('NBE', 'METRO'))).toBeTruthy();
+    expect(screen.getByText(sms.messages.reviewedSavedChip)).toBeTruthy();
+    expect(screen.queryByText(sms.messages.emptyReviewedTitle)).toBeNull();
+
+    listing.mockRestore();
+    loading.mockRestore();
+  });
+
+  it('Review Bank SMS saves the verified details → SMS Confirmation says it was saved', async () => {
+    await open(ROUTES.sms.reviewUnmatched, '?id=sms-bm-1');
+    await tap(sms.review.unmatched.submit);
+    expect(await screen.findByText(sms.review.unmatched.checksRequired)).toBeTruthy();
+    expect(smsService.getMessage('sms-bm-1')?.status).toBe('new');
+
+    await tap(sms.review.unmatched.accountPlaceholder);
+    await tap('Cash');
+    await tap(sms.review.unmatched.checkDetails);
+    await tap(sms.review.unmatched.checkAccount);
+    await tap(sms.review.unmatched.submit);
+
+    await expectScreen(ROUTES.sms.reviewedPreview, sms.reviewedPreview.savedHeading);
+    expect(screen.queryByText(sms.reviewedPreview.notSavedChip)).toBeNull();
+    expect(screen.queryByText(sms.reviewedPreview.bannerTitle)).toBeNull();
+    expect(smsService.getMessage('sms-bm-1')?.status).toBe('reviewed');
+  });
+
+  describe('saving from Review Bank SMS', () => {
+    const copy = sms.review.unmatched;
+    const reviewed = (message: BankMessage): BankMessage => ({ ...message, status: 'reviewed' });
+
+    /** Opens 04-06 for a message and fills in what the save needs: Cash and both checks. */
+    const openFilled = async (id: string) => {
+      await open(ROUTES.sms.reviewUnmatched, `?id=${id}`);
+      await tap(copy.accountPlaceholder);
+      await tap('Cash');
+      await tap(copy.checkDetails);
+      await tap(copy.checkAccount);
+    };
+    const submit = () => screen.findByLabelText(copy.submit);
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('a double tap saves once: the button is off until the save answers', async () => {
+      const message = smsService.getMessage('sms-bm-1')!;
+      let answer: (saved: BankMessage) => void = () => {};
+      const save = jest
+        .spyOn(smsService, 'saveReviewed')
+        .mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      await openFilled('sms-bm-1');
+      await pause();
+
+      await act(async () => {
+        fireEvent.press(await submit());
+      });
+      await act(async () => {
+        fireEvent.press(await submit());
+      });
+      await act(async () => {
+        fireEvent.press(await submit());
+      });
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(await submit()).toBeDisabled();
+      expect(screen).toHavePathname(toUrl(ROUTES.sms.reviewUnmatched));
+
+      await act(async () => answer(reviewed(message)));
+      await wait(GUARD_MS * 2);
+      await expectScreen(ROUTES.sms.reviewedPreview, sms.reviewedPreview.savedHeading);
+      expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [
+        'a field the server rejects',
+        new ApiError('VALIDATION_FAILED', 400, 'Invalid', [{ field: 'accountId', code: 'NotNull' }]),
+        strings.errors.fields.NotNull!,
+      ],
+      [
+        'a message already reviewed on another device',
+        new ApiError('PENDING_TRANSACTION_RESOLVED', 409),
+        strings.errors.codes.PENDING_TRANSACTION_RESOLVED,
+      ],
+      ['no connection', new ApiError('NETWORK_ERROR', 0), strings.errors.codes.NETWORK_ERROR],
+    ])('%s: stays on the form with the reason, and a retry saves', async (_case, error, reason) => {
+      const message = smsService.getMessage('sms-bm-1')!;
+      const save = jest
+        .spyOn(smsService, 'saveReviewed')
+        .mockRejectedValueOnce(error)
+        .mockResolvedValueOnce(reviewed(message));
+      await openFilled('sms-bm-1');
+
+      await press(await submit());
+      expect(await screen.findByText(copy.saveFailed)).toBeTruthy();
+      expect(screen.getByText(reason)).toBeTruthy();
+      expect(screen).toHavePathname(toUrl(ROUTES.sms.reviewUnmatched));
+      expect(await submit()).toBeEnabled();
+
+      await press(await submit());
+      await expectScreen(ROUTES.sms.reviewedPreview, sms.reviewedPreview.savedHeading);
+      expect(save).toHaveBeenCalledTimes(2);
+    });
+
+    it('nothing is sent until the form is complete', async () => {
+      const save = jest.spyOn(smsService, 'saveReviewed');
+      await open(ROUTES.sms.reviewUnmatched, '?id=sms-bm-1');
+      await press(await submit());
+      expect(await screen.findByText(sms.review.errors.account)).toBeTruthy();
+      expect(screen.getByText(copy.checksRequired)).toBeTruthy();
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('money received is reviewed and saved as an income', async () => {
+      const income: BankMessage = {
+        id: 'in-1',
+        bank: 'CIB',
+        receivedAt: '2026-10-27T07:43',
+        body: 'CIB: You received EGP 100.00 from AHMED via InstaPay on 27/10/2026 07:43',
+        amount: 100,
+        kind: 'income',
+        status: 'new',
+        merchant: 'AHMED',
+      };
+      const getMessage = smsService.getMessage.bind(smsService);
+      jest.spyOn(smsService, 'getMessage').mockImplementation((id) => (id === 'in-1' ? income : getMessage(id)));
+      const save = jest.spyOn(smsService, 'saveReviewed').mockResolvedValue(reviewed(income));
+
+      await open(ROUTES.sms.reviewUnmatched, '?id=in-1');
+      expect(await screen.findByText(copy.senderLabel)).toBeTruthy();
+      expect(screen.queryByText(copy.merchantLabel)).toBeNull();
+
+      await tap(copy.categoryPlaceholder);
+      expect(screen.queryByText(strings.categories.groceries)).toBeNull();
+      await tap(strings.categories.gift);
+      await tap(copy.accountPlaceholder);
+      await tap('Cash');
+      await tap(copy.checkDetails);
+      await tap(copy.checkAccount);
+      await press(await submit());
+
+      expect(save).toHaveBeenCalledWith('in-1', {
+        type: 'income',
+        category: 'gift',
+        amount: 100,
+        title: 'AHMED',
+        accountId: 'cash',
+        date: '2026-10-27',
+      });
+      await expectScreen(ROUTES.sms.reviewedPreview, sms.reviewedPreview.savedHeading);
+    });
   });
 
   it('confirming a match → SMS Confirmed → reviewed list → View transaction', async () => {

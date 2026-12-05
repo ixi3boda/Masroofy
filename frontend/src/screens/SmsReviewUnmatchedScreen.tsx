@@ -22,22 +22,42 @@ import { smsService } from '@/services/smsService';
 import { transactionService } from '@/services/transactionService';
 import { useSmsReviewStore } from '@/store/smsReviewStore';
 import { strings } from '@/strings';
-import { TransactionCategory } from '@/types/transaction';
+import { TransactionCategory, TransactionType } from '@/types/transaction';
+import { getErrorMessage, getFieldErrors } from '@/utils/errors';
 import { formatCurrency, formatDateTime } from '@/utils/formatters';
 import { parseAmount } from '@/utils/validators';
 
 const review = strings.sms.review;
 const copy = review.unmatched;
 
-const CATEGORY_OPTIONS: OptionListItem<TransactionCategory>[] = CATEGORIES.expense.map((category) => ({
-  value: category,
-  title: strings.categories[category],
-  icon: CATEGORY_ICONS[category],
-}));
+const categoryOptions = (type: TransactionType): OptionListItem<TransactionCategory>[] =>
+  CATEGORIES[type].map((category) => ({
+    value: category,
+    title: strings.categories[category],
+    icon: CATEGORY_ICONS[category],
+  }));
+
+/** The categories of each kind of message: money received is an income, everything else an expense. */
+const CATEGORY_OPTIONS: Record<TransactionType, OptionListItem<TransactionCategory>[]> = {
+  expense: categoryOptions('expense'),
+  income: categoryOptions('income'),
+};
+
+/** The server's field errors this form can show, by the form's own field names. */
+const SERVER_FIELDS = {
+  amount: 'amount',
+  title: 'merchant',
+  date: 'date',
+  categoryKey: 'category',
+  accountId: 'account',
+} as const;
 
 type Picker = 'category' | 'account';
 
-/** 04-06 · Review Bank SMS: no matching record, so the user verifies every field and the account. */
+/**
+ * 04-06 · Review Bank SMS: no matching record, so the user verifies every field and the account, then
+ * saves it as an expense, or as an income for money received.
+ */
 const SmsReviewUnmatchedScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const message = smsService.getMessage(id);
@@ -55,6 +75,9 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
   const [accountChecked, setAccountChecked] = useState(false);
   const [openPicker, setOpenPicker] = useState<Picker | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const type: TransactionType = message?.kind === 'income' ? 'income' : 'expense';
 
   // Stable handlers and options: typing in a field re-renders that field, not the pickers and checks.
   const accountOptions = useMemo(
@@ -95,9 +118,27 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
   };
   const showError = (field: keyof typeof invalid) => submitted && invalid[field];
 
-  const submit = () => {
+  const submit = async () => {
     setSubmitted(true);
     if (Object.values(invalid).some(Boolean) || parsedAmount === null || !category || !account) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await smsService.saveReviewed(message.id, {
+        type,
+        category,
+        amount: parsedAmount,
+        title: merchant.trim(),
+        accountId: account.id,
+        date,
+      });
+    } catch (error) {
+      // The form stays as it is for another try; a retry never saves twice.
+      setSaveError(Object.values(getFieldErrors(error, SERVER_FIELDS)).join(' ') || getErrorMessage(error));
+      setSaving(false);
+      return;
+    }
+    setSaving(false);
     setDraft({
       messageId: message.id,
       title: merchant.trim(),
@@ -108,6 +149,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         : message.bank,
       category: strings.categories[category],
       account: account.label,
+      saved: true,
     });
     router.push(ROUTES.sms.reviewedPreview);
   };
@@ -124,7 +166,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
       onBack={goBack}
       footer={
         <>
-          <Button title={copy.submit} onPress={submit} />
+          <Button title={copy.submit} loading={saving} onPress={submit} />
           <Button title={review.cancel} variant="outline" onPress={goBack} />
         </>
       }
@@ -160,7 +202,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         errorMessage={review.errors.amount}
       />
       <Input
-        label={copy.merchantLabel}
+        label={type === 'income' ? copy.senderLabel : copy.merchantLabel}
         value={merchant}
         onChangeText={setMerchant}
         hasError={showError('merchant')}
@@ -183,7 +225,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         hasError={showError('category')}
       />
       {openPicker === 'category' ? (
-        <OptionList options={CATEGORY_OPTIONS} value={category} onChange={chooseCategory} />
+        <OptionList options={CATEGORY_OPTIONS[type]} value={category} onChange={chooseCategory} />
       ) : null}
       {showError('category') ? <FeedbackBanner tone="error" title={review.errors.category} /> : null}
 
@@ -212,6 +254,7 @@ const SmsReviewUnmatchedScreen: React.FC = () => {
         onPress={toggleAccountChecked}
       />
       {showError('checks') ? <FeedbackBanner tone="error" title={copy.checksRequired} /> : null}
+      {saveError ? <FeedbackBanner tone="error" title={copy.saveFailed} message={saveError} /> : null}
 
       {isMockSource('sms') ? (
         <AppText variant="body12" color={colors.text.secondary}>

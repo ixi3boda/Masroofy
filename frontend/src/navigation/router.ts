@@ -5,7 +5,7 @@ import { router as expoRouter } from 'expo-router';
  * double-tap opens (or closes) one screen, not two. Shorter than any real
  * tap → read → tap sequence, longer than a stack transition.
  */
-const NAVIGATION_COOLDOWN_MS = 400;
+export const NAVIGATION_COOLDOWN_MS = 400;
 
 let lastNavigationAt = 0;
 

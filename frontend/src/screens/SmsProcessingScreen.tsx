@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Href, Redirect, useLocalSearchParams } from 'expo-router';
 import Button from '@components/atoms/Button';
 import Chip from '@components/atoms/Chip';
 import DividedCard from '@components/molecules/DividedCard';
@@ -10,11 +10,17 @@ import ScreenLayout from '@components/templates/ScreenLayout';
 import { isMockSource } from '@/config/env';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { ROUTES, SMS_REVIEW_ROUTES } from '@/navigation/routes';
-import { router } from '@/navigation/router';
+import { NAVIGATION_COOLDOWN_MS, router } from '@/navigation/router';
 import { smsService } from '@/services/smsService';
 import { strings } from '@/strings';
 
 const copy = strings.sms.processing;
+
+/**
+ * The hand-off waits at least this long. The real API extracts instantly, and a replace within the router's
+ * double-tap cooldown of the import's own replace would be dropped, leaving this screen up for good.
+ */
+const MINIMUM_SHOWN_MS = NAVIGATION_COOLDOWN_MS + 100;
 
 /**
  * 04-03 · Reviewing Message: shown right after an SMS is imported. It extracts the details, then
@@ -30,17 +36,21 @@ const SmsProcessingScreen: React.FC = () => {
   useEffect(() => {
     if (!messageId) return undefined;
     let active = true;
-    smsService
-      .extractDetails(messageId)
-      .then((review) => {
-        if (active) router.replace({ pathname: SMS_REVIEW_ROUTES[review], params: { id: messageId } });
-      })
-      .catch(() => {
-        if (active) router.replace(ROUTES.sms.importFailed);
-      });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const minimumShown = new Promise((resolve) => {
+      timer = setTimeout(resolve, MINIMUM_SHOWN_MS);
+    });
+    const next = smsService.extractDetails(messageId).then(
+      (review): Href => ({ pathname: SMS_REVIEW_ROUTES[review], params: { id: messageId } }),
+      (): Href => ROUTES.sms.importFailed,
+    );
+    Promise.all([next, minimumShown]).then(([href]) => {
+      if (active) router.replace(href);
+    });
     // Leaving the screen (Cancel review / back) stops the hand-off to the review screen.
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [messageId]);
 
