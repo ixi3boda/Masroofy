@@ -1,4 +1,4 @@
-import { listTransactions } from '@/api/endpoints/transactions';
+import { getTransaction, listTransactions } from '@/api/endpoints/transactions';
 import { authorizedRequest } from '@/api/session';
 import { TransactionPageResponse, TransactionResponse } from '@/api/types';
 import { mockTransactionService } from '@/mocks/services/mockTransactionService';
@@ -49,8 +49,9 @@ describe('listTransactions (API 15)', () => {
     await listTransactions(200);
     await listTransactions(200, 'MjAyNi0xMi0wNF+=/x');
 
-    expect(request).toHaveBeenNthCalledWith(1, '/transactions?limit=200');
-    expect(request).toHaveBeenNthCalledWith(2, '/transactions?limit=200&cursor=MjAyNi0xMi0wNF%2B%3D%2Fx');
+    // GET: the client's default method is POST, which would hit the create endpoint (405 / 400).
+    expect(request).toHaveBeenNthCalledWith(1, '/transactions?limit=200', { method: 'GET' });
+    expect(request).toHaveBeenNthCalledWith(2, '/transactions?limit=200&cursor=MjAyNi0xMi0wNF%2B%3D%2Fx', { method: 'GET' });
   });
 });
 
@@ -62,8 +63,8 @@ describe('apiTransactionService.loadTransactions', () => {
 
     const loaded = await apiTransactionService.loadTransactions();
 
-    expect(request).toHaveBeenNthCalledWith(1, '/transactions?limit=200');
-    expect(request).toHaveBeenNthCalledWith(2, '/transactions?limit=200&cursor=next-1');
+    expect(request).toHaveBeenNthCalledWith(1, '/transactions?limit=200', { method: 'GET' });
+    expect(request).toHaveBeenNthCalledWith(2, '/transactions?limit=200&cursor=next-1', { method: 'GET' });
     expect(request).toHaveBeenCalledTimes(2);
     expect(loaded.map(({ id }) => id)).toEqual(['tx-1', 'tx-2', 'tx-3']);
     expect(loaded[0]).toEqual({
@@ -144,8 +145,106 @@ describe('apiTransactionService.loadTransactions', () => {
   });
 });
 
-describe('mockTransactionService.loadTransactions', () => {
-  it('returns the in-memory list', async () => {
+describe('getTransaction (by id)', () => {
+  it('asks for the record with GET, its id encoded', async () => {
+    request.mockResolvedValue(row());
+
+    await getTransaction('tx/1 ?');
+
+    expect(request).toHaveBeenCalledWith('/transactions/tx%2F1%20%3F', { method: 'GET' });
+  });
+});
+
+describe('apiTransactionService.loadTransaction', () => {
+  it('maps the record and puts it in the list in date order', async () => {
+    request.mockResolvedValueOnce(page([row({ id: 'old', date: '2026-11-01', source: 'manual' })]));
+    await apiTransactionService.loadTransactions();
+
+    request.mockResolvedValueOnce(row({ note: 'Weekly shop' }));
+    const loaded = await apiTransactionService.loadTransaction('tx-1');
+
+    expect(request).toHaveBeenLastCalledWith('/transactions/tx-1', { method: 'GET' });
+    expect(loaded).toEqual({
+      id: 'tx-1',
+      title: 'CARREFOUR',
+      category: 'groceries',
+      date: '2026-12-04',
+      time: '14:32',
+      amount: -850,
+      accountId: 'acc-1',
+      note: 'Weekly shop',
+      fromSms: true,
+    });
+    expect(apiTransactionService.getTransaction('tx-1')).toBe(loaded);
+    expect(apiTransactionService.getTransactions().map(({ id }) => id)).toEqual(['tx-1', 'old']);
+  });
+
+  it('replaces a record already in the list with the fresh one', async () => {
+    request.mockResolvedValueOnce(page([row({ title: 'Old title' })]));
+    await apiTransactionService.loadTransactions();
+
+    request.mockResolvedValueOnce(row({ title: 'New title' }));
+    await apiTransactionService.loadTransaction('tx-1');
+
+    expect(apiTransactionService.getTransactions().map(({ title }) => title)).toEqual(['New title']);
+  });
+
+  it.each([
+    ['404 NOT_FOUND', new ApiError('NOT_FOUND', 404)],
+    ['an id that is not a UUID', new ApiError('VALIDATION_FAILED', 400, 'VALIDATION_FAILED', [{ field: 'id', code: 'TypeMismatch' }])],
+  ])('%s: undefined, and the record leaves the list', async (_, error) => {
+    request.mockResolvedValueOnce(page([row(), row({ id: 'tx-2' })]));
+    await apiTransactionService.loadTransactions();
+
+    request.mockRejectedValueOnce(error);
+    await expect(apiTransactionService.loadTransaction('tx-1')).resolves.toBeUndefined();
+
+    expect(apiTransactionService.getTransaction('tx-1')).toBeUndefined();
+    expect(apiTransactionService.getTransactions().map(({ id }) => id)).toEqual(['tx-2']);
+  });
+
+  it('a record that was never known keeps the same list when it is not found', async () => {
+    request.mockResolvedValueOnce(page([row()]));
+    const before = await apiTransactionService.loadTransactions();
+
+    request.mockRejectedValueOnce(new ApiError('NOT_FOUND', 404));
+    await apiTransactionService.loadTransaction('tx-other');
+
+    expect(apiTransactionService.getTransactions()).toBe(before);
+  });
+
+  it('throws any other error and keeps the list', async () => {
+    request.mockResolvedValueOnce(page([row()]));
+    await apiTransactionService.loadTransactions();
+
+    request.mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 0));
+    await expect(apiTransactionService.loadTransaction('tx-1')).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+    request.mockRejectedValueOnce(new ApiError('VALIDATION_FAILED', 400, 'VALIDATION_FAILED', [{ field: 'limit', code: 'Invalid' }]));
+    await expect(apiTransactionService.loadTransaction('tx-1')).rejects.toBeInstanceOf(ApiError);
+
+    expect(apiTransactionService.getTransactions().map(({ id }) => id)).toEqual(['tx-1']);
+  });
+
+  it('keeps nothing when the user signed out while it loaded', async () => {
+    const slow = later<TransactionResponse>();
+    request.mockReturnValueOnce(slow.promise);
+    const loading = apiTransactionService.loadTransaction('tx-1');
+    useSessionStore.getState().signOut();
+
+    slow.resolve(row({ id: 'previous-user' }));
+    await loading;
+    expect(apiTransactionService.getTransactions()).toEqual([]);
+  });
+});
+
+describe('mockTransactionService', () => {
+  it('loadTransactions returns the in-memory list', async () => {
     await expect(mockTransactionService.loadTransactions()).resolves.toBe(mockTransactionService.getTransactions());
+  });
+
+  it('loadTransaction returns the in-memory record, or undefined', async () => {
+    const [first] = mockTransactionService.getTransactions();
+    await expect(mockTransactionService.loadTransaction(first.id)).resolves.toBe(first);
+    await expect(mockTransactionService.loadTransaction('no-such-id')).resolves.toBeUndefined();
   });
 });

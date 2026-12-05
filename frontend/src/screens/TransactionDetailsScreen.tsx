@@ -19,9 +19,9 @@ import DetailList from '@components/organisms/DetailList';
 import DeleteTransactionDialog from '@components/organisms/DeleteTransactionDialog';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
-import { useGoBack } from '@/hooks/useBackNavigation';
+import { useAutomaticGoBack, useGoBack } from '@/hooks/useBackNavigation';
 import { useDeleteTransaction } from '@/hooks/useDeleteTransaction';
-import { useTransactions } from '@/hooks/useTransactions';
+import { useTransaction } from '@/hooks/useTransaction';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { strings } from '@/strings';
@@ -126,19 +126,18 @@ const Details: React.FC<DetailsProps> = ({ transaction, accounts, goBack }) => {
 };
 
 /**
- * 03-05 / 03-05B · Transaction Details. Opened from Home it may not be loaded yet, so it loads
- * the list first; it steps back by itself when the record no longer exists after a fresh load.
+ * 03-05 / 03-05B · Transaction Details. Loads the record each time it is shown (opened from Home it
+ * may not be known yet); it steps back by itself when the record no longer exists after a fresh load.
  */
 const TransactionDetailsScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack(ROUTES.transactions.list);
-  const { transactions, accounts, refreshed, error, retry } = useTransactions();
-  const transaction = transactions.find((candidate) => candidate.id === id);
-  const gone = !transaction && refreshed;
+  const leave = useAutomaticGoBack(ROUTES.transactions.list);
+  const { transaction, accounts, gone, error, retry } = useTransaction(id);
 
   useEffect(() => {
-    if (gone) goBack();
-  }, [gone, goBack]);
+    if (gone) leave();
+  }, [gone, leave]);
 
   if (transaction) return <Details transaction={transaction} accounts={accounts} goBack={goBack} />;
   if (gone) return null;

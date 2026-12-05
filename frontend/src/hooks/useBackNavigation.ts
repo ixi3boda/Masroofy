@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { BackHandler } from 'react-native';
 import { Href, useFocusEffect } from 'expo-router';
-import { router } from '@/navigation/router';
+import { automaticRouter, router } from '@/navigation/router';
 
 /**
  * Back action that never dead-ends: pops the stack when there is history,
@@ -13,6 +13,19 @@ export const useGoBack = (fallback: Href) =>
       router.back();
     } else {
       router.replace(fallback);
+    }
+  }, [fallback]);
+
+/**
+ * `useGoBack` for a step back the screen takes by itself (not on a tap), e.g. when its record no
+ * longer exists. It is never dropped by the double-tap guard, even right after a navigation.
+ */
+export const useAutomaticGoBack = (fallback: Href) =>
+  useCallback(() => {
+    if (router.canGoBack()) {
+      automaticRouter.back();
+    } else {
+      automaticRouter.replace(fallback);
     }
   }, [fallback]);
 

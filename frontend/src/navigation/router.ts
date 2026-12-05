@@ -9,14 +9,21 @@ export const NAVIGATION_COOLDOWN_MS = 400;
 
 let lastNavigationAt = 0;
 
-const guarded =
+/** Navigates and starts the cooldown, so a tap right after it is still ignored. */
+const unguarded =
   <A extends unknown[]>(navigate: (...args: A) => void) =>
   (...args: A) => {
-    const now = Date.now();
-    if (now - lastNavigationAt < NAVIGATION_COOLDOWN_MS) return;
-    lastNavigationAt = now;
+    lastNavigationAt = Date.now();
     navigate(...args);
   };
+
+const guarded = <A extends unknown[]>(navigate: (...args: A) => void) => {
+  const go = unguarded(navigate);
+  return (...args: A) => {
+    if (Date.now() - lastNavigationAt < NAVIGATION_COOLDOWN_MS) return;
+    go(...args);
+  };
+};
 
 /** Expo Router's `router`, with repeated taps ignored. Screens and hooks navigate through this, never `expo-router` directly. */
 export const router = {
@@ -25,4 +32,13 @@ export const router = {
   dismissTo: guarded((...args: Parameters<typeof expoRouter.dismissTo>) => expoRouter.dismissTo(...args)),
   back: guarded(() => expoRouter.back()),
   canGoBack: () => expoRouter.canGoBack(),
+};
+
+/**
+ * For navigations the app starts by itself, not on a tap (e.g. leaving a screen whose record turned out
+ * to be gone). They often come right after a tap, so the double-tap guard would drop them.
+ */
+export const automaticRouter = {
+  replace: unguarded((...args: Parameters<typeof expoRouter.replace>) => expoRouter.replace(...args)),
+  back: unguarded(() => expoRouter.back()),
 };

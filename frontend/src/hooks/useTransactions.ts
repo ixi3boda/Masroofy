@@ -10,7 +10,7 @@ type LoadStatus = 'loading' | 'ready' | 'failed';
  * The user's transactions and accounts, loaded again whenever the screen is shown (an SMS
  * confirmed or an entry added since must appear). Transactions already known (the mock, or an
  * earlier load) show at once and are refreshed in the background; a failed refresh keeps them
- * and reports `error`. `refreshed` is true once this showing's load has succeeded.
+ * and reports `error`.
  */
 export const useTransactions = () => {
   const [transactions, setTransactions] = useState(transactionService.getTransactions);
@@ -18,7 +18,6 @@ export const useTransactions = () => {
   const [status, setStatus] = useState<LoadStatus>(() =>
     transactionService.getTransactions().length > 0 ? 'ready' : 'loading',
   );
-  const [refreshed, setRefreshed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -26,14 +25,12 @@ export const useTransactions = () => {
     useCallback(() => {
       let active = true;
       setTransactions(keepIfSame(transactionService.getTransactions()));
-      setRefreshed(false);
       Promise.all([transactionService.loadTransactions(), transactionService.loadAccounts()]).then(
         ([nextTransactions, nextAccounts]) => {
           if (!active) return;
           setTransactions(keepIfSame(nextTransactions));
           setAccounts(keepIfSame(nextAccounts));
           setStatus('ready');
-          setRefreshed(true);
           setError(null);
         },
         (loadError) => {
@@ -56,5 +53,5 @@ export const useTransactions = () => {
     setAttempt((count) => count + 1);
   }, []);
 
-  return { transactions, accounts, status, refreshed, error, retry };
+  return { transactions, accounts, status, error, retry };
 };
