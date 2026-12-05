@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { getAccounts } from '@/api/endpoints/accounts';
-import { createTransaction } from '@/api/endpoints/transactions';
+import { createTransaction, listTransactions } from '@/api/endpoints/transactions';
 import { AccountResponse, TransactionResponse } from '@/api/types';
 import { strings } from '@/strings';
 import { TrackingAccount } from '@/types/sms';
@@ -11,12 +11,13 @@ import { forgetAtSignOut, startedInSession } from './sessionCache';
 
 /**
  * The real backend behind `TransactionService` (used when the transactions source is `api`).
- * The backend can add transactions (docs/frontend-api/12-add-transaction.md) but has no list,
- * edit or delete API yet, so the list here is what was saved in this session, and edit and
- * delete fail with a generic error.
+ * The backend lists and adds transactions (docs/frontend-api/12-add-transaction.md) but has no
+ * edit or delete API yet, so edit and delete fail with a generic error.
  */
 
 const MAX_RECENT_SEARCHES = 5;
+/** The backend's largest page: few requests even for a long history. */
+const PAGE_SIZE = 200;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -32,7 +33,7 @@ const toTrackingAccount = ({ id, name, cardLast4 }: AccountResponse): TrackingAc
 };
 
 /** The same mapping as the dashboard's recent items (`apiDashboardService`). */
-const toTransaction = ({ id, title, category, date, time, signedAmount, account, note }: TransactionResponse): Transaction => ({
+const toTransaction = ({ id, title, category, date, time, signedAmount, account, note, source }: TransactionResponse): Transaction => ({
   id,
   title,
   category: (category?.key ?? 'other') as TransactionCategory,
@@ -41,9 +42,24 @@ const toTransaction = ({ id, title, category, date, time, signedAmount, account,
   amount: Number(signedAmount),
   accountId: account.id,
   note,
+  ...(source === 'sms' ? { fromSms: true } : {}),
 });
 
-const newestFirst = (list: Transaction[]) => [...list].sort((a, b) => b.date.localeCompare(a.date));
+/** Latest date and time first; the sort is stable, so equal times keep the backend's order. */
+const newestFirst = (list: Transaction[]) =>
+  [...list].sort((a, b) => `${b.date} ${b.time ?? ''}`.localeCompare(`${a.date} ${a.time ?? ''}`));
+
+/** Every page of API 15, in the backend's order. */
+const fetchAll = async () => {
+  const all: TransactionResponse[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await listTransactions(PAGE_SIZE, cursor);
+    all.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return all;
+};
 
 let accounts: TrackingAccount[] = [];
 let transactions: Transaction[] = [];
@@ -76,6 +92,13 @@ export const apiTransactionService: TransactionService = {
   getTransactions: () => transactions,
 
   getTransaction: (id) => transactions.find((transaction) => transaction.id === id),
+
+  async loadTransactions() {
+    const request = startedInSession();
+    const loaded = newestFirst((await fetchAll()).map(toTransaction));
+    if (request.isCurrent()) transactions = loaded;
+    return transactions;
+  },
 
   getAccounts: () => accounts,
 

@@ -2,12 +2,14 @@ package com.masroofy.backend.controller;
 
 import com.masroofy.backend.config.OpenApiConfig;
 import com.masroofy.backend.dto.request.CreateTransactionRequest;
+import com.masroofy.backend.dto.response.TransactionPageResponse;
 import com.masroofy.backend.dto.response.TransactionResponse;
 import com.masroofy.backend.exception.ErrorResponse;
 import com.masroofy.backend.security.AuthenticatedUser;
 import com.masroofy.backend.service.TransactionService;
 import com.masroofy.backend.service.TransactionService.CreateResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -63,6 +66,29 @@ public class TransactionController {
         }
         return ResponseEntity.created(URI.create("/api/v1/transactions/" + result.transaction().id()))
                 .body(result.transaction());
+    }
+
+    @Operation(summary = "List the user's transactions",
+            description = "Confirmed incomes and expenses of every source (manual, sms, ...), newest first, one page "
+                    + "at a time: send the answer's `nextCursor` as `cursor` for the next page; it is absent on the "
+                    + "last page. Transfers between the user's own accounts and SMS still waiting for review are not "
+                    + "listed (the same rule as the dashboard's totals). Invalid parameters are all reported at once "
+                    + "as `VALIDATION_FAILED` field errors.")
+    @ApiResponse(responseCode = "200", description = "One page")
+    @GetMapping
+    public TransactionPageResponse list(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Parameter(description = "First local date included, YYYY-MM-DD (user's time zone)", example = "2026-12-01")
+            @RequestParam(required = false) String from,
+            @Parameter(description = "Last local date included, YYYY-MM-DD (user's time zone)", example = "2026-12-31")
+            @RequestParam(required = false) String to,
+            @Parameter(schema = @Schema(allowableValues = {"EXPENSE", "INCOME"}),
+                    description = "Only expenses or only incomes; both when absent")
+            @RequestParam(required = false) String type,
+            @Parameter(description = "The previous page's nextCursor") @RequestParam(required = false) String cursor,
+            @Parameter(description = "Page size, 1 to " + TransactionService.MAX_PAGE_SIZE)
+            @RequestParam(defaultValue = "" + TransactionService.DEFAULT_PAGE_SIZE) int limit) {
+        return transactionService.list(user.userId(), from, to, type, cursor, limit);
     }
 
     @Operation(summary = "Get one of the user's transactions")

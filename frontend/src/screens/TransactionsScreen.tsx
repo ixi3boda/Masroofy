@@ -9,12 +9,13 @@ import SelectField from '@components/atoms/SelectField';
 import TabPanel from '@components/atoms/TabPanel';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import StateSummary from '@components/molecules/StateSummary';
+import SkeletonList from '@components/organisms/SkeletonList';
 import TransactionHistory from '@components/organisms/TransactionHistory';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { isMockSource } from '@/config/env';
 import { useGoBack } from '@/hooks/useBackNavigation';
-import { useServiceData } from '@/hooks/useServiceData';
 import { useTabParam } from '@/hooks/useTabParam';
+import { useTransactions } from '@/hooks/useTransactions';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { transactionService } from '@/services/transactionService';
@@ -34,14 +35,15 @@ const openDetails = (id: string) => router.push({ pathname: ROUTES.transactions.
 /**
  * 03-01 · All Transactions: every record by date, split into All / Expenses / Income.
  * Works like Bank Messages: pinned tabs that switch on touch-down, only the list slides.
+ * Loaded again whenever it is shown, so entries added or SMS confirmed since appear.
  */
 const TransactionsScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.app.home);
   const [tab, changeTab] = useTabParam(TAB_ORDER);
-  const transactions = useServiceData(transactionService.getTransactions);
+  const { transactions, accounts, status, error, retry } = useTransactions();
 
   // One list for the three tabs: a switch only shows or hides its cards, so it has nothing to compute.
-  const days = useMemo(() => groupByDay(transactions, transactionService.getAccounts()), [transactions]);
+  const days = useMemo(() => groupByDay(transactions, accounts), [transactions, accounts]);
   const tabIsEmpty = days.every(
     ({ expenses, income }) => (tab === 'income' || !expenses.length) && (tab === 'expense' || !income.length),
   );
@@ -71,15 +73,25 @@ const TransactionsScreen: React.FC = () => {
       <SelectField label={copy.searchLabel} placeholder={copy.searchPlaceholder} icon="search" onPress={openSearch} />
       <Chip label={isMock ? copy.samplePeriod(month) : month} />
 
-      <TabPanel index={TAB_ORDER.indexOf(tab)}>
-        {tabIsEmpty ? (
-          <Card>
-            <StateSummary size="compact" icon="search-x" heading={copy.emptyTitle} description={copy.emptyMessage} />
-          </Card>
-        ) : (
-          <TransactionHistory days={days} show={tab} onSelect={openDetails} />
-        )}
-      </TabPanel>
+      {error ? (
+        <>
+          <FeedbackBanner tone="error" title={copy.loadFailed} message={error} />
+          <Button title={copy.retry} variant="outline" onPress={retry} />
+        </>
+      ) : null}
+      {status === 'ready' ? (
+        <TabPanel index={TAB_ORDER.indexOf(tab)}>
+          {tabIsEmpty ? (
+            <Card>
+              <StateSummary size="compact" icon="search-x" heading={copy.emptyTitle} description={copy.emptyMessage} />
+            </Card>
+          ) : (
+            <TransactionHistory days={days} show={tab} onSelect={openDetails} />
+          )}
+        </TabPanel>
+      ) : status === 'loading' ? (
+        <SkeletonList label={copy.loading} />
+      ) : null}
 
       {isMock ? (
         <>

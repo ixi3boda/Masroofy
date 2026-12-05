@@ -34,6 +34,8 @@ export interface Transaction {
   note?: string;
   /** Set when the record is linked to a bank SMS, e.g. "CIB". */
   smsBank?: string;
+  /** Set when the record was confirmed from a bank SMS whose bank is not known here. */
+  fromSms?: boolean;
   receipt?: TransactionReceipt;
 }
 

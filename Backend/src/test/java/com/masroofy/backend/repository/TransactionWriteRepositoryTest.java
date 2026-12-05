@@ -189,4 +189,67 @@ class TransactionWriteRepositoryTest extends PostgresTestSupport {
         assertThatThrownBy(() -> auditLog.insert(UUID.randomUUID(), user, "transaction", UUID.randomUUID(), "create",
                 null, null, NOW)).isInstanceOf(DataIntegrityViolationException.class);
     }
+
+    // ---- Listing (03-01) -------------------------------------------------------------------------------------------
+
+    @Test
+    void findPageListsOnlyTheUsersConfirmedIncomeAndExpenseNewestFirst() {
+        Instant day = Instant.parse("2026-11-10T09:00:00Z");
+        UUID groceries = fx.expense(user, cib, "850.00", day.plusSeconds(60), "Carrefour");
+        UUID salary = fx.income(user, cib, "30000.00", day, "Employer");
+        fx.tx(user, cib, LedgerFixtures.GROCERIES, "expense", "1.00", "EGP", "1", day, "Deleted", "confirmed", true);
+        fx.tx(user, cib, LedgerFixtures.GROCERIES, "expense", "2.00", "EGP", "1", day, "Review", "pending_review",
+                false);
+        UUID cash = fx.account(user, "Cash", "cash", "EGP", "0", CREATED);
+        fx.transfer(user, cib, cash, "100.00", "EGP", day);
+        UUID other = fx.user("other-" + UUID.randomUUID() + "@example.com");
+        fx.expense(other, fx.account(other, "Theirs", "cash", "EGP", "0", CREATED), "5.00", day, "Not yours");
+
+        List<TransactionRow> page = transactions.findPage(user, null, null, null, null, 10);
+
+        assertThat(page).extracting(TransactionRow::id).containsExactly(groceries, salary);
+        assertThat(page.get(0).categoryKey()).isEqualTo("groceries");
+        assertThat(page.get(0).accountName()).isEqualTo("CIB Account");
+    }
+
+    @Test
+    void findPageFiltersByTypeAndAHalfOpenTimeRange() {
+        Instant from = Instant.parse("2026-10-31T22:00:00Z");
+        Instant until = Instant.parse("2026-11-30T22:00:00Z");
+        UUID first = fx.expense(user, cib, "1.00", from, "First instant");
+        fx.expense(user, cib, "2.00", from.minusMillis(1), "Day before");
+        fx.expense(user, cib, "3.00", until, "Next month");
+        UUID last = fx.expense(user, cib, "4.00", until.minusMillis(1), "Last instant");
+        UUID income = fx.income(user, cib, "5.00", from.plusSeconds(3600), "Salary");
+
+        assertThat(transactions.findPage(user, from, until, null, null, 10)).extracting(TransactionRow::id)
+                .containsExactly(last, income, first);
+        assertThat(transactions.findPage(user, from, until, "expense", null, 10)).extracting(TransactionRow::id)
+                .containsExactly(last, first);
+        assertThat(transactions.findPage(user, null, null, "income", null, 10)).extracting(TransactionRow::id)
+                .containsExactly(income);
+    }
+
+    @Test
+    void keysetPagesReturnEveryRowOnceEvenWhenTimesAreEqual() {
+        Instant same = Instant.parse("2026-11-10T09:00:00Z");
+        List<UUID> all = new java.util.ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            all.add(fx.expense(user, cib, (i + 1) + ".00", i < 5 ? same : same.minusSeconds(i), "Row " + i));
+        }
+
+        List<UUID> seen = new java.util.ArrayList<>();
+        TransactionRepository.PageCursor after = null;
+        List<TransactionRow> page;
+        do {
+            page = transactions.findPage(user, null, null, null, after, 2);
+            page.forEach(row -> seen.add(row.id()));
+            if (!page.isEmpty()) {
+                TransactionRow lastRow = page.get(page.size() - 1);
+                after = new TransactionRepository.PageCursor(lastRow.occurredAt(), lastRow.id());
+            }
+        } while (page.size() == 2);
+
+        assertThat(seen).hasSize(7).containsExactlyInAnyOrderElementsOf(all).doesNotHaveDuplicates();
+    }
 }

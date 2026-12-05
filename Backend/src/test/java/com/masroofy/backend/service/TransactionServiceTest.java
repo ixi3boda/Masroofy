@@ -391,4 +391,80 @@ class TransactionServiceTest {
         assertThat(TransactionService.occurredAt(TODAY, null, CAIRO, NOW)).isEqualTo(NOW);
         verify(fxRateService, never()).rate(anyString(), anyString(), any());
     }
+
+    // ---- Listing ---------------------------------------------------------------------------------------------------
+
+    private static TransactionRow listed(String type, String amount, Instant at, UUID id) {
+        return new TransactionRow(id, type, new BigDecimal(amount), "EGP", BigDecimal.ONE, at, "Shop", null, "sms",
+                "confirmed", GROCERIES, "groceries", "Groceries", CIB, "CIB Account", null, at);
+    }
+
+    @Test
+    void listReturnsAPageAndACursorOnlyWhenMoreRowsExist() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        Instant t1 = Instant.parse("2026-11-19T18:22:00Z");
+        Instant t2 = Instant.parse("2026-11-18T10:00:00Z");
+        // limit 2 asks for 3 rows: the third only says that another page exists.
+        when(transactionRepository.findPage(USER_ID, null, null, null, null, 3)).thenReturn(java.util.List.of(
+                listed("expense", "850.00", t1, a), listed("income", "100.00", t2, b),
+                listed("expense", "1.00", t2, UUID.randomUUID())));
+
+        var page = service.list(USER_ID, null, null, null, null, 2);
+
+        assertThat(page.items()).extracting(TransactionResponse::id).containsExactly(a, b);
+        assertThat(page.items().get(0).signedAmount()).isEqualByComparingTo("-850.00");
+        assertThat(page.items().get(0).date()).isEqualTo(LocalDate.of(2026, 11, 19));
+        assertThat(page.items().get(0).time()).isEqualTo("20:22"); // Cairo
+        assertThat(page.items().get(0).source()).isEqualTo("sms");
+        assertThat(TransactionService.decodeCursor(page.nextCursor()))
+                .isEqualTo(new TransactionRepository.PageCursor(t2, b));
+
+        // The next page continues after that row; the last page has no cursor.
+        when(transactionRepository.findPage(USER_ID, null, null, null, new TransactionRepository.PageCursor(t2, b), 3))
+                .thenReturn(java.util.List.of(listed("expense", "1.00", t2, UUID.randomUUID())));
+        var last = service.list(USER_ID, null, null, null, page.nextCursor(), 2);
+        assertThat(last.items()).hasSize(1);
+        assertThat(last.nextCursor()).isNull();
+    }
+
+    @Test
+    void listTurnsLocalDatesIntoTheUsersDayBoundariesAndTheTypeIntoTheStoredValue() {
+        when(transactionRepository.findPage(any(), any(), any(), any(), any(), any(Integer.class)))
+                .thenReturn(java.util.List.of());
+
+        service.list(USER_ID, "2026-11-01", " 2026-11-30 ", "expense", null, null);
+
+        // Cairo is UTC+2 in November: 1 Nov 00:00 local is 31 Oct 22:00 UTC; "to" includes the whole 30th.
+        verify(transactionRepository).findPage(USER_ID, Instant.parse("2026-10-31T22:00:00Z"),
+                Instant.parse("2026-11-30T22:00:00Z"), "expense", null, TransactionService.DEFAULT_PAGE_SIZE + 1);
+    }
+
+    @Test
+    void listReportsEveryBadParameterAtOnce() {
+        ApiException e = validationError(() -> service.list(USER_ID, "01/11/2026", "1999-12-31", "TRANSFER",
+                "not-a-cursor", 0));
+        assertThat(e.getFieldErrors()).extracting(FieldErrorDetail::field)
+                .containsExactly("from", "to", "type", "cursor", "limit");
+
+        ApiException order = validationError(() -> service.list(USER_ID, "2026-11-30", "2026-11-01", null, null,
+                TransactionService.MAX_PAGE_SIZE + 1));
+        assertThat(order.getFieldErrors()).extracting(FieldErrorDetail::field).containsExactly("to", "limit");
+        verify(transactionRepository, never()).findPage(any(), any(), any(), any(), any(), any(Integer.class));
+    }
+
+    @Test
+    void cursorsRoundTripAndForeignOnesAreRefused() {
+        UUID id = UUID.randomUUID();
+        Instant at = Instant.parse("2026-11-19T18:22:00.123456Z"); // the database keeps microseconds
+        String cursor = TransactionService.encodeCursor(listed("expense", "1.00", at, id));
+
+        assertThat(cursor).doesNotContain("=", "+", "/"); // safe in a query string as is
+        assertThat(TransactionService.decodeCursor(cursor)).isEqualTo(new TransactionRepository.PageCursor(at, id));
+        assertThat(TransactionService.decodeCursor("%%%")).isNull();
+        assertThat(TransactionService.decodeCursor(java.util.Base64.getUrlEncoder().encodeToString(
+                "no-bar".getBytes()))).isNull();
+        assertThat(TransactionService.decodeCursor(java.util.Base64.getUrlEncoder().encodeToString(
+                "yesterday|x".getBytes()))).isNull();
+    }
 }

@@ -6,6 +6,8 @@ import static com.masroofy.backend.repository.JdbcTimestamps.toDb;
 import com.masroofy.backend.model.NewTransaction;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -79,6 +81,49 @@ public class TransactionRepository {
     public Optional<TransactionRow> findVisible(UUID userId, UUID id) {
         return jdbcTemplate.query(SELECT_ROW + "WHERE t.id = ? AND t.user_id = ? AND NOT t.is_deleted",
                 ROW_MAPPER, id, userId).stream().findFirst();
+    }
+
+    /** Where a page starts: after the transaction at this time with this id (newest-first order). */
+    public record PageCursor(Instant occurredAt, UUID id) {
+    }
+
+    /**
+     * One page of the user's confirmed, non-deleted incomes and expenses, newest first ({@code occurred_at}, then id,
+     * so equal times never repeat or skip a row between pages). Transfer legs and transactions still in review are
+     * not listed, the same rule as the dashboard's totals.
+     *
+     * @param from  first instant included, or null
+     * @param until first instant NOT included, or null
+     * @param type  {@code income} or {@code expense}, or null for both
+     * @param after the last row of the previous page, or null for the first page
+     */
+    public List<TransactionRow> findPage(UUID userId, Instant from, Instant until, String type, PageCursor after,
+                                         int limit) {
+        StringBuilder sql = new StringBuilder(SELECT_ROW).append("""
+                WHERE t.user_id = ? AND NOT t.is_deleted AND t.status = 'confirmed'
+                  AND t.type IN ('income', 'expense')
+                """);
+        List<Object> args = new ArrayList<>(List.of(userId));
+        if (from != null) {
+            sql.append("  AND t.occurred_at >= ?\n");
+            args.add(toDb(from));
+        }
+        if (until != null) {
+            sql.append("  AND t.occurred_at < ?\n");
+            args.add(toDb(until));
+        }
+        if (type != null) {
+            sql.append("  AND t.type = ?\n");
+            args.add(type);
+        }
+        if (after != null) {
+            sql.append("  AND (t.occurred_at, t.id) < (?, ?)\n");
+            args.add(toDb(after.occurredAt()));
+            args.add(after.id());
+        }
+        sql.append("ORDER BY t.occurred_at DESC, t.id DESC LIMIT ?");
+        args.add(limit);
+        return jdbcTemplate.query(sql.toString(), ROW_MAPPER, args.toArray());
     }
 
     /** The transaction an earlier request with this {@code clientRequestId} created, if any. */

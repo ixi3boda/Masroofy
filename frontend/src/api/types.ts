@@ -117,6 +117,15 @@ export interface TransactionResponse {
   /** Local `YYYY-MM-DD` / `HH:mm` in the user's time zone. */
   date: string;
   time: string;
+  /** How it was recorded: `manual`, or `sms` when confirmed from a bank SMS. */
+  source: string;
+}
+
+/** API 15 — one page of the user's income and expenses, newest first. */
+export interface TransactionPageResponse {
+  items: TransactionResponse[];
+  /** Absent on the last page. */
+  nextCursor?: string;
 }
 
 /** An account a transaction can be recorded against (API 12), oldest first. */

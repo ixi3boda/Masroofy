@@ -23,6 +23,9 @@ export const transactionStrings = {
     sampleFootnote: 'No additional transactions or totals are invented.',
     emptyTitle: 'No transactions here',
     emptyMessage: 'Entries you add appear in this list.',
+    loading: 'Loading your transactions…',
+    loadFailed: 'Couldn’t load your transactions',
+    retry: 'Retry',
     filters: 'Filters',
     backToInsights: 'Back to insights',
   },
@@ -98,6 +101,9 @@ export const transactionStrings = {
     edit: 'Edit transaction',
     delete: 'Delete transaction',
     backHome: 'Back to Home',
+    loading: 'Loading this transaction…',
+    loadFailed: 'Couldn’t load this transaction',
+    retry: 'Retry',
   },
 
   form: {
