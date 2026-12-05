@@ -3,6 +3,7 @@ import { DashboardResponse } from '@/api/types';
 import { DashboardSummary } from '@/types/dashboard';
 import { TransactionCategory } from '@/types/transaction';
 import { DashboardService } from '../types';
+import { forgetAtSignOut, startedInSession } from './sessionCache';
 
 const RECENT_COUNT = 3;
 /** More than shown, because transfers are dropped: the app has no transfer row yet. */
@@ -56,11 +57,17 @@ const toSummary = ({ period, summary, balance, budget, recentTransactions, badge
 
 let latest = EMPTY_SUMMARY;
 
+forgetAtSignOut(() => {
+  latest = EMPTY_SUMMARY;
+});
+
 /** The real backend behind `DashboardService` (used when the dashboard source is `api`). */
 export const apiDashboardService: DashboardService = {
   getSummary: () => latest,
   async loadSummary() {
-    latest = toSummary(await getDashboard(RECENT_LIMIT));
+    const request = startedInSession();
+    const summary = toSummary(await getDashboard(RECENT_LIMIT));
+    if (request.isCurrent()) latest = summary;
     return latest;
   },
 };

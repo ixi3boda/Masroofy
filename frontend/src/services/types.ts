@@ -17,7 +17,7 @@ import {
   SavingsGoal,
   SavingsGoalInput,
 } from '@/types/planning';
-import { BankMessage, BankMessageReview, TrackingAccount } from '@/types/sms';
+import { BankMessage, BankMessageReview, BankMessageSave, TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionInput } from '@/types/transaction';
 import { VoiceInterpretation } from '@/types/voice';
 
@@ -85,20 +85,31 @@ export interface TransactionService {
 
 /**
  * Bank SMS import and review (Figma "04 / SMS Capture"). Reads are synchronous
- * like `dashboardService`; actions are async. Only a mock exists today.
+ * like `dashboardService` and return what the last load fetched; actions are async.
+ * The mock or the real backend (APIs 16, 17, 19 and 20, docs/frontend-api/13-sms.md).
  */
 export interface SmsService {
-  /** Every imported message, latest import first, whatever its status. */
+  /** Every imported message, latest import first, whatever its status. Empty until `loadMessages()` on the API. */
   getMessages(): BankMessage[];
   getMessage(id: string): BankMessage | undefined;
+  /** Fetches the messages and the accounts that `getMessages()` and `getTrackingAccounts()` return. */
+  loadMessages(): Promise<BankMessage[]>;
   /** Accounts a message can be recorded against. */
   getTrackingAccounts(): TrackingAccount[];
   /** Text received from the system share sheet ("Share a selected message"). */
   getSharedText(): string;
-  /** `null` when the text is empty or has no amount and date. The same text again returns the existing message. */
+  /**
+   * `null` when the text is empty or is not a transaction (no amount and date, an OTP, an ad…). The same text again
+   * returns the existing message.
+   */
   importMessage(text: string): Promise<BankMessage | null>;
   /** Reads amount, merchant and date, then says which review the message needs. */
   extractDetails(id: string): Promise<BankMessageReview>;
+  /**
+   * Saves what the user checked on the review (04-06) as an expense or an income, and the message becomes
+   * `reviewed`. Saving the same message again returns it without adding a second transaction.
+   */
+  saveReviewed(id: string, input: BankMessageSave): Promise<BankMessage>;
   /** Links the message to its matching transaction; no new expense is added. */
   confirmMatch(id: string): Promise<BankMessage>;
   /** Hides the message from both lists without recording anything. */

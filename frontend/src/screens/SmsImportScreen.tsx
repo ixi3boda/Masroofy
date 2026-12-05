@@ -14,6 +14,7 @@ import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { smsService } from '@/services/smsService';
 import { strings } from '@/strings';
+import { getErrorMessage } from '@/utils/errors';
 
 const copy = strings.sms.import;
 
@@ -24,6 +25,7 @@ const SmsImportScreen: React.FC = () => {
   const [consented, setConsented] = useState(false);
   const [consentMissing, setConsentMissing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   const pasteShared = useCallback(() => setText(smsService.getSharedText()), []);
 
@@ -38,6 +40,7 @@ const SmsImportScreen: React.FC = () => {
       return;
     }
     setLoading(true);
+    setImportError(null);
     try {
       const message = await smsService.importMessage(text);
       // Replace, not push: once imported, back from any later step returns to Bank Messages, never to this form.
@@ -46,6 +49,9 @@ const SmsImportScreen: React.FC = () => {
       } else {
         router.replace(ROUTES.sms.importFailed);
       }
+    } catch (error) {
+      // Not read (offline, the SMS model down…) or already reviewed: the text stays for another try.
+      setImportError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -84,6 +90,7 @@ const SmsImportScreen: React.FC = () => {
         onPress={toggleConsent}
       />
       {consentMissing ? <FeedbackBanner tone="error" title={copy.consentRequired} /> : null}
+      {importError ? <FeedbackBanner tone="error" title={copy.failedTitle} message={importError} /> : null}
 
       <SummaryCard heading={copy.howHeading} rows={copy.howSteps} />
 

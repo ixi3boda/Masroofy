@@ -31,6 +31,8 @@ export const errorStrings = {
     EMAIL_ALREADY_VERIFIED: 'This email is already verified. You can log in.',
     IDEMPOTENCY_KEY_REUSED: 'Something went wrong. Try again.',
     FX_RATE_UNAVAILABLE: 'We don’t have an exchange rate for this account’s currency yet.',
+    SMS_MODEL_UNAVAILABLE: 'Reading bank messages is unavailable right now. Try again later.',
+    PENDING_TRANSACTION_RESOLVED: 'This message was already reviewed.',
     TOO_MANY_ATTEMPTS: 'Too many incorrect tries. Request a new code.',
     RESEND_COOLDOWN: (retryAfterSeconds?: number) =>
       retryAfterSeconds === undefined

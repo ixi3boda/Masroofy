@@ -17,13 +17,12 @@ import RecentTransactions from '@components/organisms/RecentTransactions';
 import StatCardRow from '@components/organisms/StatCardRow';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
-import { useServiceData } from '@/hooks/useServiceData';
+import { useSmsMessages } from '@/hooks/useSmsMessages';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { tabNavigator } from '@/navigation/tabs';
 import { authService } from '@/services/authService';
 import { dashboardService } from '@/services/dashboardService';
-import { smsService } from '@/services/smsService';
 import { useSessionStore } from '@/store/sessionStore';
 import { strings } from '@/strings';
 import { getErrorMessage } from '@/utils/errors';
@@ -111,7 +110,8 @@ const DashboardScreen: React.FC = () => {
     currentBalance,
     recentTransactions,
   } = summary;
-  const smsMessages = useServiceData(smsService.getMessages);
+  // Loaded on focus too, so the dot follows reviews made in the SMS screens.
+  const { messages: smsMessages } = useSmsMessages();
   const hasNewSms = smsMessages.some((message) => message.status === 'new');
   // Nothing loaded yet: only on the first visit with the dashboard on the real API.
   const loaded = periodLabel !== '';

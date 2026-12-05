@@ -23,8 +23,8 @@ const copy = strings.sms.reviewedPreview;
 const backToMessages = () => router.dismissTo(ROUTES.sms.messages);
 
 /**
- * 04-08 · SMS Confirmation: what the user verified on an unmatched or withdrawal
- * review. As in the design, nothing is saved and the message stays "New".
+ * 04-08 · SMS Confirmation: what the user verified on a review. After 04-06 it was saved as a transaction
+ * and the message is "Reviewed"; after a withdrawal review (04-07) nothing is saved, as in the design.
  */
 const SmsReviewedPreviewScreen: React.FC = () => {
   const draft = useSmsReviewStore((state) => state.draft);
@@ -34,6 +34,7 @@ const SmsReviewedPreviewScreen: React.FC = () => {
   if (!draft || !message) return <Redirect href={ROUTES.sms.messages} />;
 
   const isMock = isMockSource('sms');
+  const { saved } = draft;
 
   return (
     <ScreenLayout
@@ -48,16 +49,24 @@ const SmsReviewedPreviewScreen: React.FC = () => {
     >
       {isMock ? <Chip label={copy.previewChip} tone="warning" /> : null}
 
-      <StateSummary icon="check" heading={copy.heading} description={copy.description} />
+      <StateSummary
+        icon="check"
+        heading={saved ? copy.savedHeading : copy.heading}
+        description={saved ? copy.savedDescription : copy.description}
+      />
 
       <DividedCard>
         <ListRow title={draft.title} subtitle={copy.dateTime(draft.dateTime)} trailing={formatCurrency(draft.amount)} />
         <ListRow title={copy.source} trailing={draft.source} />
         <ListRow title={copy.category} trailing={draft.category} />
-        <ListRow title={copy.account} trailing={draft.account} status={{ label: copy.notSavedChip, tone: 'info' }} />
+        <ListRow
+          title={copy.account}
+          trailing={draft.account}
+          status={saved ? undefined : { label: copy.notSavedChip, tone: 'info' }}
+        />
       </DividedCard>
 
-      <FeedbackBanner title={copy.bannerTitle} message={copy.bannerMessage} />
+      {saved ? null : <FeedbackBanner title={copy.bannerTitle} message={copy.bannerMessage} />}
 
       {isMock ? (
         <AppText variant="body12" color={colors.text.secondary}>

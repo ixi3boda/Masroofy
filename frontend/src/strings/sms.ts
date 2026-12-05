@@ -2,6 +2,9 @@ import { CURRENCY } from '@/constants/app';
 
 /** Copy for the "04 / SMS Capture" screens. Notes marked "mock only" are shown only while SMS runs on mock data. */
 export const smsStrings = {
+  /** Sender of a message that names no bank the app knows. */
+  unknownBank: 'Your bank',
+
   messages: {
     title: 'Bank Messages',
     guidanceTitle: 'Import selected bank messages',
@@ -18,12 +21,17 @@ export const smsStrings = {
       `Matches the recorded ${merchant} expense. Review to link it, not add it again.`,
     newFootnote: (banks: string) =>
       `Imported messages are not expenses until reviewed. ${banks} samples are not included in your balances.`,
+    loading: 'Loading your bank messages…',
+    loadFailed: 'Couldn’t load your bank messages',
+    retry: 'Try again',
     emptyNewTitle: 'No new messages',
     emptyNewMessage: 'Import a bank SMS to review it here.',
 
     reviewedTitle: (bank: string) => `${bank} message reviewed`,
     reviewedMessage: (merchant: string) => `Linked to the same ${merchant} record. No duplicate was added.`,
     reviewedChip: 'Reviewed · Linked',
+    /** A message reviewed without a match (saved through the backend). */
+    reviewedSavedChip: 'Reviewed',
     reviewedRowTitle: (bank: string, merchant: string) => `${bank} · ${merchant}`,
     reviewedMeta: (category: string, account: string) => `Existing expense · ${category} · ${account}`,
     viewTransaction: 'View existing transaction',
@@ -63,6 +71,7 @@ export const smsStrings = {
     submit: 'Review selected message',
     share: 'Share a selected message',
     cancel: 'Cancel',
+    failedTitle: 'Couldn’t review this message',
   },
 
   importFailed: {
@@ -153,6 +162,9 @@ export const smsStrings = {
       footnote:
         'Static review preview. User-confirmed details are required before a real save. No account is inferred and no totals change.',
       submit: 'Review verified details',
+      /** Money received: the title field names who sent it. */
+      senderLabel: 'From · Required',
+      saveFailed: 'Couldn’t save this message',
     },
 
     withdrawal: {
@@ -211,6 +223,9 @@ export const smsStrings = {
     category: 'Category',
     account: 'Tracking account',
     notSavedChip: 'Not saved to the baseline',
+    /** After 04-06 saved the message as a transaction. */
+    savedHeading: 'Saved to your transactions',
+    savedDescription: 'Recorded from your bank SMS. It counts in your totals and shows under Reviewed.',
     bannerTitle: 'Verification before real save',
     bannerMessage:
       'The app must require confirmation of the amount, date, category and tracking account. No account mapping or updated balance is assumed in this template.',

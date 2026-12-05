@@ -1,9 +1,12 @@
-import { TransactionCategory } from './transaction';
+import { TransactionCategory, TransactionType } from './transaction';
 
-/** purchase = card payment at a merchant · withdrawal = cash withdrawal or transfer (not spending by default). */
-export type BankMessageKind = 'purchase' | 'withdrawal';
+/**
+ * purchase = money spent (a card payment, a bill, a transfer out) · income = money received · withdrawal = cash
+ * withdrawal or transfer between the user's own funds (not spending by default).
+ */
+export type BankMessageKind = 'purchase' | 'income' | 'withdrawal';
 
-/** new = waiting for review · reviewed = linked to an existing record · ignored = dismissed by the user. */
+/** new = waiting for review · reviewed = saved, or linked to an existing record · ignored = dismissed by the user. */
 export type BankMessageStatus = 'new' | 'reviewed' | 'ignored';
 
 /** An account the app tracks balances for, e.g. "CIB debit •4821" or "Cash". */
@@ -44,6 +47,18 @@ export interface BankMessage {
   match?: BankMessageMatch;
   /** When the user linked it (ISO time); set once `status` is `reviewed`. */
   reviewedAt?: string;
+}
+
+/** What the user checked on the review (04-06), saved as an expense or an income. */
+export interface BankMessageSave {
+  type: TransactionType;
+  category: TransactionCategory;
+  /** Positive amount in EGP. */
+  amount: number;
+  title: string;
+  accountId: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
 }
 
 /** The SMS screens' review routes; which one a message opens is decided by its kind and match. */

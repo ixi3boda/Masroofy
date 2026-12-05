@@ -14,6 +14,7 @@ import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { smsService } from '@/services/smsService';
 import { strings } from '@/strings';
+import { getErrorMessage } from '@/utils/errors';
 import { formatCurrency, formatDateTime } from '@/utils/formatters';
 
 const review = strings.sms.review;
@@ -29,6 +30,7 @@ const SmsReviewMatchScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.sms.messages);
 
   const [pending, setPending] = useState<'confirm' | 'ignore' | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Imported again after it was linked: show the link instead of reviewing (or ignoring) it twice.
   if (message?.status === 'reviewed') {
@@ -39,9 +41,12 @@ const SmsReviewMatchScreen: React.FC = () => {
 
   const confirm = async () => {
     setPending('confirm');
+    setActionError(null);
     try {
       await smsService.confirmMatch(message.id);
       router.replace({ pathname: ROUTES.sms.matchConfirmed, params: { id: message.id } });
+    } catch (error) {
+      setActionError(getErrorMessage(error));
     } finally {
       setPending(null);
     }
@@ -49,9 +54,12 @@ const SmsReviewMatchScreen: React.FC = () => {
 
   const ignore = async () => {
     setPending('ignore');
+    setActionError(null);
     try {
       await smsService.ignoreMessage(message.id);
       router.dismissTo(ROUTES.sms.messages);
+    } catch (error) {
+      setActionError(getErrorMessage(error));
     } finally {
       setPending(null);
     }
@@ -87,6 +95,8 @@ const SmsReviewMatchScreen: React.FC = () => {
       </DividedCard>
 
       <Chip label={copy.confidenceChip} tone="info" />
+
+      {actionError ? <FeedbackBanner tone="error" title={actionError} /> : null}
 
       <FeedbackBanner
         tone="warning"

@@ -12,7 +12,7 @@ export type ServiceName = 'auth' | 'dashboard' | 'sms' | 'transactions' | 'voice
 const HAS_API: Record<ServiceName, boolean> = {
   auth: true,
   dashboard: true,
-  sms: false,
+  sms: true,
   transactions: true,
   voice: false,
   planning: false,
@@ -67,10 +67,24 @@ const resolveTransactionsSource = (): DataSource => {
   return source;
 };
 
+/** SMS are saved for the signed-in user too; Home's SMS dot and totals should read the same data. */
+const resolveSmsSource = (): DataSource => {
+  const source = resolveSource('sms');
+  if (source !== 'api') return source;
+  if (AUTH_SOURCE !== 'api') {
+    warn('SMS on "api" need EXPO_PUBLIC_AUTH_SOURCE=api; SMS use "mock".');
+    return 'mock';
+  }
+  if (DASHBOARD_SOURCE !== 'api') {
+    warn('SMS are on "api" but the dashboard is on "mock": Home won\'t show saved SMS transactions.');
+  }
+  return source;
+};
+
 const SOURCES: Record<ServiceName, DataSource> = {
   auth: AUTH_SOURCE,
   dashboard: DASHBOARD_SOURCE,
-  sms: resolveSource('sms'),
+  sms: resolveSmsSource(),
   transactions: resolveTransactionsSource(),
   voice: resolveSource('voice'),
   planning: resolveSource('planning'),

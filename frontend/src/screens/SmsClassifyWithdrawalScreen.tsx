@@ -99,6 +99,7 @@ const SmsClassifyWithdrawalScreen: React.FC = () => {
         : message.bank,
       category: copy.options[classification].title,
       account: copy.transferAccounts(source.label, destination.label),
+      saved: false,
     });
     router.push(ROUTES.sms.reviewedPreview);
   };

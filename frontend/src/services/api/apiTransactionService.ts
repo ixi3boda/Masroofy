@@ -7,6 +7,7 @@ import { TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionCategory, TransactionInput } from '@/types/transaction';
 import { AppError } from '@/utils/errors';
 import { TransactionService } from '../types';
+import { forgetAtSignOut, startedInSession } from './sessionCache';
 
 /**
  * The real backend behind `TransactionService` (used when the transactions source is `api`).
@@ -54,6 +55,13 @@ let recentSearches: string[] = [];
  */
 let pending: { input: string; id: string } | null = null;
 
+forgetAtSignOut(() => {
+  accounts = [];
+  transactions = [];
+  recentSearches = [];
+  pending = null;
+});
+
 const requestIdFor = (input: TransactionInput) => {
   const key = JSON.stringify(input);
   if (pending?.input !== key) pending = { input: key, id: Crypto.randomUUID() };
@@ -72,7 +80,9 @@ export const apiTransactionService: TransactionService = {
   getAccounts: () => accounts,
 
   async loadAccounts() {
-    accounts = (await getAccounts()).map(toTrackingAccount);
+    const request = startedInSession();
+    const loaded = (await getAccounts()).map(toTrackingAccount);
+    if (request.isCurrent()) accounts = loaded;
     return accounts;
   },
 
@@ -87,6 +97,7 @@ export const apiTransactionService: TransactionService = {
 
   async createTransaction(input) {
     if (!input.accountId) throw new AppError(strings.transactions.form.validation.account);
+    const request = startedInSession();
     const saved = toTransaction(
       await createTransaction({
         clientRequestId: requestIdFor(input),
@@ -99,6 +110,7 @@ export const apiTransactionService: TransactionService = {
         ...(input.note ? { note: input.note } : {}),
       })
     );
+    if (!request.isCurrent()) return saved;
     pending = null;
     transactions = newestFirst([saved, ...transactions.filter(({ id }) => id !== saved.id)]);
     return saved;

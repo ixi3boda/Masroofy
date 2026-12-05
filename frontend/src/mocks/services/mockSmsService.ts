@@ -4,7 +4,7 @@ import { SmsService } from '@/services/types';
 import { strings } from '@/strings';
 import { BankMessage, BankMessageMatch } from '@/types/sms';
 import { AppError } from '@/utils/errors';
-import { reviewTypeOf } from '@/utils/sms';
+import { guessBank, reviewTypeOf } from '@/utils/sms';
 
 /**
  * In-memory stand-in for bank SMS import and review. It parses pasted text,
@@ -15,8 +15,6 @@ import { reviewTypeOf } from '@/utils/sms';
 
 const RESPONSE_DELAY_MS = 300;
 const EXTRACTION_DELAY_MS = 1000;
-const KNOWN_BANKS = ['CIB', 'NBE', 'Banque Misr', 'QNB', 'HSBC'];
-const UNKNOWN_BANK = 'Your bank';
 
 const AMOUNT = /EGP\s*([\d,]+(?:\.\d{1,2})?)/i;
 const DATE_TIME = /(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/;
@@ -63,7 +61,7 @@ const parse = (body: string): ParsedMessage | null => {
   const kind = WITHDRAWAL.test(body) ? 'withdrawal' : 'purchase';
   return {
     id: `sms-${Date.now()}`,
-    bank: KNOWN_BANKS.find((bank) => body.toLowerCase().includes(bank.toLowerCase())) ?? UNKNOWN_BANK,
+    bank: guessBank(body) ?? strings.sms.unknownBank,
     receivedAt: `${year}-${month}-${day}T${hour}:${minute}`,
     body,
     amount: value,
@@ -90,6 +88,8 @@ const updateMessage = (id: string, changes: Partial<BankMessage>): BankMessage =
 
 export const mockSmsService: SmsService = {
   getMessages: () => messages.map(withMatch),
+
+  loadMessages: async () => messages.map(withMatch),
 
   getMessage(id) {
     const message = messages.find((candidate) => candidate.id === id);
@@ -128,6 +128,11 @@ export const mockSmsService: SmsService = {
       status: 'reviewed',
       reviewedAt: new Date().toISOString(),
     });
+  },
+
+  async saveReviewed(id) {
+    await wait(RESPONSE_DELAY_MS);
+    return updateMessage(id, { status: 'reviewed', reviewedAt: new Date().toISOString() });
   },
 
   async ignoreMessage(id) {

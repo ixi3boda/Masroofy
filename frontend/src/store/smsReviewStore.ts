@@ -12,6 +12,8 @@ export interface SmsReviewDraft {
   source: string;
   category: string;
   account: string;
+  /** True once the review saved it as a transaction (04-06); a withdrawal review (04-07) saves nothing. */
+  saved: boolean;
 }
 
 interface SmsReviewState {

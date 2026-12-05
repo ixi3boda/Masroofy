@@ -12,6 +12,7 @@ import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
 import { smsService } from '@/services/smsService';
 import { strings } from '@/strings';
+import { getErrorMessage } from '@/utils/errors';
 
 const copy = strings.sms.importFailed;
 
@@ -24,15 +25,18 @@ const SmsImportFailedScreen: React.FC = () => {
   const [text, setText] = useState('');
   const [unreadable, setUnreadable] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   const changeText = useCallback((value: string) => {
     setText(value);
     setUnreadable(false);
+    setImportError(null);
   }, []);
   const pasteShared = useCallback(() => changeText(smsService.getSharedText()), [changeText]);
 
   const submit = async () => {
     setLoading(true);
+    setImportError(null);
     try {
       const message = await smsService.importMessage(text);
       if (message) {
@@ -40,6 +44,8 @@ const SmsImportFailedScreen: React.FC = () => {
       } else {
         setUnreadable(true);
       }
+    } catch (error) {
+      setImportError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -74,6 +80,10 @@ const SmsImportFailedScreen: React.FC = () => {
           multiline
         />
       </DividedCard>
+
+      {importError ? (
+        <FeedbackBanner tone="error" title={strings.sms.import.failedTitle} message={importError} />
+      ) : null}
 
       <FeedbackBanner title={copy.bannerTitle} message={copy.bannerMessage} />
     </ScreenLayout>
