@@ -61,8 +61,8 @@ export interface DashboardService {
 
 /**
  * Transactions (Figma "03 / Transactions"). Reads are synchronous like
- * `dashboardService`; writes are async. The API version only adds
- * transactions (APIs 12 and 14); list, edit and delete wait for their APIs.
+ * `dashboardService`; writes are async. The API version lists, reads one and
+ * adds transactions (APIs 12, 14 and 15); edit and delete wait for their APIs.
  */
 export interface TransactionService {
   /** Newest date first. The same array until something changes. */
@@ -70,6 +70,8 @@ export interface TransactionService {
   getTransaction(id: string): Transaction | undefined;
   /** Fetches what `getTransactions()` returns. */
   loadTransactions(): Promise<Transaction[]>;
+  /** Fetches one record into what `getTransaction(id)` returns; `undefined` when it doesn't exist (any more). */
+  loadTransaction(id: string): Promise<Transaction | undefined>;
   /** Accounts a transaction can be recorded against; the first is the default. Empty until `loadAccounts()`. */
   getAccounts(): TrackingAccount[];
   /** Fetches what `getAccounts()` returns. Call it before showing a form. */

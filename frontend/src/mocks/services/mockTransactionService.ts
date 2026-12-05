@@ -38,6 +38,8 @@ export const mockTransactionService: TransactionService = {
 
   loadTransactions: async () => transactions,
 
+  loadTransaction: async (id) => findTransaction(id),
+
   getAccounts: () => mockTrackingAccounts,
 
   loadAccounts: async () => mockTrackingAccounts,

@@ -1,6 +1,6 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { getAccounts } from '@/api/endpoints/accounts';
-import { listTransactions } from '@/api/endpoints/transactions';
+import { getTransaction, listTransactions } from '@/api/endpoints/transactions';
 import { TransactionPageResponse, TransactionResponse } from '@/api/types';
 import { ROUTES } from '@/navigation/routes';
 import { useSessionStore } from '@/store/sessionStore';
@@ -24,6 +24,7 @@ jest.mock('@/api/endpoints/transactions');
 jest.mock('@/api/endpoints/accounts');
 
 const list = jest.mocked(listTransactions);
+const byId = jest.mocked(getTransaction);
 jest.mocked(getAccounts).mockResolvedValue([
   { id: 'acc-1', name: 'CIB Account', type: 'card', currency: 'EGP', cardLast4: '4821' },
   { id: 'acc-2', name: 'Cash', type: 'cash', currency: 'EGP' },
@@ -76,6 +77,7 @@ const open = async (route: string, params = '') => {
 
 beforeEach(() => {
   list.mockReset();
+  byId.mockReset();
   useSessionStore.setState({ user: { fullName: 'Demo User', email: 'demo@masroofy.app' }, sessionChecked: true });
 });
 
@@ -127,6 +129,7 @@ describe('View all on the backend', () => {
 
   it('opens the details of a listed transaction', async () => {
     list.mockResolvedValue(page([carrefour, uber]));
+    byId.mockResolvedValue(uber);
     await open(ROUTES.transactions.list);
 
     await press(await screen.findByText('Uber ride'));
@@ -138,18 +141,21 @@ describe('View all on the backend', () => {
 });
 
 describe('Transaction details on the backend', () => {
-  it('opened from Home before View all, it loads the record and says it came from an SMS', async () => {
-    list.mockResolvedValue(page([carrefour, uber]));
+  it('opened from Home before View all, it loads only that record and says it came from an SMS', async () => {
+    byId.mockResolvedValue(carrefour);
 
     await open(ROUTES.transactions.details, '?id=tx-1');
 
     expect(screen).toHavePathname(toUrl(ROUTES.transactions.details));
     expect(await screen.findByText('CARREFOUR')).toBeTruthy();
+    expect(byId).toHaveBeenCalledWith('tx-1');
+    expect(list).not.toHaveBeenCalled();
     expect(screen.getByText(tx.details.sources.sms)).toBeTruthy();
     expect(screen.getByText('CIB Account •4821')).toBeTruthy();
   });
 
   it('steps back to View all when the record is not on the backend any more', async () => {
+    byId.mockRejectedValue(new ApiError('NOT_FOUND', 404));
     list.mockResolvedValue(page([uber]));
 
     await open(ROUTES.transactions.details, '?id=tx-gone');
@@ -158,8 +164,20 @@ describe('Transaction details on the backend', () => {
     expect(await screen.findByText('Uber ride')).toBeTruthy();
   });
 
+  it('a record deleted since View all loaded it: the tap that opens it steps straight back', async () => {
+    list.mockResolvedValue(page([carrefour, uber]));
+    byId.mockRejectedValue(new ApiError('NOT_FOUND', 404));
+    await open(ROUTES.transactions.list);
+
+    // The 404 answers within the double-tap cooldown of the tap: the step back must not be dropped.
+    await press(await screen.findByText('Uber ride'));
+
+    expect(byId).toHaveBeenCalledWith('tx-2');
+    expect(screen).toHavePathname(toUrl(ROUTES.transactions.list));
+  });
+
   it('a failed load offers Retry instead of leaving', async () => {
-    list.mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 0)).mockResolvedValueOnce(page([carrefour]));
+    byId.mockRejectedValueOnce(new ApiError('NETWORK_ERROR', 0)).mockResolvedValueOnce(carrefour);
 
     await open(ROUTES.transactions.details, '?id=tx-1');
     expect(await screen.findByText(tx.details.loadFailed)).toBeTruthy();
@@ -167,7 +185,18 @@ describe('Transaction details on the backend', () => {
 
     await press(screen.getByText(tx.details.retry));
 
+    expect(byId).toHaveBeenCalledTimes(2);
     expect(await screen.findByText('CARREFOUR')).toBeTruthy();
     expect(screen.getByText(tx.details.sources.sms)).toBeTruthy();
+  });
+
+  it('shows the fresh record when it changed since View all loaded it', async () => {
+    list.mockResolvedValue(page([carrefour]));
+    byId.mockResolvedValue({ ...carrefour, title: 'CARREFOUR MAADI' });
+    await open(ROUTES.transactions.list);
+
+    await press(await screen.findByText('CARREFOUR'));
+
+    expect(await screen.findByText('CARREFOUR MAADI')).toBeTruthy();
   });
 });

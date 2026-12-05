@@ -1,5 +1,5 @@
 import { router as expoRouter } from 'expo-router';
-import { router } from '@/navigation/router';
+import { automaticRouter, router } from '@/navigation/router';
 import { ROUTES } from '@/navigation/routes';
 
 jest.mock('expo-router', () => ({
@@ -33,5 +33,21 @@ describe('navigation guard', () => {
     wait(400);
     router.push(ROUTES.sms.import);
     expect(expoRouter.push).toHaveBeenCalledTimes(2);
+  });
+
+  it('a step back the app takes by itself is never dropped, even right after a tap', () => {
+    router.push(ROUTES.transactions.details);
+    wait(20);
+    automaticRouter.back();
+    automaticRouter.replace(ROUTES.transactions.list);
+    expect(expoRouter.back).toHaveBeenCalledTimes(1);
+    expect(expoRouter.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('a tap right after an automatic step back is still ignored', () => {
+    automaticRouter.back();
+    wait(50);
+    router.push(ROUTES.transactions.list);
+    expect(expoRouter.push).not.toHaveBeenCalled();
   });
 });

@@ -1,18 +1,19 @@
 import * as Crypto from 'expo-crypto';
 import { getAccounts } from '@/api/endpoints/accounts';
-import { createTransaction, listTransactions } from '@/api/endpoints/transactions';
+import { createTransaction, getTransaction, listTransactions } from '@/api/endpoints/transactions';
 import { AccountResponse, TransactionResponse } from '@/api/types';
 import { strings } from '@/strings';
 import { TrackingAccount } from '@/types/sms';
 import { Transaction, TransactionCategory, TransactionInput } from '@/types/transaction';
-import { AppError } from '@/utils/errors';
+import { ApiError, AppError } from '@/utils/errors';
 import { TransactionService } from '../types';
 import { forgetAtSignOut, startedInSession } from './sessionCache';
 
 /**
  * The real backend behind `TransactionService` (used when the transactions source is `api`).
- * The backend lists and adds transactions (docs/frontend-api/12-add-transaction.md) but has no
- * edit or delete API yet, so edit and delete fail with a generic error.
+ * The backend lists, reads one and adds transactions (docs/frontend-api/12-add-transaction.md,
+ * Masroofy/docs/view-all-integration.md) but has no edit or delete API yet, so edit and delete
+ * fail with a generic error.
  */
 
 const MAX_RECENT_SEARCHES = 5;
@@ -61,6 +62,12 @@ const fetchAll = async () => {
   return all;
 };
 
+/** The backend has no such record for this user: unknown, deleted, another user's, or not a UUID. */
+const isMissing = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.code === 'NOT_FOUND' ||
+    (error.code === 'VALIDATION_FAILED' && error.fieldErrors.some(({ field }) => field === 'id')));
+
 let accounts: TrackingAccount[] = [];
 let transactions: Transaction[] = [];
 let recentSearches: string[] = [];
@@ -98,6 +105,24 @@ export const apiTransactionService: TransactionService = {
     const loaded = newestFirst((await fetchAll()).map(toTransaction));
     if (request.isCurrent()) transactions = loaded;
     return transactions;
+  },
+
+  async loadTransaction(id) {
+    const request = startedInSession();
+    try {
+      const loaded = toTransaction(await getTransaction(id));
+      if (request.isCurrent()) {
+        transactions = newestFirst([loaded, ...transactions.filter((transaction) => transaction.id !== id)]);
+      }
+      return loaded;
+    } catch (error) {
+      if (!isMissing(error)) throw error;
+      // Only a removal replaces the list: readers compare it by reference.
+      if (request.isCurrent() && transactions.some((transaction) => transaction.id === id)) {
+        transactions = transactions.filter((transaction) => transaction.id !== id);
+      }
+      return undefined;
+    }
   },
 
   getAccounts: () => accounts,
