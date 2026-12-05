@@ -2,6 +2,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import { NAVIGATION_COOLDOWN_MS as GUARD_MS } from '@/navigation/router';
 import { ROUTES } from '@/navigation/routes';
 import { smsService } from '@/services/smsService';
+import { transactionService } from '@/services/transactionService';
 import { BankMessage } from '@/types/sms';
 import { useSessionStore } from '@/store/sessionStore';
 import { strings } from '@/strings';
@@ -159,28 +160,34 @@ describe('Home buttons reach every Transactions and SMS screen', () => {
   });
 
   it('Details → Edit → Delete goes back to the list, not to a blank Details', async () => {
-    await open(ROUTES.app.home);
+    // Answers like the mock but keeps its data: the other tests still need this transaction.
+    const deleting = jest
+      .spyOn(transactionService, 'deleteTransaction')
+      .mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    const app = await renderRouter(APP_DIR, { initialUrl: toUrl(ROUTES.app.home) });
     await tap(dashboard.recentTransactions.viewAll);
     await expectScreen(ROUTES.transactions.list, tx.list.title);
-    const before = (await screen.findAllByText('Carrefour')).length;
     await tap('Carrefour');
     await tap(tx.details.edit);
     await expectScreen(ROUTES.transactions.edit, tx.edit.title);
 
     await tap(tx.edit.delete);
     await pause();
-    fireEvent.press((await screen.findAllByText(tx.deleteDialog.confirm))[0]);
+    const pressing = fireEvent.press((await screen.findAllByText(tx.deleteDialog.confirm))[0]);
     // Step through the delete and the navigation after it: the deleted transaction's Details must never
     // show again. (Going back to it, then back again, can leave it blank: the router drops the second back.)
     const visited = new Set<string>();
     for (let step = 0; step < 100; step += 1) {
-      await wait(10);
-      visited.add(screen.getPathname());
+      await jest.advanceTimersByTimeAsync(10);
+      visited.add(app.getPathname());
     }
+    await pressing;
+    await pause();
     expect(visited).not.toContain(toUrl(ROUTES.transactions.details));
 
     await expectScreen(ROUTES.transactions.list, tx.list.title);
-    expect(screen.queryAllByText('Carrefour')).toHaveLength(before - 1);
+    expect(deleting).toHaveBeenCalledTimes(1);
+    deleting.mockRestore();
   });
 
   it('Add Transaction (quick action and + button) → Category picker', async () => {

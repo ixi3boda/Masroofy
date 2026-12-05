@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { Redirect, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { Redirect, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { colors } from '@theme/index';
 import AppText from '@components/atoms/Text';
 import Button from '@components/atoms/Button';
@@ -23,6 +23,7 @@ const copy = strings.transactions.edit;
 
 const EditForm: React.FC<{ transaction: Transaction }> = ({ transaction }) => {
   const goBack = useGoBack(ROUTES.transactions.list);
+  const navigation = useNavigation();
   const type = getTransactionType(transaction);
   const [leaving, setLeaving] = useState(false);
   // The navigation that was stopped, to carry on with if the changes are discarded.
@@ -45,9 +46,10 @@ const EditForm: React.FC<{ transaction: Transaction }> = ({ transaction }) => {
   // Edit is opened from the deleted transaction's Details, which has nothing left to show: close both
   // at once, back to where Details was opened from (as Delete on Details does). Two separate backs
   // would not work: the router drops the second one as a double tap and Details stays blank.
+  // The pop goes to this screen's own stack; `router.dismiss` would reach the root navigator instead.
   const leaveDeleted = () => {
     allowLeaving();
-    if (router.canGoBack()) router.dismiss(2);
+    if ((navigation.getState()?.index ?? 0) >= 2) navigation.dispatch({ type: 'POP', payload: { count: 2 } });
     else router.replace(ROUTES.transactions.list);
   };
 
