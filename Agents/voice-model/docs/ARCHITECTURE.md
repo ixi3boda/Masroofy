@@ -33,7 +33,7 @@
                         ▼
                  ExpenseDraft (schemas.py): values + confidence + needs_review + warnings + timings
                         ▼
-        CLI (cli.py) · REST API (api.py) · Gradio demo (gradio_app.py)
+        CLI (cli.py) · REST API (api.py)
                         ▼   user reviews / edits
                  POST /v1/expenses/confirm ──► storage.py (SQLite: transactions + corrections)
 ```
@@ -57,7 +57,7 @@
 | `asr.py` | ASR backends behind one function, validation, hallucination filter | swap models without touching the rest |
 | `pipeline.py` | `process_text`, `process_audio` with timings | every interface calls the same code |
 | `storage.py` | SQLite save/list, correction statistics | "how often users correct a field" from real use |
-| `api.py`, `cli.py`, `gradio_app.py` | interfaces | mobile app, teammates, live demo |
+| `api.py`, `cli.py` | interfaces | mobile app, teammates |
 
 ## Order inside the rule extractor (and why)
 
@@ -88,4 +88,3 @@
 | no TTS engine (generate_audio.py) | prints install commands, exit code 0 | `eval/generate_audio.py` |
 | no `tzdata` on Windows | fixed UTC+02:00 with a warning | `config.get_timezone` |
 | no `rapidfuzz` / `jiwer` | pure-Python versions of the same formulas | `fuzzy.py`, `eval/metrics.py` |
-| no `gradio` | clear install message | `gradio_app.build_demo` |

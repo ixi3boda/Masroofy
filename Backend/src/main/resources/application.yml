@@ -12,6 +12,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # Voice recordings: the voice service accepts up to 10 MB.
+      max-file-size: 10MB
+      max-request-size: 11MB
   jackson:
     default-property-inclusion: non_null
     serialization:
@@ -96,6 +101,12 @@ app:
     base-url: ${SMS_MODEL_URL:http://localhost:8001}
     connect-timeout: 2s
     read-timeout: 10s
+  voice:
+    # The Python voice service (Agents/voice-model): uvicorn voice_expense.api:app --port 8000
+    url: ${VOICE_SERVICE_URL:http://localhost:8000}
+    connect-timeout: 5s
+    # Speech-to-text on CPU can take several seconds; the first request also loads the model.
+    read-timeout: 120s
   demo:
     # DEVELOPMENT ONLY. At startup, create/update these users in Firebase and PostgreSQL and reload their demo data
     # (accounts, transactions, budget) so the dashboard always shows a full current month. Never enable in production.

@@ -362,7 +362,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--manifest", help="CSV with id,path,... (audio mode)")
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))
     ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
-    ap.add_argument("--asr-language", choices=["ar", "auto", "en"], default=None)
+    ap.add_argument("--asr-language", choices=["ar", "auto", "en", "ar_en"], default=None)
     ap.add_argument("--asr-backend", choices=["auto", "faster_whisper", "openai_api", "mock"], default=None)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--compare", action="store_true", help="text: rules vs hybrid; audio: ASR language ar vs auto")

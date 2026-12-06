@@ -85,6 +85,33 @@ def _index() -> tuple[dict[tuple[str, ...], str], int, dict[str, int]]:
     return idx, max_len, priorities
 
 
+# Whisper often swaps an emphatic letter for its plain twin ("طبرع" for "تبرع", "صفر" for "سفر").
+_LOOSE_TABLE = str.maketrans({"ط": "ت", "ص": "س", "ض": "د", "ظ": "ز", "ذ": "ز", "ث": "س"})
+_MIN_LOOSE_LEN = 4
+
+
+def _loose(word: str) -> str:
+    return word.translate(_LOOSE_TABLE)
+
+
+@lru_cache(maxsize=1)
+def _loose_index() -> dict[str, str]:
+    """Single Arabic keywords keyed by their loose form; a loose form shared by two categories is dropped."""
+    idx, _, _ = _index()
+    out: dict[str, str] = {}
+    clash: set[str] = set()
+    for key, cat in idx.items():
+        if len(key) != 1 or len(key[0]) < _MIN_LOOSE_LEN or not ("\u0600" <= key[0][0] <= "\u06ff"):
+            continue
+        lk = _loose(key[0])
+        if lk in out and out[lk] != cat:
+            clash.add(lk)
+        out.setdefault(lk, cat)
+    for lk in clash:
+        out.pop(lk, None)
+    return out
+
+
 def keyword_folds() -> set[str]:
     """All single-word keyword keys (used by merchants.py to avoid treating 'groceries' as a shop)."""
     idx, _, _ = _index()
@@ -122,6 +149,17 @@ def find_keywords(tokens: list[Token], skip: Optional[set[int]] = None) -> list[
                 break
         if not found:
             i += 1
+    if not hits:
+        # Last resort, only when nothing matched exactly: ignore emphatic/plain letter swaps.
+        loose = _loose_index()
+        for tok in tokens:
+            if tok.index in skip or not tok.is_arabic:
+                continue
+            for _, word in prefix_variants(tok.fold):
+                cat = loose.get(_loose(word)) if len(word) >= _MIN_LOOSE_LEN else None
+                if cat:
+                    hits.append(KeywordHit(cat, tok.index, tok.index + 1, 1, tok.text))
+                    break
     return hits
 
 

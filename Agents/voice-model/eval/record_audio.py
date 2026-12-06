@@ -12,7 +12,7 @@ Then: Enter = keep and go on, r = record again, s = skip, q = quit.
 
 No microphone / no sounddevice? Record on your phone instead and copy the files
 to eval/audio/real/<speaker>/<id>.wav (or .m4a/.mp3/.ogg), then run with
---scan to build the manifest. In Colab see docs/COLAB.md (upload the folder).
+--scan to build the manifest.
 
 WHY: TTS voices are clean and always pronounce numbers the same way. Real
 people mumble, code-switch differently and record in noisy rooms. The

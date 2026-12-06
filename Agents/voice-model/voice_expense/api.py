@@ -142,25 +142,30 @@ def health() -> dict[str, Any]:
     }
 
 
-@app.post("/v1/expenses/parse-text", response_model=ExpenseDraft, responses=_ERRORS, summary="Parse typed text")
+@app.post("/v1/expenses/parse-text", response_model=ExpenseDraft, responses=_ERRORS,
+          summary="Parse typed text or text from the phone's speech recognizer")
 def parse_text(req: ParseTextRequest) -> ExpenseDraft:
     if not req.text.strip():
         raise APIError(400, "empty_text", "text is empty")
+    if req.source == "typed" and (req.alternatives or req.speech_confidence is not None):
+        raise APIError(422, "speech_fields_without_speech",
+                       "alternatives and speech_confidence are only accepted with source=speech")
     ref = _parse_reference(req.reference_time)
-    return process_text(req.text, now=ref, extractor=req.extractor)
+    return process_text(req.text, now=ref, extractor=req.extractor, source=req.source,
+                        alternatives=req.alternatives, speech_confidence=req.speech_confidence)
 
 
 @app.post("/v1/expenses/parse-audio", response_model=ExpenseDraft, responses=_ERRORS, summary="Parse a voice recording")
 async def parse_audio(
     file: UploadFile = File(..., description="wav / mp3 / m4a / ogg / webm recording, max 60 s"),
     reference_time: Optional[str] = Form(None, description="ISO datetime, e.g. 2026-11-20T14:00:00+02:00"),
-    language: Optional[str] = Form(None, description="ar | en | auto (default from settings)"),
+    language: Optional[str] = Form(None, description="ar_en | ar | en | auto (default from settings)"),
     extractor: Optional[str] = Form(None, description="rules | llm | hybrid"),
 ) -> ExpenseDraft:
     settings = get_settings()
     ref = _parse_reference(reference_time)
-    if language is not None and language not in ("ar", "en", "auto"):
-        raise APIError(422, "invalid_language", "language must be ar, en or auto")
+    if language is not None and language not in ("ar_en", "ar", "en", "auto"):
+        raise APIError(422, "invalid_language", "language must be ar_en, ar, en or auto")
     if extractor is not None and extractor not in ("rules", "llm", "hybrid"):
         raise APIError(422, "invalid_extractor", "extractor must be rules, llm or hybrid")
     suffix = Path(file.filename or "audio.wav").suffix.lower() or ".wav"

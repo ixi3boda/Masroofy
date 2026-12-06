@@ -1,7 +1,7 @@
 """The public entry points: `process_text` and `process_audio`.
 
 WHY a thin pipeline module:
-    The CLI, the REST API, the Gradio demo, the smoke test and the evaluation
+    The CLI, the REST API, the smoke test and the evaluation
     all call exactly these two functions, so they all behave the same way.
     Each stage is timed (asr, normalize, extract, total) because the project
     proposal asks us to report how long processing takes.
@@ -23,7 +23,7 @@ from .extractor import FIELDS, ExtractionOutcome, extract
 from .llm_extractor import LLMExtractor
 from .multi import share_context, split_expenses
 from .normalize import normalize_text, tokenize
-from .schemas import ExpenseDraft, Timings
+from .schemas import ExpenseDraft, InputSource, Timings
 
 
 def _make_draft(text: str, out: ExtractionOutcome, now: datetime, warnings: list[str],
@@ -104,17 +104,68 @@ def _build_draft(text: str, now: datetime, settings: Settings, mode: Optional[st
     return top
 
 
-def process_text(text: str, now: Optional[datetime | str] = None, extractor: Optional[str] = None,
-                 settings: Optional[Settings] = None, llm: Optional[LLMExtractor] = None) -> ExpenseDraft:
-    """Turn typed/transcribed text into an ExpenseDraft.
+def _draft_score(draft: ExpenseDraft) -> tuple[int, int, float]:
+    """Higher is better: every expense has an amount, then fewer fields to review, then more confidence."""
+    items = draft.items or [draft]
+    return (
+        int(all(d.amount is not None for d in items)),
+        -sum(len(d.needs_review) for d in items),
+        sum(sum(d.confidence.values()) for d in items),
+    )
 
-    now:       reference time for relative dates (default: current Cairo time)
-    extractor: "rules" | "llm" | "hybrid" (default: EXTRACTOR_MODE setting)
+
+def _pick_hypothesis(hypotheses: list[str], now: datetime, settings: Settings) -> int:
+    """Index of the recognizer guess the rules understand best; the first (the recognizer's own pick) on a tie.
+
+    Only the rules run here (about 1 ms per guess), so an LLM is never called once per guess.
+    """
+    scores = [_draft_score(_build_draft(h, now, settings, "rules", None, None, time.perf_counter()))
+              for h in hypotheses]
+    return max(range(len(hypotheses)), key=lambda i: (scores[i], -i))
+
+
+def _flag_low_speech_confidence(draft: ExpenseDraft, speech_confidence: Optional[float],
+                                settings: Settings) -> None:
+    if speech_confidence is None or speech_confidence >= settings.speech_review_confidence:
+        return
+    note = f"The speech recognizer was unsure of what it heard (confidence {speech_confidence:.2f}). Check the amount."
+    for d in [draft] + draft.items:
+        if "amount" not in d.needs_review:
+            d.needs_review.append("amount")
+        d.warnings = list(dict.fromkeys(d.warnings + [note]))
+
+
+def process_text(text: str, now: Optional[datetime | str] = None, extractor: Optional[str] = None,
+                 settings: Optional[Settings] = None, llm: Optional[LLMExtractor] = None,
+                 source: InputSource = "typed", alternatives: Optional[list[str]] = None,
+                 speech_confidence: Optional[float] = None) -> ExpenseDraft:
+    """Turn typed text, or text from the phone's speech recognizer, into an ExpenseDraft.
+
+    now:               reference time for relative dates (default: current Cairo time)
+    extractor:         "rules" | "llm" | "hybrid" (default: EXTRACTOR_MODE setting)
+    source:            "typed" or "speech" (the phone's recognizer wrote `text`)
+    alternatives:      the recognizer's other guesses, best first; the one the rules understand best is used
+    speech_confidence: the recognizer's confidence in `text` (0..1); below SPEECH_REVIEW_CONFIDENCE the amount
+                       is flagged for review
     """
     t_start = time.perf_counter()
     settings = settings or get_settings()
     ref = resolve_now(now, settings.timezone_name)
-    return _build_draft(text or "", ref, settings, extractor, llm, None, t_start)
+    text = text or ""
+    hypotheses = list(dict.fromkeys(h for h in [text, *(alternatives or [])] if h.strip()))
+    chosen = _pick_hypothesis(hypotheses, ref, settings) if len(hypotheses) > 1 else 0
+    if chosen:
+        text = hypotheses[chosen]
+        speech_confidence = None  # the recognizer's confidence was for its first guess, not this one
+    draft = _build_draft(text, ref, settings, extractor, llm, None, t_start)
+    for d in [draft] + draft.items:
+        d.input_source = source
+    if chosen:
+        note = f"Used the speech recognizer's guess #{chosen + 1}, which gave a more complete expense."
+        for d in [draft] + draft.items:
+            d.warnings = list(dict.fromkeys(d.warnings + [note]))
+    _flag_low_speech_confidence(draft, speech_confidence, settings)
+    return draft
 
 
 def process_audio(path: str | os.PathLike[str], now: Optional[datetime | str] = None,
@@ -129,5 +180,6 @@ def process_audio(path: str | os.PathLike[str], now: Optional[datetime | str] = 
     draft = _build_draft(asr.text, ref, settings, extractor, llm, asr, t_start)
     note = f"ASR backend: {asr.backend}"
     for d in [draft] + draft.items:
+        d.input_source = "audio"
         d.warnings = list(dict.fromkeys(d.warnings + [note]))
     return draft

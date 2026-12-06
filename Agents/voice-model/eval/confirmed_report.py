@@ -3,7 +3,7 @@
     python eval/confirmed_report.py                 # uses DB_PATH (default expenses.db)
     python eval/confirmed_report.py --db expenses.db --since 2026-11-01
 
-WHY: every time someone presses "Confirm" (Gradio demo, CLI interactive mode or
+WHY: every time someone presses "Confirm" (CLI interactive mode or
 POST /v1/expenses/confirm) we store BOTH the original draft and the final values.
 If we treat the confirmed values as the correct answer ("ground truth") and the draft
 as the prediction, we can compute the same metrics as eval/evaluate.py on real users'
@@ -144,7 +144,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     records = load_records(db_path, args.since)
     if not records:
         print(f"No confirmed transactions found in {db_path}.\n"
-              "Confirm some drafts first (python -m voice_expense.gradio_app, or the CLI 'interactive' mode), "
+              "Confirm some drafts first (the CLI 'interactive' mode, or POST /v1/expenses/confirm), "
               "or pass --db with the right file.")
         return 1
     out_dir = Path(args.out) / f"confirmed-{datetime.now().strftime('%Y%m%d-%H%M%S')}"

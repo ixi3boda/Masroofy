@@ -10,7 +10,7 @@ Speak (or type) an expense in **Egyptian Arabic, English or a mix of both** and 
 
 Graduation project — Personal Finance and Investment Mobile App, Computer and Communications Engineering,
 Alexandria University, 2026–2027. This repository is the voice-entry feature: speech-to-text, field
-extraction, the review/confirm flow, a REST API for the mobile app, a web demo and the evaluation tooling.
+extraction, the review/confirm flow, a REST API for the mobile app and the evaluation tooling.
 
 ## Quick start (5 commands)
 
@@ -22,7 +22,6 @@ pytest -q                                                # → all pass
 python -m voice_expense.cli text "صرفت 250 على groceries امبارح" --now 2026-11-20T14:00
 ```
 The last command prints amount 250, EGP, category groceries, date 2026-11-19.
-(Or run `bash setup.sh` / `setup.bat`, which does the first three for you.)
 
 ## All commands
 
@@ -38,13 +37,12 @@ The last command prints amount 250, EGP, category groceries, date 2026-11-19.
 | 8 | `pip install -r requirements-audio-gen.txt && python eval/generate_audio.py --limit 20` then `python eval/evaluate.py --mode audio --manifest eval/audio/synthetic/manifest.csv` | end-to-end audio evaluation (WER/CER, latency) |
 | 8a | `python eval/make_label_sheet.py` → label in Excel → `python eval/import_labels.py` → `python eval/evaluate.py --mode audio --dataset eval/dataset/real.jsonl --manifest eval/dataset/real_manifest.csv` | **real dataset** numbers: WER/CER, accuracy with 95% CI, precision/recall/F1 (see docs/REAL_DATASET.md) |
 | 8b | `python eval/confirmed_report.py` | accuracy / F1 / correction rate on transactions users confirmed (draft vs final) |
+| 8c | `python eval/recognizer_style.py` then `python eval/evaluate.py --mode text --extractor rules --dataset eval/dataset/recognizer_style/phrases.jsonl` (the files are generated, not kept in git) | the datasets rewritten as the phone's speech recognizer writes them (Arabic letters for brands, ١٥٠ digits), to check the rules on that style |
+| 8d | `python eval/google_stt.py` (needs `GOOGLE_API_KEY` in `.env`) then `python eval/evaluate.py --mode audio --asr-backend mock --manifest eval/audio/google/manifest.csv` | Google Cloud Speech-to-Text (ar-EG) on the clips, scored like Whisper: the closest computer stand-in for the phone recognizer |
 | 9 | `uvicorn voice_expense.api:app --reload` → http://127.0.0.1:8000/docs | REST API with Swagger |
-| 10 | `pip install -r requirements-demo.txt && python -m voice_expense.gradio_app` | microphone web demo (`--share` for a public link) |
 
 Windows note: commands are the same except activation (`.venv\Scripts\activate`) and, if `python` is not found, use `py`.
 If Arabic looks broken in the console, run `chcp 65001` or use Windows Terminal.
-
-Google Colab (GPU, `large-v3`, public demo link): see **docs/COLAB.md**.
 
 ## What each part does
 
@@ -55,7 +53,8 @@ Google Colab (GPU, `large-v3`, public demo link): see **docs/COLAB.md**.
 | Field extraction (rules) | `numbers.py`, `currency.py`, `dates.py`, `merchants.py`, `categories.py`, `rule_extractor.py` | offline, deterministic, ~1 ms per sentence |
 | Field extraction (LLM, optional) | `llm_extractor.py`, `extractor.py` | Claude or any OpenAI-compatible model (incl. free local **Ollama**) for hard sentences, validated JSON, falls back to rules on any problem |
 | Draft → review → confirm | `schemas.py`, `storage.py` | per-field confidence + `needs_review`; only confirmed items go to SQLite, with the fields the user corrected |
-| Interfaces | `cli.py`, `api.py`, `gradio_app.py` | terminal, REST API for the mobile app, browser demo with microphone |
+| Interfaces | `cli.py`, `api.py` | terminal, REST API for the mobile app |
+| Phone speech recognizer | `pipeline.process_text(source="speech")` | the main voice path: the app sends Android's recognizer text, its other guesses and its confidence to `parse-text`; Whisper (`parse-audio`) is the fallback (docs/API.md, docs/DECISIONS.md) |
 | Evaluation | `eval/` | 100 labeled phrases (30 Arabic, 30 English, 30 mixed, 10 Franco) + 30 unseen ones, TTS audio generator, recorder, metrics + Markdown report |
 | Tests | `tests/`, `scripts/smoke_test.py` | 320+ offline tests and a 10-second smoke test |
 
@@ -80,11 +79,12 @@ Copy `.env.example` to `.env`. Everything has a safe default; the most useful se
 | `ASR_BACKEND` | `auto` | `auto`, `faster_whisper`, `openai_api`, `mock` |
 | `WHISPER_MODEL` | `small` | `base` (fast), `small` (CPU default), `medium`/`large-v3` (GPU) |
 | `WHISPER_DEVICE` | `cpu` | `cpu` always works; `cuda`/`auto` only with NVIDIA CUDA 12 + cuDNN installed (e.g. Colab) |
-| `ASR_LANGUAGE` | `ar` | forcing Arabic works better for Egyptian/mixed speech; `auto` to compare |
+| `ASR_LANGUAGE` | `ar_en` | detect Arabic vs English only (`ar`, `en`, `auto` also accepted); see docs/DECISIONS.md |
 | `EXTRACTOR_MODE` | `hybrid` | `rules`, `llm`, `hybrid` (rules first, LLM only when unsure) |
 | `LLM_PROVIDER` | `none` | `anthropic` or `openai_compatible` |
+| `SPEECH_REVIEW_CONFIDENCE` | `0.5` | phone speech recognizer confidence below this flags the amount (parse-text with `source: speech`) |
 | `MULTI_EXPENSE` | `1` | split one recording with several expenses into one draft each (see below) |
-| `ASR_PRELOAD` | `1` | load Whisper when the API/demo starts, so the first recording is not ~8 s slower |
+| `ASR_PRELOAD` | `1` | load Whisper when the API starts, so the first recording is not ~8 s slower |
 | `WHISPER_BEAM_SIZE` / `WHISPER_CPU_THREADS` | `5` / `0` | decoding speed knobs; the defaults were fastest on a 4-core laptop |
 
 ### Several expenses in one recording
@@ -103,7 +103,7 @@ price ("عيش وجبنة بـ 45") does not split.
 | `small` (default) | ~3 |
 | `large-v3-turbo` | ~16–18, with no visible accuracy gain on our synthetic clips |
 
-Use bigger models on a GPU (see docs/COLAB.md) or the `openai_api` backend.
+Use bigger models on a GPU (e.g. Google Colab) or the `openai_api` backend.
 
 ### Optional LLM
 

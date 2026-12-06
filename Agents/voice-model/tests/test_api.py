@@ -43,6 +43,28 @@ def test_parse_text(client: TestClient) -> None:
     assert d["date"] == "2026-11-19" and d["extraction_method"] == "rules"
 
 
+def test_parse_text_from_speech_recognizer(client: TestClient) -> None:
+    r = client.post("/v1/expenses/parse-text",
+                    json={"text": "دفعت جنيه في اوبر امبارح", "reference_time": REF, "extractor": "rules",
+                          "source": "speech", "alternatives": ["دفعت ١٥٠ جنيه في اوبر امبارح"],
+                          "speech_confidence": 0.8})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["amount"] == 150.0 and d["merchant"] == "Uber" and d["input_source"] == "speech"
+    assert d["transcript"] == "دفعت ١٥٠ جنيه في اوبر امبارح"
+
+
+def test_parse_text_speech_fields_need_speech_source(client: TestClient) -> None:
+    r = client.post("/v1/expenses/parse-text", json={"text": "دفعت 5", "speech_confidence": 0.4})
+    assert r.status_code == 422 and r.json()["error_code"] == "speech_fields_without_speech"
+
+
+@pytest.mark.parametrize("extra", [{"speech_confidence": 1.5}, {"alternatives": ["a"] * 6}, {"source": "radio"}])
+def test_parse_text_rejects_bad_speech_fields(client: TestClient, extra: dict) -> None:
+    r = client.post("/v1/expenses/parse-text", json={"text": "دفعت 5", "source": "speech", **extra})
+    assert r.status_code == 422 and r.json()["error_code"] == "validation_error"
+
+
 def test_parse_text_validation_error(client: TestClient) -> None:
     r = client.post("/v1/expenses/parse-text", json={"reference_time": REF})
     assert r.status_code == 422
@@ -62,7 +84,7 @@ def test_parse_audio_mock(client: TestClient, audio_fixtures) -> None:
     # the API must still answer with a draft that flags everything for review.
     assert r.status_code == 200
     d = r.json()
-    assert d["amount"] is None and "amount" in d["needs_review"]
+    assert d["amount"] is None and "amount" in d["needs_review"] and d["input_source"] == "audio"
 
 
 def test_parse_audio_bad_format(client: TestClient) -> None:
