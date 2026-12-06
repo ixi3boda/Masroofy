@@ -398,3 +398,51 @@ the model once at startup; when its container exists the backend waits for it to
 calls it at `SMS_MODEL_URL` (`http://sms-model:8000` in Docker, `http://localhost:8001` when the backend runs outside
 Docker).
 
+## Voice entry (06 / Voice)
+
+The app sends a sentence (typed, or the phone speech recognizer's text) to the backend; the **voice model** reads it
+and the backend returns a draft. Nothing is stored until the user reviews the draft and confirms it, which saves a
+normal transaction with `source: voice`. Unlike SMS there is **no pending table**: the draft lives in the app. Both
+endpoints need the Bearer token.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/voice/parse` | Reads the sentence → **200** draft: `type`, `amount`, `currency`, `merchant`, `categoryKey` (the app's key), `date`, `time`, `note`, `transcript`, `needsReview`, `confidence`, `expenseCount`, `items`. **Nothing is stored.** No amount heard is not an error: `amount` is absent and `needsReview` contains it. |
+| `POST /api/v1/voice/confirm` | The **same body and rules as `POST /api/v1/transactions`** (Add Expense / Add Income) → **201** + `Location`, the transaction with `source: voice`. The same `clientRequestId` again → **200**, same transaction; with different content → **409 `IDEMPOTENCY_KEY_REUSED`**. The voice model is not called. |
+
+```jsonc
+// POST /api/v1/voice/parse
+{ "text": "صرفت 250 على groceries امبارح" }
+// 200
+{ "type": "EXPENSE", "amount": "250.00", "currency": "EGP", "categoryKey": "groceries", "date": "2026-12-05",
+  "transcript": "صرفت 250 على groceries امبارح", "needsReview": [], "confidence": 0.75, "expenseCount": 1 }
+
+// POST /api/v1/voice/confirm — the reviewed values
+{ "clientRequestId": "6f1c0b9e-3d1a-4a57-9d55-0d3c2c8f4a10", "type": "EXPENSE", "amount": "250.00",
+  "title": "Groceries", "categoryKey": "groceries", "date": "2026-12-05", "accountId": "…" }
+// 201, Location: /api/v1/transactions/{id}
+{ "id": "…", "type": "EXPENSE", "amount": "250.00", "title": "Groceries", "source": "voice", … }
+```
+
+Details:
+
+- `text`: 1–1000 characters (the voice model's limit). Egyptian Arabic, English or a mix.
+- Words like "yesterday" are resolved in the user's time zone. A date in the future is dropped (then `needsReview`
+  contains `date`).
+- Money is a string with two decimals; amounts that are not positive or too large are dropped.
+- `categoryKey`: the voice model's categories mapped to the app's keys. `food_dining` → `dining`;
+  `fuel` / `travel` → `transport`; `electronics` / `personal_care` → `shopping`;
+  `bills_utilities` / `mobile_internet` / `subscriptions` → `bills`; `housing` → `rent`; anything else → `other`.
+  An income → `otherIncome`.
+- `needsReview` uses this API's field names. Several expenses in one sentence ("200 at Carrefour and 50 on Uber")
+  → `expenseCount` > 1 and `items` holds each one; the top-level fields are the first one. Confirm each one
+  separately, with its own `clientRequestId`.
+- Errors: `400 VALIDATION_FAILED`, `401`, `422 FX_RATE_UNAVAILABLE` (confirm), and
+  `503 VOICE_MODEL_UNAVAILABLE` (model not running; nothing stored, and confirm still works).
+
+The model runs as its own service, `voice-model` in `docker-compose.yml` (see `../Agents/voice-model/README.md`),
+like `sms-model`. The dependency is `required: false`, so without it only `POST /voice/parse` fails. The backend calls
+only its `POST /v1/expenses/parse-text` (rules extractor, no LLM), at `VOICE_MODEL_URL`: `http://voice-model:8000` in
+Docker, `http://localhost:8002` when the backend runs outside Docker. It never calls the model's confirm, list or
+stats endpoints, so the model's own SQLite stays unused and transactions live only in PostgreSQL. The backend's
+integration test uses the light image `../Agents/voice-model/Dockerfile.test` (no Whisper).

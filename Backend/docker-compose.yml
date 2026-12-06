@@ -32,6 +32,23 @@ services:
     ports:
       - "127.0.0.1:${SMS_MODEL_PORT:-8001}:8000"
 
+  # The voice model (Agents/voice-model). The backend sends it text only (POST /v1/expenses/parse-text) and never
+  # calls its confirm/list/stats endpoints, so its SQLite stays unused: transactions are saved in PostgreSQL.
+  voice-model:
+    build:
+      context: ../Agents/voice-model
+    image: masroofy-voice-model:local
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: ${VOICE_MODEL_LOG_LEVEL:-INFO}
+      CORS_ALLOWED_ORIGINS: ""          # only the backend calls it
+      EXTRACTOR_MODE: rules             # no LLM, no API key
+      LLM_PROVIDER: none
+      ASR_PRELOAD: "0"                  # text only: Whisper is not loaded into memory
+    # Only reachable from this machine (Swagger UI at http://localhost:8002/docs); the backend uses the inner network.
+    ports:
+      - "127.0.0.1:${VOICE_MODEL_PORT:-8002}:8000"
+
   backend:
     build:
       context: .
@@ -43,6 +60,10 @@ services:
       # Waits for the SMS model when it is part of the stack, but doesn't need it: without the container (never
       # created, or stopped) the backend still starts and only POST /sms/parse fails. Needs Compose 2.20+.
       sms-model:
+        condition: service_healthy
+        required: false
+      # Same for the voice model: without it only POST /api/v1/voice/parse fails (503).
+      voice-model:
         condition: service_healthy
         required: false
     environment:
@@ -64,6 +85,7 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       SMS_MODEL_URL: http://sms-model:8000
+      VOICE_MODEL_URL: http://voice-model:8000
       DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
       DEMO_DATA_FOR_NEW_USERS: ${DEMO_DATA_FOR_NEW_USERS:-false}
       DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-}
