@@ -33,6 +33,12 @@ jest.mock('@components/organisms/TransactionGroupCard', () =>
 );
 jest.mock('@components/organisms/ScreenHeader', () => mockCounted('@components/organisms/ScreenHeader', 'header'));
 jest.mock('@components/atoms/Input', () => mockCounted('@components/atoms/Input', 'input'));
+jest.mock('@screens/GoldScreen', () => mockCounted('@screens/GoldScreen', 'goldScreen'));
+jest.mock('@screens/InsightsScreen', () => mockCounted('@screens/InsightsScreen', 'insightsScreen'));
+jest.mock('@components/molecules/TrendChart', () => mockCounted('@components/molecules/TrendChart', 'trendChart'));
+jest.mock('@components/organisms/SpendingBreakdownCard', () =>
+  mockCounted('@components/organisms/SpendingBreakdownCard', 'breakdown'),
+);
 jest.mock('@components/organisms/VoiceCaptureCard', () =>
   mockCounted('@components/organisms/VoiceCaptureCard', 'voiceCard'),
 );
@@ -160,6 +166,49 @@ describe('rendering', () => {
 
     // One tick a second redraws the card; the header and the rest of the screen stay as they were.
     expect(renders('voiceCard')).toBeGreaterThanOrEqual(3);
+    expect(renders('header')).toBe(0);
+  });
+
+  it('switching Gold karats renders the screen at most twice and leaves the header as it was', async () => {
+    await renderRouter('./src/app', { initialUrl: '/markets/gold' });
+    await screen.findByText(strings.markets.gold.title('21K'));
+    await settle();
+    resetRenders();
+
+    await fireEvent.press(screen.getByRole('tab', { name: strings.markets.karats['18k'] }));
+    await settle();
+
+    expect(screen.getByText(strings.markets.gold.title('18K'))).toBeTruthy();
+    expect(renders('goldScreen')).toBeLessThanOrEqual(2);
+    // The one chart, redrawn once for the new karat.
+    expect(renders('trendChart')).toBeLessThanOrEqual(2);
+  });
+
+  it('switching the Gold price range redraws the trend card only, not the Gold screen', async () => {
+    await renderRouter('./src/app', { initialUrl: '/markets/gold?tab=24k' });
+    await screen.findByText(strings.markets.gold.title('24K'));
+    await settle();
+    resetRenders();
+
+    await fireEvent.press(screen.getByRole('tab', { name: strings.markets.gold.ranges['1y'] }));
+    await settle();
+
+    expect(renders('trendChart')).toBe(1);
+    expect(renders('goldScreen')).toBe(0);
+    expect(renders('header')).toBe(0);
+  });
+
+  it('switching Insights months renders the screen at most twice and draws the breakdown once', async () => {
+    await renderRouter('./src/app', { initialUrl: '/insights/overview' });
+    await screen.findByText(strings.insights.overview.breakdownTitle);
+    await settle();
+    resetRenders();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'September' }));
+    await settle();
+
+    expect(renders('insightsScreen')).toBeLessThanOrEqual(2);
+    expect(renders('breakdown')).toBe(1);
     expect(renders('header')).toBe(0);
   });
 

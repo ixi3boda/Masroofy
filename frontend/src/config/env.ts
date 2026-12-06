@@ -6,7 +6,16 @@
  */
 
 export type DataSource = 'mock' | 'api';
-export type ServiceName = 'auth' | 'dashboard' | 'sms' | 'transactions' | 'voice' | 'planning';
+export type ServiceName =
+  | 'auth'
+  | 'dashboard'
+  | 'sms'
+  | 'transactions'
+  | 'voice'
+  | 'planning'
+  | 'receipts'
+  | 'insights'
+  | 'markets';
 
 /** Services that have a backend API today. `api` for any other one falls back to `mock`. */
 const HAS_API: Record<ServiceName, boolean> = {
@@ -16,6 +25,9 @@ const HAS_API: Record<ServiceName, boolean> = {
   transactions: true,
   voice: false,
   planning: false,
+  receipts: false,
+  insights: false,
+  markets: false,
 };
 
 const warn = (message: string) => {
@@ -38,6 +50,9 @@ const requested: Record<ServiceName, DataSource> = {
   sms: parseSource('EXPO_PUBLIC_SMS_SOURCE', process.env.EXPO_PUBLIC_SMS_SOURCE) ?? API_MODE,
   voice: parseSource('EXPO_PUBLIC_VOICE_SOURCE', process.env.EXPO_PUBLIC_VOICE_SOURCE) ?? API_MODE,
   planning: parseSource('EXPO_PUBLIC_PLANNING_SOURCE', process.env.EXPO_PUBLIC_PLANNING_SOURCE) ?? API_MODE,
+  receipts: parseSource('EXPO_PUBLIC_RECEIPTS_SOURCE', process.env.EXPO_PUBLIC_RECEIPTS_SOURCE) ?? API_MODE,
+  insights: parseSource('EXPO_PUBLIC_INSIGHTS_SOURCE', process.env.EXPO_PUBLIC_INSIGHTS_SOURCE) ?? API_MODE,
+  markets: parseSource('EXPO_PUBLIC_MARKETS_SOURCE', process.env.EXPO_PUBLIC_MARKETS_SOURCE) ?? API_MODE,
   transactions:
     parseSource('EXPO_PUBLIC_TRANSACTIONS_SOURCE', process.env.EXPO_PUBLIC_TRANSACTIONS_SOURCE) ?? API_MODE,
 };
@@ -88,6 +103,9 @@ const SOURCES: Record<ServiceName, DataSource> = {
   transactions: resolveTransactionsSource(),
   voice: resolveSource('voice'),
   planning: resolveSource('planning'),
+  receipts: resolveSource('receipts'),
+  insights: resolveSource('insights'),
+  markets: resolveSource('markets'),
 };
 
 /** Where a service gets its data: its in-memory mock or the real backend. */

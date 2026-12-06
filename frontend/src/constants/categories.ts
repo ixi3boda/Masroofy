@@ -41,3 +41,6 @@ export const CATEGORY_ICONS: Record<TransactionCategory | BudgetCategory, IconNa
 
 /** What a budget can be set for, in picker order: every expense category plus planning-only ones. */
 export const BUDGET_CATEGORIES: BudgetCategory[] = [...EXPENSE_CATEGORIES, 'entertainment'];
+
+/** Costs that are the same every month; insights point at the largest of the others as the one to watch. */
+export const FIXED_COST_CATEGORIES: (TransactionCategory | BudgetCategory)[] = ['rent', 'bills'];

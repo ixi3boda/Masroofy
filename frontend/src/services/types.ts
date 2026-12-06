@@ -8,6 +8,8 @@ import {
   UserProfile,
 } from '@/types/auth';
 import { DashboardSummary } from '@/types/dashboard';
+import { MonthlySpending } from '@/types/insights';
+import { GoldKarat, HistoryRange, MarketSnapshot, PriceHistory } from '@/types/markets';
 import {
   Budget,
   BudgetCategory,
@@ -18,7 +20,8 @@ import {
   SavingsGoalInput,
 } from '@/types/planning';
 import { BankMessage, BankMessageReview, BankMessageSave, TrackingAccount } from '@/types/sms';
-import { Transaction, TransactionInput } from '@/types/transaction';
+import { ReceiptPhoto, ScannedReceipt } from '@/types/receipt';
+import { Transaction, TransactionInput, TransactionReceipt } from '@/types/transaction';
 import { VoiceInterpretation } from '@/types/voice';
 
 /**
@@ -132,8 +135,11 @@ export interface VoiceService {
    * levels, 0–1. Arabic, English and a mix of both are understood, so there is no language to pick.
    */
   listen(seconds: number): { transcript: string; levels: number[] };
-  /** Amount, merchant, category and date read from the words; `null` when they hold no amount. */
-  interpret(transcript: string): Promise<VoiceInterpretation | null>;
+  /**
+   * Every transaction said in the words, in order: one per amount, each an expense or an income with
+   * its merchant, category and date. Empty when the words hold no amount.
+   */
+  interpret(transcript: string): Promise<VoiceInterpretation[]>;
   /** Records that the voice entry is this existing transaction; nothing new is added. */
   linkToExisting(transactionId: string): Promise<void>;
 }
@@ -162,4 +168,39 @@ export interface SavingsService {
   getGoal(id: string): SavingsGoal | undefined;
   /** Creates a goal, or updates goal `id`. */
   saveGoal(input: SavingsGoalInput, id?: string): Promise<SavingsGoal>;
+}
+
+/**
+ * Receipt capture and text recognition (Figma "05 / Receipt Scanning"). Only a mock exists today: it never
+ * opens the camera or the photo library, it offers sample receipt images instead.
+ */
+export interface ReceiptService {
+  /** What the camera captures. */
+  getCameraPhoto(): ReceiptPhoto;
+  /** Images "Upload from photos" can pick, in picker order. */
+  getPhotos(): ReceiptPhoto[];
+  /** Merchant, date, total and lines read from the image; `null` when the text isn't clear enough to trust. */
+  readReceipt(photoId: string): Promise<ScannedReceipt | null>;
+  /** The recorded expense with the receipt's total on its date, which the receipt would only be evidence for. */
+  findMatch(receipt: Pick<TransactionReceipt, 'total' | 'date'>): Transaction | undefined;
+  /** Keeps the receipt with an existing transaction; no expense is added and spending is unchanged. */
+  attachToTransaction(transactionId: string, receipt: TransactionReceipt): Promise<Transaction>;
+  /** Saves a new expense with the receipt kept as its evidence. */
+  saveAsExpense(input: TransactionInput, receipt: TransactionReceipt): Promise<Transaction>;
+}
+
+/** Monthly spending reports (Figma "08 / Insights & Reports"). Only a mock exists today. */
+export interface InsightsService {
+  /** Oldest first; the last one is the current month. */
+  getMonths(): MonthlySpending[];
+}
+
+/** Egyptian stock, index and gold quotes (Figma "09 / Stocks & Gold"). Only a mock with sample prices exists today. */
+export interface MarketsService {
+  /** The last quotes received. */
+  getSnapshot(): MarketSnapshot;
+  /** Asks the feed for fresh quotes; throws when none are available, and the last quotes stay as they were. */
+  refresh(): Promise<MarketSnapshot>;
+  /** Sell quotes per gram for `karat` over `range`, oldest first, ending on the current quote. */
+  getGoldHistory(karat: GoldKarat, range: HistoryRange): PriceHistory;
 }

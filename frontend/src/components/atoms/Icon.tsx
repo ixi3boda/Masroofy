@@ -11,6 +11,7 @@ import Calendar from 'lucide-react-native/icons/calendar';
 import CalendarCheck from 'lucide-react-native/icons/calendar-check';
 import Camera from 'lucide-react-native/icons/camera';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
+import ChartLine from 'lucide-react-native/icons/chart-line';
 import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -43,6 +44,7 @@ import Pencil from 'lucide-react-native/icons/pencil';
 import PiggyBank from 'lucide-react-native/icons/piggy-bank';
 import Plus from 'lucide-react-native/icons/plus';
 import Receipt from 'lucide-react-native/icons/receipt';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import ScanLine from 'lucide-react-native/icons/scan-line';
 import ScanText from 'lucide-react-native/icons/scan-text';
 import Search from 'lucide-react-native/icons/search';
@@ -117,6 +119,8 @@ const ICONS = {
   globe: Globe,
   'copy-check': CopyCheck,
   'scan-text': ScanText,
+  'chart-line': ChartLine,
+  'refresh-cw': RefreshCw,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

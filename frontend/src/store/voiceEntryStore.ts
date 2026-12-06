@@ -1,15 +1,17 @@
 import { create } from 'zustand';
-import { TransactionDraft } from '@/types/transaction';
+import { VoiceDraft } from '@/types/voice';
 
 interface VoiceEntryState {
   consented: boolean;
   /** The words of the last recording, as heard or as corrected on the review. */
   transcript: string;
-  /** The review form; `null` until a recording has been interpreted. */
-  draft: TransactionDraft | null;
+  /** One review form per transaction heard, in the order they were said; empty until interpreted. */
+  drafts: VoiceDraft[];
   toggleConsent: () => void;
   setTranscript: (transcript: string) => void;
-  setDraft: (draft: TransactionDraft) => void;
+  setDrafts: (drafts: VoiceDraft[]) => void;
+  updateDraft: (index: number, draft: VoiceDraft) => void;
+  removeDraft: (index: number) => void;
   /** Clears the recording and its review; keeps the consent for the next one. */
   clearEntry: () => void;
 }
@@ -18,9 +20,12 @@ interface VoiceEntryState {
 export const useVoiceEntryStore = create<VoiceEntryState>((set) => ({
   consented: false,
   transcript: '',
-  draft: null,
+  drafts: [],
   toggleConsent: () => set((state) => ({ consented: !state.consented })),
   setTranscript: (transcript) => set({ transcript }),
-  setDraft: (draft) => set({ draft }),
-  clearEntry: () => set({ transcript: '', draft: null }),
+  setDrafts: (drafts) => set({ drafts }),
+  updateDraft: (index, draft) =>
+    set((state) => ({ drafts: state.drafts.map((current, position) => (position === index ? draft : current)) })),
+  removeDraft: (index) => set((state) => ({ drafts: state.drafts.filter((_, position) => position !== index) })),
+  clearEntry: () => set({ transcript: '', drafts: [] }),
 }));

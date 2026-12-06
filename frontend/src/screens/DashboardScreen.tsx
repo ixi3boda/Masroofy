@@ -35,14 +35,15 @@ const openAdd = () => router.push(ROUTES.transactions.add);
 const openTransactions = () => router.push(ROUTES.transactions.list);
 const openSms = () => router.push(ROUTES.sms.messages);
 const openVoice = () => router.push(ROUTES.voice.entry);
+const openReceiptScan = () => router.push(ROUTES.receipts.scan);
 const openDetails = (id: string) => router.push({ pathname: ROUTES.transactions.details, params: { id } });
 
 const MORE_ACTIONS: ActionChipProps[] = [
   { label: copy.moreActions.savings, icon: 'piggy-bank', variant: 'brand', onPress: () => router.push(ROUTES.savings.goals) },
   { label: copy.moreActions.reminders, icon: 'bell' },
-  { label: copy.moreActions.insights, icon: 'chart-column' },
+  { label: copy.moreActions.insights, icon: 'chart-column', onPress: () => router.push(ROUTES.insights.overview) },
   { label: copy.moreActions.budgets, icon: 'wallet', onPress: () => router.push(ROUTES.budgets.overview) },
-  { label: copy.moreActions.markets, icon: 'trending-up' },
+  { label: copy.moreActions.markets, icon: 'trending-up', onPress: () => router.push(ROUTES.markets.overview) },
   { label: copy.moreActions.accounts, icon: 'landmark' },
   { label: copy.moreActions.salarySetup, icon: 'salary', onPress: () => router.push(ROUTES.salary.setup) },
 ];
@@ -54,7 +55,7 @@ const bottomBar = <BottomTabBar activeTab="home" onTabPress={tabNavigator('home'
 const quickActions = (hasNewSms: boolean): QuickActionTileProps[] => [
   { label: copy.quickActions.addTransaction, icon: 'plus', onPress: openAdd },
   { label: copy.quickActions.smsDetection, icon: 'sms', hasAlert: hasNewSms, onPress: openSms },
-  { label: copy.quickActions.scanReceipt, icon: 'scan' },
+  { label: copy.quickActions.scanReceipt, icon: 'scan', onPress: openReceiptScan },
   { label: copy.quickActions.voiceEntry, icon: 'mic', onPress: openVoice },
 ];
 
