@@ -23,6 +23,20 @@ Request:
 ```
 `reference_time` and `extractor` (rules | llm | hybrid) are optional.
 
+**Text from the phone's speech recognizer** (the main voice path: Android `SpeechRecognizer` runs on the phone and
+the app sends its text here instead of uploading audio):
+```json
+{"text": "دفعت ١٥٠ جنيه في اوبر امبارح", "source": "speech",
+ "alternatives": ["دفعت ١٥ جنيه في اوبر امبارح"], "speech_confidence": 0.87}
+```
+| field | default | meaning |
+|---|---|---|
+| `source` | `typed` | `speech` when the recognizer wrote `text`; the draft's `input_source` repeats it |
+| `alternatives` | `[]` | up to 5 other recognizer guesses, best first. The rules try each one (about 1 ms each, never the LLM) and the guess that gives the most complete expense is used; `text` wins ties. A warning says when another guess was used |
+| `speech_confidence` | none | the recognizer's confidence in `text` (0–1). Below `SPEECH_REVIEW_CONFIDENCE` (0.5) `amount` goes to `needs_review`. Ignored when another guess was used. Leave it out when the recognizer gives none (Android often reports 0 or -1: send nothing then) |
+
+`alternatives` and `speech_confidence` with `source: typed` → 422 `speech_fields_without_speech`.
+
 Response 200 (`ExpenseDraft`):
 ```json
 {
@@ -42,6 +56,7 @@ Response 200 (`ExpenseDraft`):
   "transcript": "صرفت 250 على groceries امبارح",
   "normalized_text": "صرفت 250 علي groceries امبارح",
   "extraction_method": "rules",
+  "input_source": "typed",
   "warnings": [],
   "timings_ms": {"asr": 0.0, "normalize": 0.1, "extract": 1.2, "total": 1.4, "model_load": 0.0},
   "reference_time": "2026-11-20T14:00:00+02:00",

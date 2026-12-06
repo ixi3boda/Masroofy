@@ -257,3 +257,11 @@ def test_gpu_without_cuda_libraries_falls_back_to_cpu(monkeypatch, audio_fixture
     d = process_audio(audio_fixtures["silence"], now=now)
     assert devices == [("cuda", "float16"), ("cpu", "int8")]
     assert d.merchant == "Uber" and any("ran on the CPU" in w for w in d.warnings)
+
+
+def test_recording_kept_offline_uses_the_time_it_was_spoken(audio_fixtures) -> None:
+    # No offline recognizer on the phone: the app keeps the recording and sends it days later with the time it was
+    # spoken as reference_time, so "امبارح" is the day before the recording, not before the upload.
+    d = process_audio(audio_fixtures["mixed"], now="2026-11-20T14:00:00+02:00")
+    assert d.date == date(2026, 11, 19) and d.amount == Decimal("150.00")
+    assert d.input_source == "audio" and all(i.input_source == "audio" for i in d.items)

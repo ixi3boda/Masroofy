@@ -101,6 +101,8 @@ class Settings:
     extractor_mode: str = "hybrid"
     hybrid_confidence_threshold: float = 0.6
     review_confidence_threshold: float = 0.6
+    # Phone speech recognizer confidence (0..1) below this flags the amount for review.
+    speech_review_confidence: float = 0.5
     multi_expense: bool = True  # split "200 at Carrefour and 50 on Uber" into two drafts
 
     llm_provider: str = "none"
@@ -158,6 +160,7 @@ def get_settings() -> Settings:
         extractor_mode=_get_str("EXTRACTOR_MODE", "hybrid").lower(),
         hybrid_confidence_threshold=_get_float("HYBRID_CONFIDENCE_THRESHOLD", 0.6),
         review_confidence_threshold=_get_float("REVIEW_CONFIDENCE_THRESHOLD", 0.6),
+        speech_review_confidence=_get_float("SPEECH_REVIEW_CONFIDENCE", 0.5),
         multi_expense=_get_bool("MULTI_EXPENSE", True),
         llm_provider=_get_str("LLM_PROVIDER", "none").lower(),
         llm_model=_get_str("LLM_MODEL", ""),

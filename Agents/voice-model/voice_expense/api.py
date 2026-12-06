@@ -142,12 +142,17 @@ def health() -> dict[str, Any]:
     }
 
 
-@app.post("/v1/expenses/parse-text", response_model=ExpenseDraft, responses=_ERRORS, summary="Parse typed text")
+@app.post("/v1/expenses/parse-text", response_model=ExpenseDraft, responses=_ERRORS,
+          summary="Parse typed text or text from the phone's speech recognizer")
 def parse_text(req: ParseTextRequest) -> ExpenseDraft:
     if not req.text.strip():
         raise APIError(400, "empty_text", "text is empty")
+    if req.source == "typed" and (req.alternatives or req.speech_confidence is not None):
+        raise APIError(422, "speech_fields_without_speech",
+                       "alternatives and speech_confidence are only accepted with source=speech")
     ref = _parse_reference(req.reference_time)
-    return process_text(req.text, now=ref, extractor=req.extractor)
+    return process_text(req.text, now=ref, extractor=req.extractor, source=req.source,
+                        alternatives=req.alternatives, speech_confidence=req.speech_confidence)
 
 
 @app.post("/v1/expenses/parse-audio", response_model=ExpenseDraft, responses=_ERRORS, summary="Parse a voice recording")

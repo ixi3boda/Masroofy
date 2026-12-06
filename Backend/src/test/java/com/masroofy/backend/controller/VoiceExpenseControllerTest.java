@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.dto.response.DashboardResponse.AccountRef;
+import com.masroofy.backend.dto.request.ParseVoiceTextRequest;
 import com.masroofy.backend.dto.response.DashboardResponse.CategoryRef;
 import com.masroofy.backend.dto.response.TransactionResponse;
 import com.masroofy.backend.exception.ApiException;
@@ -92,7 +93,7 @@ class VoiceExpenseControllerTest {
     @Test
     void parseTextReturnsTheDraft() throws Exception {
         loggedIn();
-        when(voice.parseText("دفعت 150 في Uber", null, "rules"))
+        when(voice.parseText(new ParseVoiceTextRequest("دفعت 150 في Uber", null, "rules", null, null, null)))
                 .thenReturn(JSON.readTree("{\"amount\":150.0,\"merchant\":\"Uber\",\"needs_review\":[]}"));
 
         mvc.perform(post("/api/v1/voice-expenses/parse-text").header("Authorization", "Bearer good")
@@ -101,6 +102,38 @@ class VoiceExpenseControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(150.0))
                 .andExpect(jsonPath("$.merchant").value("Uber"));
+    }
+
+    @Test
+    void parseTextPassesTheSpeechRecognizerFieldsOn() throws Exception {
+        loggedIn();
+        ParseVoiceTextRequest expected = new ParseVoiceTextRequest("دفعت ١٥٠ جنيه في اوبر", null, null, "speech",
+                List.of("دفعت ١٥ جنيه في اوبر"), 0.87);
+        when(voice.parseText(expected))
+                .thenReturn(JSON.readTree("{\"amount\":150.0,\"input_source\":\"speech\"}"));
+
+        mvc.perform(post("/api/v1/voice-expenses/parse-text").header("Authorization", "Bearer good")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"دفعت ١٥٠ جنيه في اوبر\",\"source\":\"speech\","
+                                + "\"alternatives\":[\"دفعت ١٥ جنيه في اوبر\"],\"speechConfidence\":0.87}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.input_source").value("speech"));
+    }
+
+    @Test
+    void parseTextChecksTheSpeechRecognizerFields() throws Exception {
+        loggedIn();
+
+        mvc.perform(post("/api/v1/voice-expenses/parse-text").header("Authorization", "Bearer good")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"150 uber\",\"source\":\"radio\",\"speechConfidence\":1.5,"
+                                + "\"alternatives\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[?(@.field == 'source')].code").value("Pattern"))
+                .andExpect(jsonPath("$.fieldErrors[?(@.field == 'speechConfidence')].code").value("DecimalMax"))
+                .andExpect(jsonPath("$.fieldErrors[?(@.field == 'alternatives')].code").value("Size"));
+        verifyNoInteractions(voice);
     }
 
     @Test
@@ -181,7 +214,7 @@ class VoiceExpenseControllerTest {
     @Test
     void voiceServiceErrorsUseTheUsualErrorBody() throws Exception {
         loggedIn();
-        when(voice.parseText(any(), any(), any())).thenThrow(new ApiException(ErrorCode.VOICE_INPUT_REJECTED,
+        when(voice.parseText(any())).thenThrow(new ApiException(ErrorCode.VOICE_INPUT_REJECTED,
                 "No amount was found.", Map.of("voiceErrorCode", "amount_required"), List.of(), null));
 
         mvc.perform(post("/api/v1/voice-expenses/parse-text").header("Authorization", "Bearer good")

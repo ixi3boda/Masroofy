@@ -63,16 +63,21 @@ public class VoiceExpenseController {
         return voice.health();
     }
 
-    @Operation(summary = "Turn a typed sentence into a draft",
-            description = "Returns the voice service's draft (snake_case fields). Nothing is saved. Several "
-                    + "expenses in one sentence come back in `items` (see parse-audio).")
+    @Operation(summary = "Turn a typed sentence, or the phone's speech recognizer text, into a draft",
+            description = "The main voice path: the app runs Android's speech recognizer and sends its text here with "
+                    + "`source: speech`, its other guesses in `alternatives` and its confidence in "
+                    + "`speechConfidence`. Returns the voice service's draft (snake_case fields); `input_source` says "
+                    + "where the text came from. Nothing is saved. Several expenses in one sentence come back in "
+                    + "`items` (see parse-audio).")
     @PostMapping(value = "/parse-text", consumes = MediaType.APPLICATION_JSON_VALUE)
     public JsonNode parseText(@Valid @RequestBody ParseVoiceTextRequest request) {
-        return voice.parseText(request.text(), request.referenceTime(), request.extractor());
+        return voice.parseText(request);
     }
 
     @Operation(summary = "Turn a recording into a draft",
-            description = "Multipart upload, at most 10 MB (.m4a, .wav, .mp3, .ogg...). Returns the voice service's "
+            description = "Fallback when the phone cannot recognize the speech itself (no Google speech service, or "
+                    + "offline without an Arabic offline pack): the server transcribes it. A recording kept offline "
+                    + "and sent later must carry the time it was spoken in `referenceTime`. Multipart upload, at most 10 MB (.m4a, .wav, .mp3, .ogg...). Returns the voice service's "
                     + "draft with the transcript. Nothing is saved. One recording can hold several expenses: when "
                     + "`expense_count` > 1, show every entry of `items` and confirm each one separately (its own "
                     + "`clientRequestId`); the top-level fields are only the first expense.")
@@ -86,7 +91,8 @@ public class VoiceExpenseController {
 
     @Operation(summary = "Save a reviewed draft",
             description = "Applies the user's corrections and saves the transaction with the same rules as Add "
-                    + "Expense / Add Income. The source is `voice` for a recording and `text` for a typed sentence. "
+                    + "Expense / Add Income. The source is `voice` for speech (recognizer text or a recording) and `text` for "
+                    + "a typed sentence. "
                     + "Sending the same `clientRequestId` again returns the first transaction (200).")
     @ApiResponse(responseCode = "201", description = "Saved")
     @ApiResponse(responseCode = "200", description = "Already saved by an earlier request with this clientRequestId")

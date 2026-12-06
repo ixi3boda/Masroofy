@@ -38,6 +38,8 @@ The last command prints amount 250, EGP, category groceries, date 2026-11-19.
 | 8 | `pip install -r requirements-audio-gen.txt && python eval/generate_audio.py --limit 20` then `python eval/evaluate.py --mode audio --manifest eval/audio/synthetic/manifest.csv` | end-to-end audio evaluation (WER/CER, latency) |
 | 8a | `python eval/make_label_sheet.py` → label in Excel → `python eval/import_labels.py` → `python eval/evaluate.py --mode audio --dataset eval/dataset/real.jsonl --manifest eval/dataset/real_manifest.csv` | **real dataset** numbers: WER/CER, accuracy with 95% CI, precision/recall/F1 (see docs/REAL_DATASET.md) |
 | 8b | `python eval/confirmed_report.py` | accuracy / F1 / correction rate on transactions users confirmed (draft vs final) |
+| 8c | `python eval/recognizer_style.py` then `python eval/evaluate.py --mode text --extractor rules --dataset eval/dataset/recognizer_style/phrases.jsonl` | the datasets rewritten as the phone's speech recognizer writes them (Arabic letters for brands, ١٥٠ digits), to check the rules on that style |
+| 8d | `python eval/google_stt.py` (needs `GOOGLE_API_KEY` in `.env`) then `python eval/evaluate.py --mode audio --asr-backend mock --manifest eval/audio/google/manifest.csv` | Google Cloud Speech-to-Text (ar-EG) on the clips, scored like Whisper: the closest computer stand-in for the phone recognizer |
 | 9 | `uvicorn voice_expense.api:app --reload` → http://127.0.0.1:8000/docs | REST API with Swagger |
 | 10 | `pip install -r requirements-demo.txt && python -m voice_expense.gradio_app` | microphone web demo (`--share` for a public link) |
 
@@ -56,6 +58,7 @@ Google Colab (GPU, `large-v3`, public demo link): see **docs/COLAB.md**.
 | Field extraction (LLM, optional) | `llm_extractor.py`, `extractor.py` | Claude or any OpenAI-compatible model (incl. free local **Ollama**) for hard sentences, validated JSON, falls back to rules on any problem |
 | Draft → review → confirm | `schemas.py`, `storage.py` | per-field confidence + `needs_review`; only confirmed items go to SQLite, with the fields the user corrected |
 | Interfaces | `cli.py`, `api.py`, `gradio_app.py` | terminal, REST API for the mobile app, browser demo with microphone |
+| Phone speech recognizer | `pipeline.process_text(source="speech")` | the main voice path: the app sends Android's recognizer text, its other guesses and its confidence to `parse-text`; Whisper (`parse-audio`) is the fallback (docs/API.md, docs/DECISIONS.md) |
 | Evaluation | `eval/` | 100 labeled phrases (30 Arabic, 30 English, 30 mixed, 10 Franco) + 30 unseen ones, TTS audio generator, recorder, metrics + Markdown report |
 | Tests | `tests/`, `scripts/smoke_test.py` | 320+ offline tests and a 10-second smoke test |
 
@@ -83,6 +86,7 @@ Copy `.env.example` to `.env`. Everything has a safe default; the most useful se
 | `ASR_LANGUAGE` | `ar_en` | detect Arabic vs English only (`ar`, `en`, `auto` also accepted); see docs/DECISIONS.md |
 | `EXTRACTOR_MODE` | `hybrid` | `rules`, `llm`, `hybrid` (rules first, LLM only when unsure) |
 | `LLM_PROVIDER` | `none` | `anthropic` or `openai_compatible` |
+| `SPEECH_REVIEW_CONFIDENCE` | `0.5` | phone speech recognizer confidence below this flags the amount (parse-text with `source: speech`) |
 | `MULTI_EXPENSE` | `1` | split one recording with several expenses into one draft each (see below) |
 | `ASR_PRELOAD` | `1` | load Whisper when the API/demo starts, so the first recording is not ~8 s slower |
 | `WHISPER_BEAM_SIZE` / `WHISPER_CPU_THREADS` | `5` / `0` | decoding speed knobs; the defaults were fastest on a 4-core laptop |

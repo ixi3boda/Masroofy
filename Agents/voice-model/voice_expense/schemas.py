@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import date as date_type
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Any, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
@@ -22,6 +22,8 @@ TransactionType = Literal["expense", "income"]
 PaymentMethod = Literal["cash", "card", "wallet", "unknown"]
 Language = Literal["ar", "en", "mixed"]
 ExtractionMethod = Literal["rules", "llm", "hybrid:rules", "hybrid:llm_merged"]
+# typed: the user typed it. speech: the phone's speech recognizer wrote it. audio: our server transcribed a recording.
+InputSource = Literal["typed", "speech", "audio"]
 
 # Fields that the user can see and edit in the review screen.
 EDITABLE_FIELDS: tuple[str, ...] = (
@@ -106,6 +108,7 @@ class ExpenseDraft(BaseModel):
     transcript: str = ""
     normalized_text: str = ""
     extraction_method: ExtractionMethod = "rules"
+    input_source: InputSource = "typed"
     warnings: list[str] = Field(default_factory=list)
     timings_ms: Timings = Field(default_factory=Timings)
     reference_time: datetime
@@ -207,7 +210,13 @@ class ParseTextRequest(BaseModel):
                     "text": "صرفت 250 على groceries امبارح",
                     "reference_time": "2026-11-20T14:00:00+02:00",
                     "extractor": "rules",
-                }
+                },
+                {
+                    "text": "دفعت ١٥٠ جنيه في اوبر امبارح",
+                    "source": "speech",
+                    "alternatives": ["دفعت ١٥ جنيه في اوبر امبارح"],
+                    "speech_confidence": 0.87,
+                },
             ]
         }
     )
@@ -215,6 +224,13 @@ class ParseTextRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=1000)
     reference_time: Optional[datetime] = None
     extractor: Optional[Literal["rules", "llm", "hybrid"]] = None
+    source: Literal["typed", "speech"] = Field(
+        "typed", description="speech when the phone's speech recognizer wrote `text`")
+    alternatives: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(
+        default_factory=list, max_length=5,
+        description="The recognizer's other guesses, best first (speech only)")
+    speech_confidence: Optional[float] = Field(
+        None, ge=0, le=1, description="The recognizer's confidence in `text`, when it gives one (speech only)")
 
 
 class ErrorResponse(BaseModel):

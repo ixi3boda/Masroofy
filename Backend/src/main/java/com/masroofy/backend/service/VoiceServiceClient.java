@@ -3,6 +3,7 @@ package com.masroofy.backend.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.config.VoiceServiceProperties;
+import com.masroofy.backend.dto.request.ParseVoiceTextRequest;
 import com.masroofy.backend.exception.ApiException;
 import com.masroofy.backend.exception.ErrorCode;
 import java.io.IOException;
@@ -58,12 +59,19 @@ public class VoiceServiceClient {
         return call(() -> http.get().uri("/health").retrieve().body(JsonNode.class));
     }
 
-    /** POST /v1/expenses/parse-text: a typed sentence to a draft. Nothing is saved. */
-    public JsonNode parseText(String text, String referenceTime, String extractor) {
+    /** POST /v1/expenses/parse-text: a typed sentence, or the phone recognizer's text, to a draft. Nothing is saved. */
+    public JsonNode parseText(ParseVoiceTextRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("text", text);
-        putIfPresent(body, "reference_time", referenceTime);
-        putIfPresent(body, "extractor", extractor);
+        body.put("text", request.text());
+        putIfPresent(body, "reference_time", request.referenceTime());
+        putIfPresent(body, "extractor", request.extractor());
+        putIfPresent(body, "source", request.source());
+        if (request.alternatives() != null && !request.alternatives().isEmpty()) {
+            body.put("alternatives", request.alternatives());
+        }
+        if (request.speechConfidence() != null) {
+            body.put("speech_confidence", request.speechConfidence());
+        }
         return call(() -> http.post().uri("/v1/expenses/parse-text")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)

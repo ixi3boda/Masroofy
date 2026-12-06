@@ -82,7 +82,7 @@
     {"name": "Bata", "category": "shopping", "aliases": ["bata", "باتا"]},
     {"name": "Fawry", "category": "bills_utilities", "aliases": ["fawry", "fawri", "فوري باي"], "ambiguous_aliases": ["فوري"], "context": ["فاتورة", "دفع", "ماكينة", "bill", "machine"]},
     {"name": "EgyptAir", "category": "travel", "aliases": ["egyptair", "egypt air", "مصر للطيران"]},
-    {"name": "Booking.com", "category": "travel", "aliases": ["booking.com", "بوكينج"], "ambiguous_aliases": ["booking"], "context": ["app", "website", "site"], "strict": true, "strict_prepositions": ["on", "via", "through", "from"]},
+    {"name": "Booking.com", "category": "travel", "aliases": ["booking.com", "بوكينج دوت كوم"], "ambiguous_aliases": ["booking", "بوكينج"], "context": ["app", "website", "site", "ابلكيشن", "ابليكيشن", "تطبيق", "موقع", "الموقع"], "strict": true, "strict_prepositions": ["on", "via", "through", "from", "من", "عبر"]},
     {"name": "Airbnb", "category": "travel", "aliases": ["airbnb", "air bnb", "اير بي ان بي"]},
     {"name": "Go Bus", "category": "travel", "aliases": ["go bus", "gobus", "جو باص", "جوباص"]},
     {"name": "Vox Cinemas", "category": "entertainment", "aliases": ["vox cinemas", "vox", "فوكس"]},

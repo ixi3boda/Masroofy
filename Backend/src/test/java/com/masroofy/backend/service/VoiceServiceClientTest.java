@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.masroofy.backend.config.VoiceServiceProperties;
+import com.masroofy.backend.dto.request.ParseVoiceTextRequest;
 import com.masroofy.backend.exception.ApiException;
 import com.masroofy.backend.exception.ErrorCode;
 import com.sun.net.httpserver.HttpServer;
@@ -13,6 +14,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -56,13 +58,30 @@ class VoiceServiceClientTest {
     void parseTextSendsSnakeCaseAndReturnsTheDraft() throws Exception {
         VoiceServiceClient client = answering(200, "{\"amount\": 150.0, \"merchant\": \"Uber\"}");
 
-        JsonNode draft = client.parseText("دفعت 150 في Uber", "2026-11-20T14:00:00+02:00", null);
+        JsonNode draft = client.parseText(new ParseVoiceTextRequest(
+                "دفعت 150 في Uber", "2026-11-20T14:00:00+02:00", null, null, null, null));
 
         assertThat(draft.get("merchant").asText()).isEqualTo("Uber");
         JsonNode sent = JSON.readTree(lastBody.get());
         assertThat(sent.get("text").asText()).isEqualTo("دفعت 150 في Uber");
         assertThat(sent.get("reference_time").asText()).isEqualTo("2026-11-20T14:00:00+02:00");
         assertThat(sent.has("extractor")).isFalse();
+        assertThat(sent.has("source")).isFalse();
+        assertThat(sent.has("alternatives")).isFalse();
+        assertThat(sent.has("speech_confidence")).isFalse();
+    }
+
+    @Test
+    void parseTextSendsTheSpeechRecognizerFields() throws Exception {
+        VoiceServiceClient client = answering(200, "{\"amount\": 150.0, \"input_source\": \"speech\"}");
+
+        client.parseText(new ParseVoiceTextRequest("دفعت ١٥٠ جنيه في اوبر", null, null, "speech",
+                List.of("دفعت ١٥ جنيه في اوبر"), 0.87));
+
+        JsonNode sent = JSON.readTree(lastBody.get());
+        assertThat(sent.get("source").asText()).isEqualTo("speech");
+        assertThat(sent.get("alternatives").get(0).asText()).isEqualTo("دفعت ١٥ جنيه في اوبر");
+        assertThat(sent.get("speech_confidence").asDouble()).isEqualTo(0.87);
     }
 
     @Test
@@ -82,7 +101,7 @@ class VoiceServiceClientTest {
         VoiceServiceClient client = answering(422,
                 "{\"error_code\": \"amount_required\", \"message\": \"An amount is required before saving.\"}");
 
-        assertThatThrownBy(() -> client.parseText("hello", null, null))
+        assertThatThrownBy(() -> client.parseText(new ParseVoiceTextRequest("hello", null, null, null, null, null)))
                 .isInstanceOfSatisfying(ApiException.class, e -> {
                     assertThat(e.getErrorCode()).isEqualTo(ErrorCode.VOICE_INPUT_REJECTED);
                     assertThat(e.getMessage()).isEqualTo("An amount is required before saving.");

@@ -103,10 +103,15 @@ public class VoiceExpenseService {
         return voiceCategory == null ? OTHER_EXPENSE : EXPENSE_CATEGORY_KEYS.getOrDefault(voiceCategory, OTHER_EXPENSE);
     }
 
-    /** "voice" when speech-to-text ran, "text" for a typed sentence. */
+    /**
+     * "voice" when the words were spoken (the phone's recognizer or a server recording), "text" when typed.
+     * Drafts made before {@code input_source} existed only show speech by the time spent transcribing.
+     */
     static String source(JsonNode confirmed) {
-        return confirmed.path("timings_ms").path("asr").asDouble(0) > 0
-                ? NewTransaction.SOURCE_VOICE : NewTransaction.SOURCE_TEXT;
+        String input = confirmed.path("input_source").asText("");
+        boolean spoken = "speech".equals(input) || "audio".equals(input)
+                || (input.isEmpty() && confirmed.path("timings_ms").path("asr").asDouble(0) > 0);
+        return spoken ? NewTransaction.SOURCE_VOICE : NewTransaction.SOURCE_TEXT;
     }
 
     /** "9:05" or "09:05:00" → "09:05"; null when absent or not a time. */

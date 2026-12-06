@@ -42,5 +42,8 @@ A shop that is not in the gazetteer is found only after a venue word ("مطعم 
 SQLite and open CORS are for development only. There is no user authentication; every confirmed transaction goes to one table. The real backend must add users, auth and HTTPS.
 
 ## 11. Mobile deployment
-Running Whisper on a server costs money and needs the network.
-**Next step:** an on-device model for the mobile app (e.g. whisper.cpp / a quantized Whisper tiny/base fine-tuned on our data, or the phone's own speech recognizer for a first draft), keeping the rule extractor on device too (it is pure Python and tiny; port it to Dart/Kotlin or run it on the server).
+Speech-to-text now runs on the phone (Android's speech recognizer; see DECISIONS.md), so the server only extracts fields from text. Three gaps remain:
+- **Offline speech-to-text depends on the phone.** It needs Google's offline Arabic pack, and we found no official confirmation that an Egyptian Arabic (`ar-EG`) one exists. Without it, the app can only keep the recording and send it to `parse-audio` when back online. Guaranteed offline would need a model inside the app (Whisper via whisper.rn, or Vosk), which makes the app much bigger; Whisper `tiny`/`base` were weak on Egyptian Arabic in our test (74% / 55% WER on Arabic clips).
+- **Extraction still needs the network.** Even when the phone recognizes speech offline, there is no draft until it reconnects.
+- **The recognizer's accuracy on Egyptian Arabic is not measured.** It can only be measured on a phone (feed the eval clips to it and score the text with `eval/evaluate.py`). iPhones use Apple's recognizer, which may behave differently.
+**Next step:** port the rule extractor to TypeScript for offline drafts (about 3,000 lines of Python; the 100-phrase dataset can check that both give the same result), and measure the recognizer on real phones.

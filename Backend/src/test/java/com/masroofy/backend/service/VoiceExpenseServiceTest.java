@@ -97,6 +97,27 @@ class VoiceExpenseServiceTest {
     }
 
     @Test
+    void textFromThePhonesSpeechRecognizerIsSavedAsVoice() throws Exception {
+        when(voice.confirm(any(), any())).thenReturn(json("""
+                {"transaction_type": "expense", "amount": 150, "currency": "EGP", "merchant": "Uber",
+                 "category": "transport", "date": "2026-11-19", "input_source": "speech", "timings_ms": {"asr": 0}}"""));
+
+        service.confirm(USER_ID, request(null));
+
+        verify(transactions).create(eq(USER_ID), any(), eq("voice"));
+    }
+
+    @Test
+    void theInputSourceDecidesTheSavedSource() throws Exception {
+        assertThat(VoiceExpenseService.source(json("{\"input_source\": \"audio\"}"))).isEqualTo("voice");
+        assertThat(VoiceExpenseService.source(json("{\"input_source\": \"speech\"}"))).isEqualTo("voice");
+        assertThat(VoiceExpenseService.source(json(
+                "{\"input_source\": \"typed\", \"timings_ms\": {\"asr\": 900}}"))).isEqualTo("text");
+        assertThat(VoiceExpenseService.source(json("{\"timings_ms\": {\"asr\": 900}}"))).isEqualTo("voice");
+        assertThat(VoiceExpenseService.source(json("{}"))).isEqualTo("text");
+    }
+
+    @Test
     void theUsersOwnCategoryChoiceWins() throws Exception {
         when(voice.confirm(any(), any())).thenReturn(json("""
                 {"transaction_type": "expense", "amount": 85, "currency": "EGP", "category": "food_dining",
