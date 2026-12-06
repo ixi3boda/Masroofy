@@ -1,7 +1,7 @@
 """The public entry points: `process_text` and `process_audio`.
 
 WHY a thin pipeline module:
-    The CLI, the REST API, the Gradio demo, the smoke test and the evaluation
+    The CLI, the REST API, the smoke test and the evaluation
     all call exactly these two functions, so they all behave the same way.
     Each stage is timed (asr, normalize, extract, total) because the project
     proposal asks us to report how long processing takes.

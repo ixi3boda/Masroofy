@@ -10,6 +10,7 @@ results/
 voice-expense-pipeline.zip
 eval/audio/synthetic/
 eval/audio/google/
+eval/dataset/recognizer_style/
 eval/audio/holdout_v2/
 eval/audio/challenge_unseen/
 eval/audio/multi_expense/
@@ -20,5 +21,4 @@ eval/dataset/real.jsonl
 eval/dataset/real_manifest.csv
 tests/fixtures/*.wav
 tests/fixtures/*.txt
-.gradio/
 flagged/

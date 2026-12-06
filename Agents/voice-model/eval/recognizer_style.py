@@ -12,7 +12,7 @@ English sentences keep their words (an ar-EG recognizer's output for English spe
 the same punctuation removal. Franco sentences ("dafa3t 100 fel uber") are left out: they only exist when typed.
 
 Usage:
-    python eval/recognizer_style.py                       # writes eval/dataset/recognizer_style/*.jsonl
+    python eval/recognizer_style.py                       # writes eval/dataset/recognizer_style/*.jsonl (git-ignored)
     python eval/evaluate.py --mode text --extractor rules --dataset eval/dataset/recognizer_style/phrases.jsonl
 """
 from __future__ import annotations

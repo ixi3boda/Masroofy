@@ -9,7 +9,7 @@ python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
-✅ You should see "Successfully installed ...". (Or just run `bash setup.sh` / `setup.bat`.)
+✅ You should see "Successfully installed ...".
 
 ## Step 2 — smoke test (10 seconds, offline)
 ```bash
@@ -80,7 +80,7 @@ python eval/evaluate.py --mode audio --manifest eval/audio/real/manifest.csv
 No microphone? Record on your phone, name files by id (`ar_01.m4a`), copy them to `eval/audio/real/yourname/`, then `python eval/record_audio.py --speaker yourname --scan`.
 
 ## Step 7b — accuracy on what users confirmed (real usage)
-Every Confirm (Gradio demo, CLI `interactive`, or `POST /v1/expenses/confirm`) stores the original draft AND the
+Every Confirm (CLI `interactive`, or `POST /v1/expenses/confirm`) stores the original draft AND the
 final values. This script treats the confirmed values as the correct answer:
 ```bash
 python eval/confirmed_report.py                    # reads expenses.db
@@ -96,13 +96,6 @@ uvicorn voice_expense.api:app --reload
 ```
 Open http://127.0.0.1:8000/docs → `POST /v1/expenses/parse-text` → "Try it out" → Execute. See docs/API.md.
 
-## Step 9 — web demo with microphone
-```bash
-pip install -r requirements-demo.txt
-python -m voice_expense.gradio_app
-```
-Open the printed URL (http://127.0.0.1:7860), allow microphone access, record, Parse, edit, Confirm.
-
 ## Troubleshooting
 | problem | fix |
 |---|---|
@@ -110,7 +103,7 @@ Open the printed URL (http://127.0.0.1:7860), allow microphone access, record, P
 | `ZoneInfoNotFoundError` / timezone warning | `pip install tzdata` (it is in requirements.txt) |
 | `ModuleNotFoundError: voice_expense` | run commands from the project folder (the one with README.md) |
 | Whisper model download fails | needs internet the first time; or set `ASR_BACKEND=mock` to test without a model |
-| `Could not load library cudnn...` on GPU | set `WHISPER_DEVICE=cpu`, or in Colab use the GPU runtime as described in COLAB.md |
+| `Could not load library cudnn...` on GPU | set `WHISPER_DEVICE=cpu`, or in Google Colab switch to a GPU runtime |
 | faster-whisper cannot open .m4a/.webm | it decodes with PyAV (bundled). If a file still fails, convert it: `ffmpeg -i in.m4a -ar 16000 -ac 1 out.wav` |
 | very slow transcription | use `WHISPER_MODEL=base` or `small`, keep clips short, or use a GPU |
 | port 8000 already in use | `uvicorn voice_expense.api:app --port 8001` |
