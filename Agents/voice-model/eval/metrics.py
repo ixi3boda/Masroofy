@@ -30,7 +30,6 @@ if str(ROOT) not in sys.path:
 
 from voice_expense import fuzzy  # noqa: E402
 from voice_expense.merchants import get_gazetteer  # noqa: E402
-from voice_expense.normalize import fold, normalize_text, tokenize  # noqa: E402
 
 EVAL_FIELDS = ["transaction_type", "amount", "currency", "merchant", "category", "date", "time", "payment_method"]
 KEY_FIELDS = ["amount", "currency", "merchant", "category", "date"]
@@ -95,49 +94,6 @@ def compare_field(field: str, expected: Any, predicted: Any, tags: Iterable[str]
     if expected is None or predicted is None:
         return expected is None and predicted is None
     return str(expected).strip().lower() == str(predicted).strip().lower()
-
-
-# ---------------------------------------------------------------------------
-# ASR error rates
-# ---------------------------------------------------------------------------
-def normalize_for_wer(text: str) -> str:
-    """Same normalization for reference and hypothesis: digits, alef, ta marbuta, punctuation, case."""
-    return " ".join(fold(t.text) for t in tokenize(normalize_text(text or "")))
-
-
-def _edit_distance(a: list[str], b: list[str]) -> int:
-    prev = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        cur = [i] + [0] * len(b)
-        for j, y in enumerate(b, 1):
-            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y))
-        prev = cur
-    return prev[-1]
-
-
-def wer(reference: str, hypothesis: str) -> float:
-    r, h = normalize_for_wer(reference), normalize_for_wer(hypothesis)
-    if not r:
-        return 0.0 if not h else 1.0
-    try:
-        import jiwer  # type: ignore
-
-        return float(jiwer.wer(r, h if h else "<empty>"))
-    except Exception:
-        rw, hw = r.split(), h.split()
-        return _edit_distance(rw, hw) / max(1, len(rw))
-
-
-def cer(reference: str, hypothesis: str) -> float:
-    r, h = normalize_for_wer(reference), normalize_for_wer(hypothesis)
-    if not r:
-        return 0.0 if not h else 1.0
-    try:
-        import jiwer  # type: ignore
-
-        return float(jiwer.cer(r, h if h else " "))
-    except Exception:
-        return _edit_distance(list(r), list(h)) / max(1, len(r))
 
 
 # ---------------------------------------------------------------------------

@@ -17,6 +17,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from .categories import classify, keyword_folds
+from .category_model import guess_category
 from .currency import detect_currency
 from .dates import MONTHS, TIME_OF_DAY, TODAY_WORDS, WEEKDAYS, YESTERDAY_WORDS, parse_datetime
 from .merchants import STOPWORDS, get_gazetteer
@@ -139,8 +140,11 @@ def _date_word_folds() -> set[str]:
 
 
 def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
-                  review_threshold: float = 0.6) -> RuleExtraction:
-    """Run every rule module on `text` and return fields + confidences + review flags."""
+                  review_threshold: float = 0.6, use_category_model: bool = True) -> RuleExtraction:
+    """Run every rule module on `text` and return fields + confidences + review flags.
+
+    use_category_model: when no keyword or merchant gives the category, let the trained model guess it.
+    """
     normalized = normalize_text(text or "")
     tokens = tokenize(normalized)
     language = detect_language(text or "")
@@ -201,7 +205,8 @@ def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
     # 7. category
     cat = classify(tokens, skip=used | amount_idx | merchant_idx,
                    merchant_category=merchant_match.category if merchant_match else None,
-                   merchant_confidence=merchant_match.confidence if merchant_match else 0.0)
+                   merchant_confidence=merchant_match.confidence if merchant_match else 0.0,
+                   model_guess=(lambda: guess_category(text)) if use_category_model else None)
     # 8. transaction type
     tx_type, tx_conf, tx_idx = detect_transaction_type(tokens)
     category, cat_conf = cat.category, cat.confidence

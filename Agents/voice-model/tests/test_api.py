@@ -5,10 +5,6 @@ import pytest
 
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
-try:  # python-multipart >= 0.0.13 is imported as "python_multipart"
-    import python_multipart  # type: ignore  # noqa: F401
-except ImportError:
-    pytest.importorskip("multipart")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -31,7 +27,7 @@ def test_health(client: TestClient) -> None:
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
-    assert body["status"] == "ok" and body["asr_backend"] == "mock" and body["llm_available"] is False
+    assert body["status"] == "ok" and body["llm_available"] is False
 
 
 def test_parse_text(client: TestClient) -> None:
@@ -76,27 +72,10 @@ def test_parse_text_bad_extractor(client: TestClient) -> None:
     assert r.status_code == 422
 
 
-def test_parse_audio_mock(client: TestClient, audio_fixtures) -> None:
-    with open(audio_fixtures["ar"], "rb") as fh:
-        r = client.post("/v1/expenses/parse-audio", files={"file": ("tone_ar.wav", fh, "audio/wav")},
-                        data={"reference_time": REF})
-    # The upload is saved under a temporary name, so the mock backend finds no sidecar transcript:
-    # the API must still answer with a draft that flags everything for review.
-    assert r.status_code == 200
-    d = r.json()
-    assert d["amount"] is None and "amount" in d["needs_review"] and d["input_source"] == "audio"
-
-
-def test_parse_audio_bad_format(client: TestClient) -> None:
-    r = client.post("/v1/expenses/parse-audio", files={"file": ("x.txt", b"hello", "text/plain")})
-    assert r.status_code == 415
-    assert r.json()["error_code"] == "unsupported_audio_format"
-
-
-def test_parse_audio_empty(client: TestClient) -> None:
-    r = client.post("/v1/expenses/parse-audio", files={"file": ("x.wav", b"", "audio/wav")})
-    assert r.status_code == 400
-    assert r.json()["error_code"] == "empty_audio"
+def test_no_audio_upload(client: TestClient) -> None:
+    # Speech-to-text runs on the phone: the service only takes text.
+    r = client.post("/v1/expenses/parse-audio", files={"file": ("x.wav", b"RIFF", "audio/wav")})
+    assert r.status_code == 404
 
 
 def test_confirm_and_list(client: TestClient) -> None:

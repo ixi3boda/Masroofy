@@ -146,7 +146,8 @@ def extract(text: str, now: datetime, settings: Optional[Settings] = None, mode:
     mode = (mode or settings.extractor_mode or "hybrid").lower()
     if mode not in ("rules", "llm", "hybrid"):
         mode = "hybrid"
-    rules = extract_rules(text, now, settings.default_currency, settings.review_confidence_threshold)
+    rules = extract_rules(text, now, settings.default_currency, settings.review_confidence_threshold,
+                          use_category_model=settings.category_model)
     warnings = list(rules.warnings)
     base = ExtractionOutcome(
         fields=dict(rules.fields),
@@ -160,6 +161,9 @@ def extract(text: str, now: datetime, settings: Optional[Settings] = None, mode:
         category_candidates=list(rules.category_candidates),
         debug=dict(rules.debug),
     )
+    model_category = rules.debug.get("category_source") == "model"
+    if model_category:
+        base.field_sources["category"] = "model"
     if mode == "rules" or not (text or "").strip():
         if mode == "hybrid":
             base.method = "hybrid:rules"
@@ -204,6 +208,8 @@ def extract(text: str, now: datetime, settings: Optional[Settings] = None, mode:
         return base
 
     fields, conf, sources, extra = merge(rules, lf, settings.hybrid_confidence_threshold)
+    if model_category and sources.get("category", "").startswith("rules"):
+        sources["category"] = sources["category"].replace("rules", "model")  # "model" or "model+llm"
     keep_rule_flags = {f for f in rules.needs_review if sources.get(f) == "rules" and f in ("date", "time", "amount")}
     base.fields = fields
     base.confidence = conf

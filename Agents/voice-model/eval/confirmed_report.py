@@ -72,7 +72,7 @@ def load_records(db_path: str, since: Optional[str] = None) -> list[dict[str, An
             "date": str(draft.get("date")), "time": draft.get("time"), "payment_method": draft.get("payment_method"),
         }
         timings = draft.get("timings_ms") or {}
-        input_type = "voice" if float(timings.get("asr") or 0) > 0 else "text"
+        input_type = "voice" if draft.get("input_source") == "speech" else "text"
         records.append({
             "id": row["id"],
             "created_at": row["created_at"],
@@ -87,7 +87,6 @@ def load_records(db_path: str, since: Optional[str] = None) -> list[dict[str, An
             "needs_review": draft.get("needs_review", []),
             "edited": json.loads(row["user_edited_fields"]),
             "total_ms": float(timings.get("total") or 0),
-            "asr_ms": float(timings.get("asr") or 0),
         })
     return records
 
@@ -122,12 +121,9 @@ def build_report(records: list[dict[str, Any]], db_path: str) -> tuple[str, dict
               f"F1 {_na(agg['review_f1'])}%.\n")
     md.extend(_prf_section(agg))
     lat = latency_stats([r["total_ms"] for r in records])
-    asr = latency_stats([r["asr_ms"] for r in records if r["asr_ms"] > 0])
     md.append("**Latency of confirmed drafts (ms)**\n")
     md.append("| stage | mean | p50 | p95 | n |\n|---|---|---|---|---|")
     md.append(f"| total | {lat['mean']} | {lat['p50']} | {lat['p95']} | {lat['n']} |")
-    if asr["n"]:
-        md.append(f"| asr (voice only) | {asr['mean']} | {asr['p50']} | {asr['p95']} | {asr['n']} |")
     md.append("")
     return "\n".join(md) + "\n", agg
 

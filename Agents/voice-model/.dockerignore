@@ -6,6 +6,7 @@ venv/
 .cache/
 results/
 eval/
+training/
 tests/
 docs/
 *.db

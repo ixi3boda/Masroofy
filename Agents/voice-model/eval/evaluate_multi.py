@@ -1,4 +1,4 @@
-"""Evaluate recordings that hold several expenses ("200 at Carrefour and 50 for Uber").
+"""Evaluate sentences that hold several expenses ("200 at Carrefour and 50 for Uber").
 
 evaluate.py scores only the first expense of each draft. This script checks the whole `items` list:
 
@@ -9,16 +9,14 @@ evaluate.py scores only the first expense of each draft. This script checks the 
 Items are compared in order (the order they were said).
 
 Examples:
-    python eval/evaluate_multi.py --mode text
-    python eval/generate_audio.py --dataset eval/dataset/multi_expense.jsonl --out eval/audio/multi_expense
-    python eval/evaluate_multi.py --mode audio --manifest eval/audio/multi_expense/manifest.csv
+    python eval/evaluate_multi.py
+    python eval/evaluate_multi.py --dataset eval/dataset/recognizer_style/multi_expense.jsonl
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -28,7 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.metrics import compare_field  # noqa: E402
-from voice_expense.pipeline import process_audio, process_text  # noqa: E402
+from voice_expense.pipeline import process_text  # noqa: E402
 
 DEFAULT_DATASET = ROOT / "eval" / "dataset" / "multi_expense.jsonl"
 FIELDS = ["amount", "currency", "merchant", "category", "date"]
@@ -94,33 +92,15 @@ def main(argv: Optional[list[str]] = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
         except Exception:
             pass
-    ap = argparse.ArgumentParser(description="Evaluate several expenses per recording")
-    ap.add_argument("--mode", choices=["text", "audio"], default="text")
+    ap = argparse.ArgumentParser(description="Evaluate several expenses per sentence")
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))
-    ap.add_argument("--manifest", help="CSV with id,path (audio mode)")
     ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
-    ap.add_argument("--asr-language", choices=["ar_en", "ar", "en", "auto"], default=None)
-    ap.add_argument("--errors-csv", help="write one row per recording with the wrong fields")
+    ap.add_argument("--errors-csv", help="write one row per sentence with the wrong fields")
     args = ap.parse_args(argv)
 
     examples = [json.loads(line) for line in open(args.dataset, encoding="utf-8") if line.strip()]
-    drafts: dict[str, Any] = {}
-    if args.mode == "text":
-        for ex in examples:
-            drafts[ex["id"]] = process_text(ex["text"], now=ex["reference_time"], extractor=args.extractor)
-    else:
-        if not args.manifest or not Path(args.manifest).is_file():
-            print(f"Manifest not found: {args.manifest}")
-            return 1
-        by_id = {e["id"]: e for e in examples}
-        with open(args.manifest, encoding="utf-8-sig", newline="") as fh:
-            for row in csv.DictReader(fh):
-                ex = by_id.get(row.get("id", ""))
-                if ex is None:
-                    continue
-                p = row["path"] if os.path.isabs(row["path"]) else str(ROOT / row["path"])
-                drafts[ex["id"]] = process_audio(p, now=ex["reference_time"], language=args.asr_language,
-                                                 extractor=args.extractor)
+    drafts = {ex["id"]: process_text(ex["text"], now=ex["reference_time"], extractor=args.extractor)
+              for ex in examples}
     res = score(examples, drafts)
     print(f"n={res['n']}  count correct: {res['count_correct']}%  all items exact: {res['all_items_exact']}%")
     print("field accuracy over expected items %: "
@@ -129,7 +109,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     for r in res["rows"]:
         if not r["all_exact"]:
             print(f"  {r['id']} found {r['found_count']}/{r['expected_count']} | {r['errors'] or 'count wrong'}"
-                  f" | heard: {r['transcript']}")
+                  f" | text: {r['transcript']}")
     if args.errors_csv:
         with open(args.errors_csv, "w", encoding="utf-8-sig", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(res["rows"][0].keys()))

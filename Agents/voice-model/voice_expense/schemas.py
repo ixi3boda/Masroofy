@@ -22,8 +22,8 @@ TransactionType = Literal["expense", "income"]
 PaymentMethod = Literal["cash", "card", "wallet", "unknown"]
 Language = Literal["ar", "en", "mixed"]
 ExtractionMethod = Literal["rules", "llm", "hybrid:rules", "hybrid:llm_merged"]
-# typed: the user typed it. speech: the phone's speech recognizer wrote it. audio: our server transcribed a recording.
-InputSource = Literal["typed", "speech", "audio"]
+# typed: the user typed it. speech: the phone's speech recognizer wrote it.
+InputSource = Literal["typed", "speech"]
 
 # Fields that the user can see and edit in the review screen.
 EDITABLE_FIELDS: tuple[str, ...] = (
@@ -54,13 +54,11 @@ def to_money(value: Any) -> Optional[Decimal]:
 
 
 class Timings(BaseModel):
-    """Milliseconds spent in each stage. `asr` is 0 for text input."""
+    """Milliseconds spent in each stage."""
 
-    asr: float = 0.0
     normalize: float = 0.0
     extract: float = 0.0
     total: float = 0.0
-    model_load: float = 0.0
 
 
 class ExpenseDraft(BaseModel):
@@ -86,7 +84,7 @@ class ExpenseDraft(BaseModel):
                     "normalized_text": "دفعت 150 جنيه في uber امبارح",
                     "extraction_method": "hybrid:rules",
                     "warnings": [],
-                    "timings_ms": {"asr": 0, "normalize": 0.2, "extract": 1.5, "total": 1.9},
+                    "timings_ms": {"normalize": 0.2, "extract": 1.5, "total": 1.9},
                     "reference_time": "2026-11-20T14:00:00+02:00",
                 }
             ]
@@ -115,7 +113,7 @@ class ExpenseDraft(BaseModel):
     # Debug helpers (safe for the app to ignore).
     category_candidates: list[dict[str, Any]] = Field(default_factory=list)
     field_sources: dict[str, str] = Field(default_factory=dict)
-    # Several expenses in one recording ("200 at Carrefour and 50 on Uber").
+    # Several expenses in one sentence ("200 at Carrefour and 50 on Uber").
     # The top-level fields above are the FIRST expense, so older clients keep working.
     # `items` lists EVERY expense found (at least one) as a full draft of its own:
     # the app shows each one and confirms them one by one (POST /confirm with that item as `draft`).

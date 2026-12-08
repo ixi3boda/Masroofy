@@ -2,8 +2,11 @@
 
 Run:  uvicorn voice_expense.api:app --reload      then open http://127.0.0.1:8000/docs
 
+The phone's speech recognizer turns speech into text on the device; the app sends
+that text (or typed text) to parse-text.
+
 WHY these endpoints:
-    parse-text / parse-audio return a DRAFT (nothing saved). The app shows it,
+    parse-text returns a DRAFT (nothing saved). The app shows it,
     highlights `needs_review` fields, lets the user edit, then calls confirm.
     Only confirm writes to the database and it stores which fields were
     edited, which gives us the real-world correction rate.
@@ -14,26 +17,20 @@ See docs/API.md for examples.
 from __future__ import annotations
 
 import logging
-import os
-import tempfile
-from contextlib import asynccontextmanager
 from datetime import datetime
-from pathlib import Path
-from typing import Any, AsyncIterator, Optional
+from typing import Any, Optional
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import ValidationError
-from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__
-from .asr import SUPPORTED_EXTENSIONS, AudioValidationError, describe_backend, preload
 from .config import get_settings, resolve_now
 from .extractor import get_llm
-from .pipeline import process_audio, process_text
+from .pipeline import process_text
 from .schemas import ConfirmedTransaction, ConfirmRequest, ErrorResponse, ExpenseDraft, ParseTextRequest
 from .storage import correction_stats, list_transactions, save_confirmed
 
@@ -51,24 +48,16 @@ class APIError(Exception):
 
 _ERRORS: dict[int | str, dict[str, Any]] = {
     400: {"model": ErrorResponse, "description": "Bad input"},
-    413: {"model": ErrorResponse, "description": "File or recording too large/long"},
-    415: {"model": ErrorResponse, "description": "Unsupported audio format"},
     422: {"model": ErrorResponse, "description": "Validation error"},
 }
 
-@asynccontextmanager
-async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Load Whisper in the background at start-up so the first recording is not slow.
-    preload()
-    yield
-
 
 app = FastAPI(
-    lifespan=_lifespan,
     title="Voice Expense Pipeline API",
     version=__version__,
     description=(
-        "Turns a spoken or typed expense (Egyptian Arabic, English or mixed) into a draft transaction. "
+        "Turns typed text, or the text the phone's speech recognizer heard (Egyptian Arabic, English or mixed), "
+        "into a draft transaction. "
         "The user reviews the draft and confirms it; only confirmed transactions are saved."
     ),
 )
@@ -131,9 +120,6 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "version": __version__,
-        "asr_backend": describe_backend(settings),
-        "asr_backend_setting": settings.asr_backend,
-        "asr_language": settings.asr_language,
         "extractor_mode": settings.extractor_mode,
         "llm_provider": settings.llm_provider,
         "llm_available": llm.available,
@@ -153,45 +139,6 @@ def parse_text(req: ParseTextRequest) -> ExpenseDraft:
     ref = _parse_reference(req.reference_time)
     return process_text(req.text, now=ref, extractor=req.extractor, source=req.source,
                         alternatives=req.alternatives, speech_confidence=req.speech_confidence)
-
-
-@app.post("/v1/expenses/parse-audio", response_model=ExpenseDraft, responses=_ERRORS, summary="Parse a voice recording")
-async def parse_audio(
-    file: UploadFile = File(..., description="wav / mp3 / m4a / ogg / webm recording, max 60 s"),
-    reference_time: Optional[str] = Form(None, description="ISO datetime, e.g. 2026-11-20T14:00:00+02:00"),
-    language: Optional[str] = Form(None, description="ar_en | ar | en | auto (default from settings)"),
-    extractor: Optional[str] = Form(None, description="rules | llm | hybrid"),
-) -> ExpenseDraft:
-    settings = get_settings()
-    ref = _parse_reference(reference_time)
-    if language is not None and language not in ("ar_en", "ar", "en", "auto"):
-        raise APIError(422, "invalid_language", "language must be ar_en, ar, en or auto")
-    if extractor is not None and extractor not in ("rules", "llm", "hybrid"):
-        raise APIError(422, "invalid_extractor", "extractor must be rules, llm or hybrid")
-    suffix = Path(file.filename or "audio.wav").suffix.lower() or ".wav"
-    if suffix not in SUPPORTED_EXTENSIONS:
-        raise APIError(415, "unsupported_audio_format",
-                       f"Unsupported audio format '{suffix}'. Use one of: {', '.join(sorted(SUPPORTED_EXTENSIONS))}")
-    max_bytes = int(settings.max_upload_mb * 1024 * 1024)
-    data = await file.read(max_bytes + 1)
-    if len(data) > max_bytes:
-        raise APIError(413, "file_too_large", f"Upload is larger than {settings.max_upload_mb:.0f} MB")
-    if not data:
-        raise APIError(400, "empty_audio", "The uploaded file is empty")
-    fd, tmp_path = tempfile.mkstemp(suffix=suffix, prefix="voice_expense_")
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        try:
-            return await run_in_threadpool(process_audio, tmp_path, ref, language, extractor)
-        except AudioValidationError as exc:
-            status = {"audio_too_long": 413, "unsupported_audio_format": 415}.get(exc.error_code, 400)
-            raise APIError(status, exc.error_code, exc.message)
-    finally:
-        try:
-            os.remove(tmp_path)
-        except OSError:
-            pass
 
 
 @app.post("/v1/expenses/confirm", response_model=ConfirmedTransaction, status_code=201, responses=_ERRORS,

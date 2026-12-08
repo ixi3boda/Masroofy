@@ -1,17 +1,18 @@
 """Evaluate the pipeline on the labeled dataset and write a Markdown report.
 
 Examples:
-    python eval/evaluate.py --mode text --extractor rules
-    python eval/evaluate.py --mode text --compare                 # rules vs hybrid
-    python eval/evaluate.py --mode audio --manifest eval/audio/synthetic/manifest.csv
-    python eval/evaluate.py --mode audio --manifest eval/audio/synthetic/manifest.csv --compare   # ar vs auto
+    python eval/evaluate.py --extractor rules
+    python eval/evaluate.py --compare                 # rules vs hybrid
+    python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl   # as the phone recognizer writes
 
 Outputs (in results/<timestamp>/):
     report.md        tables + environment + which column answers which proposal question
     predictions.csv  one row per example (expected vs predicted for every field)
-    errors.csv       only wrong fields, with the transcript
-WHY text mode exists: it measures extraction alone, fully offline, in seconds.
-Audio mode adds ASR errors and real latency.
+    errors.csv       only wrong fields, with the text
+
+The phone's speech recognizer turns speech into text on the device, so the service only sees text:
+this measures extraction, fully offline, in seconds. `eval/recognizer_style.py` writes the datasets
+the way the recognizer does (brands in Arabic letters, Arabic-Indic digits).
 """
 from __future__ import annotations
 
@@ -34,14 +35,11 @@ from eval.metrics import (  # noqa: E402
     EVAL_FIELDS,
     KEY_FIELDS,
     aggregate,
-    cer,
     latency_stats,
     score_record,
-    wer,
 )
-from voice_expense.asr import AudioValidationError, _cuda_available  # noqa: E402
 from voice_expense.config import get_settings  # noqa: E402
-from voice_expense.pipeline import process_audio, process_text  # noqa: E402
+from voice_expense.pipeline import process_text  # noqa: E402
 
 DEFAULT_DATASET = ROOT / "eval" / "dataset" / "phrases.jsonl"
 
@@ -64,11 +62,6 @@ def load_dataset(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def load_manifest(path: Path) -> list[dict[str, str]]:
-    with open(path, encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
-
-
 def _pred_dict(draft: Any) -> dict[str, Any]:
     return {
         "transaction_type": draft.transaction_type,
@@ -82,54 +75,18 @@ def _pred_dict(draft: Any) -> dict[str, Any]:
     }
 
 
-def run_once(examples: list[dict[str, Any]], mode: str, extractor: str, manifest: Optional[list[dict[str, str]]],
-             asr_language: Optional[str], asr_backend: Optional[str]) -> dict[str, Any]:
+def run_once(examples: list[dict[str, Any]], extractor: str) -> dict[str, Any]:
     """Run one configuration. Returns records + timing lists."""
-    by_id = {e["id"]: e for e in examples}
-    items: list[tuple[dict[str, Any], Optional[str]]] = []
-    if mode == "text":
-        items = [(e, None) for e in examples]
-    else:
-        assert manifest is not None
-        for row in manifest:
-            ex = by_id.get(row.get("id", ""))
-            if ex is None:
-                continue
-            p = row.get("path", "")
-            audio_path = p if os.path.isabs(p) else str((ROOT / p).resolve())
-            items.append((ex, audio_path))
-    if not items:
-        return {"records": [], "rows": [], "lat": {}, "model_load_ms": 0.0, "asr": {}, "skipped": 0}
+    if not examples:
+        return {"records": [], "rows": [], "lat": {}}
 
-    # Warm-up (excluded from statistics): loads models, fills caches.
-    warm_ex, warm_path = items[0]
-    try:
-        if mode == "text":
-            process_text(warm_ex["text"], now=warm_ex["reference_time"], extractor=extractor)
-        else:
-            process_audio(warm_path, now=warm_ex["reference_time"], language=asr_language, extractor=extractor,  # type: ignore[arg-type]
-                          asr_backend=asr_backend)
-    except AudioValidationError:
-        pass
+    # Warm-up (excluded from statistics): fills caches.
+    process_text(examples[0]["text"], now=examples[0]["reference_time"], extractor=extractor)
 
     records, rows = [], []
-    lat: dict[str, list[float]] = {"asr_ms": [], "extract_ms": [], "total_ms": [], "rtf": []}
-    model_load = 0.0
-    wers: dict[str, list[float]] = {}
-    cers: dict[str, list[float]] = {}
-    skipped = 0
-    backend_used = ""
-    for i, (ex, audio_path) in enumerate(items, 1):
-        try:
-            if mode == "text":
-                d = process_text(ex["text"], now=ex["reference_time"], extractor=extractor)
-            else:
-                d = process_audio(audio_path, now=ex["reference_time"], language=asr_language,  # type: ignore[arg-type]
-                                  extractor=extractor, asr_backend=asr_backend)
-        except AudioValidationError as exc:
-            print(f"  skip {ex['id']}: {exc.message}")
-            skipped += 1
-            continue
+    lat: dict[str, list[float]] = {"extract_ms": [], "total_ms": []}
+    for i, ex in enumerate(examples, 1):
+        d = process_text(ex["text"], now=ex["reference_time"], extractor=extractor)
         pred = _pred_dict(d)
         correct = score_record(ex["expected"], pred, ex.get("tags", []))
         records.append({"id": ex["id"], "lang_group": ex["lang_group"], "difficulty": ex["difficulty"],
@@ -137,49 +94,17 @@ def run_once(examples: list[dict[str, Any]], mode: str, extractor: str, manifest
                         "expected": ex["expected"], "predicted": pred})
         lat["extract_ms"].append(d.timings_ms.extract)
         lat["total_ms"].append(d.timings_ms.total)
-        model_load = max(model_load, d.timings_ms.model_load)
         row = {"id": ex["id"], "lang_group": ex["lang_group"], "difficulty": ex["difficulty"],
-               "text": ex["text"], "transcript": d.transcript, "method": d.extraction_method,
+               "text": ex["text"], "method": d.extraction_method,
                "needs_review": "|".join(d.needs_review), "total_ms": d.timings_ms.total}
-        if mode == "audio":
-            lat["asr_ms"].append(d.timings_ms.asr)
-            w, c = wer(ex["text"], d.transcript), cer(ex["text"], d.transcript)
-            wers.setdefault(ex["lang_group"], []).append(w)
-            cers.setdefault(ex["lang_group"], []).append(c)
-            row["wer"], row["cer"] = round(w, 3), round(c, 3)
-            for warn in d.warnings:
-                if warn.startswith("ASR backend:"):
-                    backend_used = warn.split(":", 1)[1].strip()
-            dur = None
-            try:
-                from voice_expense.asr import audio_duration
-
-                dur = audio_duration(Path(audio_path))  # type: ignore[arg-type]
-            except Exception:
-                dur = None
-            if dur:
-                lat["rtf"].append(d.timings_ms.asr / 1000.0 / dur)
         for f in EVAL_FIELDS:
             row[f"exp_{f}"] = ex["expected"].get(f)
             row[f"pred_{f}"] = pred.get(f)
             row[f"ok_{f}"] = int(correct[f])
         rows.append(row)
         if i % 25 == 0:
-            print(f"  {i}/{len(items)} done")
-    asr_summary = {}
-    if mode == "audio":
-        groups = sorted(wers)
-        all_w = [x for g in groups for x in wers[g]]
-        all_c = [x for g in groups for x in cers[g]]
-        asr_summary = {
-            "wer": {g: round(100 * sum(wers[g]) / len(wers[g]), 1) for g in groups},
-            "cer": {g: round(100 * sum(cers[g]) / len(cers[g]), 1) for g in groups},
-            "wer_all": round(100 * sum(all_w) / len(all_w), 1) if all_w else float("nan"),
-            "cer_all": round(100 * sum(all_c) / len(all_c), 1) if all_c else float("nan"),
-            "backend": backend_used,
-        }
-    return {"records": records, "rows": rows, "lat": {k: latency_stats(v) for k, v in lat.items()},
-            "model_load_ms": model_load, "asr": asr_summary, "skipped": skipped}
+            print(f"  {i}/{len(examples)} done")
+    return {"records": records, "rows": rows, "lat": {k: latency_stats(v) for k, v in lat.items()}}
 
 
 def _na(v: Any) -> Any:
@@ -243,25 +168,20 @@ def write_confusion(out_dir: Path, agg: dict[str, Any], suffix: str = "") -> Non
             w.writerow([t] + [rep["confusion"][t][p] for p in labels])
 
 
-def environment(settings: Any, mode: str, extractor: str, asr_language: Optional[str], backend: str) -> dict[str, str]:
-    gpu = "CUDA GPU" if _cuda_available() else "none detected"
+def environment(settings: Any, extractor: str, dataset: str) -> dict[str, str]:
     return {
         "date": datetime.now().isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "cpu": f"{platform.processor() or platform.machine()} ({os.cpu_count()} logical cores)",
-        "gpu": gpu,
-        "mode": mode,
+        "dataset": dataset,
         "extractor": extractor,
-        "asr_backend": backend or ("n/a (text mode)" if mode == "text" else settings.asr_backend),
-        "whisper_model": settings.whisper_model if mode == "audio" else "n/a",
-        "asr_language": (asr_language or settings.asr_language) if mode == "audio" else "n/a",
         "llm_provider": settings.llm_provider,
         "llm_model": settings.effective_llm_model or "n/a",
     }
 
 
-def write_report(out_dir: Path, runs: dict[str, dict[str, Any]], env: dict[str, str], mode: str) -> str:
+def write_report(out_dir: Path, runs: dict[str, dict[str, Any]], env: dict[str, str]) -> str:
     md: list[str] = ["# Voice expense pipeline — evaluation report", ""]
     md.append("## Environment\n")
     md.append("| key | value |\n|---|---|")
@@ -273,13 +193,13 @@ def write_report(out_dir: Path, runs: dict[str, dict[str, Any]], env: dict[str, 
     md.append("- **\"How often a user needs to correct a field\"** → *Estimated correction rate*: average number of "
               "fields per transaction that are wrong (= the user would edit them) and % of transactions needing at "
               "least one edit. Real-usage numbers come from `GET /v1/expenses/stats` after people use the app.")
-    md.append("- **\"How long processing takes\"** → *Latency* (mean / p50 / p95 in ms, real-time factor, model load "
-              "time reported separately; the first item is a warm-up and is excluded).")
+    md.append("- **\"How long processing takes\"** → *Latency* (mean / p50 / p95 in ms; the first item is a warm-up "
+              "and is excluded). Speech-to-text runs on the phone and is not included.")
     md.append("")
     names = list(runs)
     for name, run in runs.items():
         agg = run["agg"]
-        md.append(f"## Results: {name}  (n = {agg['n']}{', skipped ' + str(run['skipped']) if run['skipped'] else ''})\n")
+        md.append(f"## Results: {name}  (n = {agg['n']})\n")
         md.append(_table("Per-field accuracy (%) — all", {"all": agg["field_accuracy"]}, EVAL_FIELDS))
         md.append(_table("Per-field accuracy (%) — by language group", agg["by_lang"], EVAL_FIELDS))
         md.append(_table("Per-field accuracy (%) — by difficulty", agg["by_difficulty"], EVAL_FIELDS))
@@ -302,16 +222,7 @@ def write_report(out_dir: Path, runs: dict[str, dict[str, Any]], env: dict[str, 
         for k, v in run["lat"].items():
             if v.get("n"):
                 md.append(f"| {k} | {v['mean']} | {v['p50']} | {v['p95']} | {v['n']} |")
-        if run["model_load_ms"]:
-            md.append(f"\nModel load time (excluded above): {run['model_load_ms']:.0f} ms")
         md.append("")
-        if run["asr"]:
-            a = run["asr"]
-            md.append("**ASR error rates (%)** (after the same normalization on reference and hypothesis)\n")
-            md.append("| group | WER | CER |\n|---|---|---|")
-            for g in a["wer"]:
-                md.append(f"| {g} | {a['wer'][g]} | {a['cer'][g]} |")
-            md.append(f"| **all** | **{a['wer_all']}** | **{a['cer_all']}** |\n")
     if len(names) == 2:
         a, b = runs[names[0]]["agg"], runs[names[1]]["agg"]
         md.append(f"## Side by side: {names[0]} vs {names[1]}\n")
@@ -321,17 +232,14 @@ def write_report(out_dir: Path, runs: dict[str, dict[str, Any]], env: dict[str, 
             md.append(f"| {f} | {x} | {y} | {y - x:+.1f} |")
         md.append(f"| exact match | {a['exact_match']} | {b['exact_match']} | {b['exact_match'] - a['exact_match']:+.1f} |")
         md.append(f"| avg fields to fix | {a['correction']['avg_fields_to_fix']} | {b['correction']['avg_fields_to_fix']} | |")
-        ra, rb = runs[names[0]]["asr"], runs[names[1]]["asr"]
-        if ra and rb:
-            md.append(f"| WER (all) | {ra['wer_all']} | {rb['wer_all']} | {rb['wer_all'] - ra['wer_all']:+.1f} |")
         md.append("")
     md.append("## Notes\n")
-    md.append("- Synthetic (TTS) audio is much cleaner than real phone recordings. Report real-recording numbers "
-              "(eval/record_audio.py) as the honest result.")
+    md.append("- Run `python eval/recognizer_style.py` and evaluate `eval/dataset/recognizer_style/*.jsonl` to score "
+              "the text the way the phone's speech recognizer writes it.")
     md.append("- Time is counted correct within ±60 min when the phrase used a time-of-day word (الصبح → 09:00).")
-    md.append("- The main dataset (phrases.jsonl) was written together with the rules, so text-mode accuracy on it is an "
+    md.append("- The main dataset (phrases.jsonl) was written together with the rules, so accuracy on it is an "
               "upper bound. `eval/dataset/challenge_unseen.jsonl` holds 30 phrasings written afterwards and never used "
-              "for tuning: run `python eval/evaluate.py --mode text --dataset eval/dataset/challenge_unseen.jsonl` for a "
+              "for tuning: run `python eval/evaluate.py --dataset eval/dataset/challenge_unseen.jsonl` for a "
               "more honest generalization check, and add your team's own phrases.")
     text = "\n".join(md) + "\n"
     (out_dir / "report.md").write_text(text, encoding="utf-8")
@@ -347,67 +255,47 @@ def write_csvs(out_dir: Path, rows: list[dict[str, Any]], suffix: str = "") -> N
         w.writerows(rows)
     with open(out_dir / f"errors{suffix}.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "lang_group", "difficulty", "field", "expected", "predicted", "text", "transcript", "needs_review"])
+        w.writerow(["id", "lang_group", "difficulty", "field", "expected", "predicted", "text", "needs_review"])
         for r in rows:
             for f in EVAL_FIELDS:
                 if not r[f"ok_{f}"]:
                     w.writerow([r["id"], r["lang_group"], r["difficulty"], f, r[f"exp_{f}"], r[f"pred_{f}"],
-                                r["text"], r["transcript"], r["needs_review"]])
+                                r["text"], r["needs_review"]])
 
 
 def main(argv: Optional[list[str]] = None) -> int:
     _setup_console()
     ap = argparse.ArgumentParser(description="Evaluate the voice expense pipeline")
-    ap.add_argument("--mode", choices=["text", "audio"], default="text")
-    ap.add_argument("--manifest", help="CSV with id,path,... (audio mode)")
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))
     ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
-    ap.add_argument("--asr-language", choices=["ar", "auto", "en", "ar_en"], default=None)
-    ap.add_argument("--asr-backend", choices=["auto", "faster_whisper", "openai_api", "mock"], default=None)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--compare", action="store_true", help="text: rules vs hybrid; audio: ASR language ar vs auto")
+    ap.add_argument("--compare", action="store_true", help="rules vs hybrid")
     ap.add_argument("--out", default=str(ROOT / "results"))
     args = ap.parse_args(argv)
 
     settings = get_settings()
     examples = load_dataset(Path(args.dataset))
-    manifest = None
-    if args.mode == "audio":
-        if not args.manifest or not Path(args.manifest).is_file():
-            print(f"Manifest not found: {args.manifest}. Generate audio first: python eval/generate_audio.py --limit 20")
-            return 1
-        manifest = load_manifest(Path(args.manifest))
-        if args.limit:
-            manifest = manifest[: args.limit]
-    elif args.limit:
+    if args.limit:
         examples = examples[: args.limit]
-
-    if args.compare:
-        configs = ([("rules", "rules", args.asr_language), ("hybrid", "hybrid", args.asr_language)]
-                   if args.mode == "text" else
-                   [("asr_lang=ar", args.extractor, "ar"), ("asr_lang=auto", args.extractor, "auto")])
-    else:
-        name = args.extractor if args.mode == "text" else f"{args.extractor} / asr_lang={args.asr_language or settings.asr_language}"
-        configs = [(name, args.extractor, args.asr_language)]
+    configs = [("rules", "rules"), ("hybrid", "hybrid")] if args.compare else [(args.extractor, args.extractor)]
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(args.out) / stamp
     out_dir.mkdir(parents=True, exist_ok=True)
     runs: dict[str, dict[str, Any]] = {}
     t0 = time.perf_counter()
-    for idx, (name, extractor, lang) in enumerate(configs):
-        print(f"Running [{name}] on {len(manifest) if manifest is not None else len(examples)} examples ...")
-        run = run_once(examples, args.mode, extractor, manifest, lang, args.asr_backend)
+    for idx, (name, extractor) in enumerate(configs):
+        print(f"Running [{name}] on {len(examples)} examples ...")
+        run = run_once(examples, extractor)
         if not run["records"]:
-            print("No examples were evaluated (check the manifest paths).")
+            print("No examples were evaluated (the dataset is empty).")
             return 1
         run["agg"] = aggregate(run["records"])
         runs[name] = run
         write_confusion(out_dir, run["agg"], "" if idx == 0 else f"_{idx}")
         write_csvs(out_dir, run["rows"], "" if idx == 0 else f"_{name.replace('=', '-').replace(' ', '').replace('/', '_')}")
-    backend = next((r["asr"].get("backend", "") for r in runs.values() if r["asr"]), "")
-    env = environment(settings, args.mode, args.extractor, args.asr_language, backend)
-    write_report(out_dir, runs, env, args.mode)
+    env = environment(settings, args.extractor, Path(args.dataset).name)
+    write_report(out_dir, runs, env)
 
     # Console summary
     for name, run in runs.items():
@@ -429,8 +317,6 @@ def main(argv: Optional[list[str]] = None) -> int:
               f"weighted F1 {_na(rep['weighted']['f1'])}%")
         lt = run["lat"]["total_ms"]
         print(f"latency total ms: mean {lt['mean']} p50 {lt['p50']} p95 {lt['p95']}")
-        if run["asr"]:
-            print(f"WER {run['asr']['wer_all']}%  CER {run['asr']['cer_all']}%  by group: {run['asr']['wer']}")
     print(f"\nReport written to {out_dir / 'report.md'}  ({time.perf_counter() - t0:.1f} s)")
     return 0
 

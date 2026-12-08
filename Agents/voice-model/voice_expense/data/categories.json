@@ -10,7 +10,7 @@
     {
       "id": "groceries", "en": "Groceries", "ar": "بقالة وسوبرماركت", "priority": 6,
       "keywords": ["بقالة", "سوبر ماركت", "سوبرماركت", "ماركت", "خضار", "خضروات", "فاكهة", "عيش", "لبن", "جبنة", "بيض", "رز", "سكر", "زيت", "لحمة", "فراخ", "طماطم", "مكرونة", "تموين", "طلبات البيت", "بقال", "البقال", "كشك",
-                   "groceries", "grocery", "supermarket", "vegetables", "fruits", "fruit", "milk", "bread", "eggs", "cheese", "meat", "chicken", "rice", "sugar",
+                   "groceries", "grocery", "grocery shopping", "weekly shopping", "supermarket", "vegetables", "fruits", "fruit", "milk", "bread", "eggs", "cheese", "meat", "chicken", "rice", "sugar",
                    "khodar", "be2ala", "bi2ala", "3esh", "laban", "soper market", "supermarket", "جروسري", "جروسريز"]
     },
     {
@@ -45,8 +45,8 @@
     },
     {
       "id": "mobile_internet", "en": "Mobile & Internet", "ar": "موبايل وإنترنت", "priority": 8,
-      "keywords": ["رصيد", "كارت شحن", "شحن رصيد", "باقة", "باقة نت", "نت", "انترنت", "راوتر", "فاتورة النت", "فاتورة الانترنت", "فاتورة التليفون", "فاتورة الموبايل", "رصيد موبايل", "ميجا", "جيجا", "شحن الخط",
-                   "internet", "mobile credit", "recharge", "recharged", "top up", "top-up", "data plan", "mobile bill", "phone bill", "internet bill", "wifi", "wi-fi", "router",
+      "keywords": ["رصيد", "كارت شحن", "شحن رصيد", "باقة", "باقة نت", "نت", "انترنت", "راوتر", "فايبر", "اشتراك النت", "اشتراك الانترنت", "اشتراك الفايبر", "فاتورة النت", "فاتورة الانترنت", "فاتورة التليفون", "فاتورة الموبايل", "رصيد موبايل", "ميجا", "جيجا", "شحن الخط",
+                   "internet", "mobile credit", "recharge", "recharged", "top up", "top-up", "data plan", "mobile bill", "phone bill", "internet bill", "wifi", "wi-fi", "router", "fiber", "fibre", "internet subscription",
                    "rased", "rasid", "ba2a", "net", "kart sha7n", "واي فاي"]
     },
     {
@@ -75,8 +75,8 @@
     },
     {
       "id": "housing", "en": "Rent & Housing", "ar": "إيجار وسكن", "priority": 5,
-      "keywords": ["ايجار", "الايجار", "سكن", "شقة", "صيانة", "سباك", "كهربائي", "نقاشة", "عفش", "اثاث", "بواب", "مصاريف العمارة", "صيانة العمارة", "تصليح",
-                   "rent", "housing", "apartment", "flat", "landlord", "maintenance", "plumber", "electrician", "furniture", "repair", "doorman",
+      "keywords": ["ايجار", "الايجار", "سكن", "شقة", "صيانة", "سباك", "كهربائي", "نقاشة", "عفش", "اثاث", "كنبة", "انتريه", "سفرة", "دولاب", "بواب", "مصاريف العمارة", "صيانة العمارة", "تصليح",
+                   "rent", "housing", "apartment", "flat", "landlord", "maintenance", "plumber", "electrician", "furniture", "sofa", "couch", "wardrobe", "repair", "doorman",
                    "eygar", "igar", "iygar", "sha2a", "رنت", "رينت"]
     },
     {
