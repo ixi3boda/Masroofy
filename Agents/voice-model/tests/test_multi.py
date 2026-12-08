@@ -101,3 +101,20 @@ def test_real_demo_transcript() -> None:
 def test_no_trailing_connector_in_item_text() -> None:
     d = process_text("I paid 50 for coffee then paid 30 for a taxi", now=NOW)
     assert d.items[0].transcript == "i paid 50 for coffee"
+
+
+def test_and_glued_to_a_noun_starts_the_next_item() -> None:
+    d = process_text("اشتريت هدوم من ديفاكتو بألف جنيه وجزمة من باتا بسبعمية جنيه وشنطة بتلتمية جنيه",
+                     now="2026-11-20T14:00")
+    assert [(i.amount, i.merchant) for i in d.items] == [
+        (Decimal("1000"), "Defacto"), (Decimal("700"), "Bata"), (Decimal("300"), None)]
+
+
+def test_piece_starting_with_and_belongs_to_the_next_expense() -> None:
+    d = process_text("Paid the electricity bill, 450 pounds, and the internet bill, 300 pounds", now="2026-11-20T14:00")
+    assert [(i.amount, i.category) for i in d.items] == [
+        (Decimal("450"), "bills_utilities"), (Decimal("300"), "mobile_internet")]
+
+
+def test_glued_and_inside_an_amount_does_not_split() -> None:
+    assert process_text("دفعت عشرة جنيه ونص", now="2026-11-20T14:00").expense_count == 1

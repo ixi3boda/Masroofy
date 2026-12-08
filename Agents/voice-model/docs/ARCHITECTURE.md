@@ -3,15 +3,11 @@
 ## Data flow
 
 ```
-                 ┌──────────────┐
-  audio file ───►│   asr.py     │  faster_whisper | openai_api | mock
-  (wav/mp3/m4a)  │ validate +   │  (auto = first one that works, mock always works)
-                 │ transcribe   │
-                 └──────┬───────┘
-                        │ transcript (text)            typed text ──┐
-                        ▼                                           │
-                 ┌──────────────┐◄──────────────────────────────────┘
-                 │ pipeline.py  │  process_text / process_audio, timings per stage
+  phone: Android SpeechRecognizer (ar-EG)
+  text + other guesses + confidence ──┐        typed text ──┐
+                                      ▼                     │
+                 ┌──────────────┐◄──────────────────────────┘
+                 │ pipeline.py  │  process_text: best recognizer guess, timings per stage
                  └──────┬───────┘
                         ▼
                  ┌──────────────┐   rules | llm | hybrid (default)
@@ -27,13 +23,15 @@
         │  merchants.py  (gazetteer)    │             │ disk cache       │
         │  numbers.py    (amount)       │             └────────┬─────────┘
         │  categories.py (keywords)     │                      │
+        │   └ category_model.py (model, │                      │
+        │     only if no keyword/shop)  │                      │
         └───────────────┬───────────────┘                      │
                         ▼                                      ▼
                  field-by-field merge (field_sources) ◄────────┘
                         ▼
                  ExpenseDraft (schemas.py): values + confidence + needs_review + warnings + timings
                         ▼
-        CLI (cli.py) · REST API (api.py) · Gradio demo (gradio_app.py)
+        CLI (cli.py) · REST API (api.py)
                         ▼   user reviews / edits
                  POST /v1/expenses/confirm ──► storage.py (SQLite: transactions + corrections)
 ```
@@ -51,13 +49,13 @@
 | `dates.py` | relative/absolute dates and times with explicit `now` | deterministic tests; Egyptian conventions (d/m, weekdays) |
 | `merchants.py` | gazetteer (100 merchants, 3 scripts), ambiguity rules, fuzzy, pattern | canonical names for reports and budgets |
 | `categories.py` | keyword classifier with documented precedence | explicit words beat merchant defaults |
+| `category_model.py` | trained TF-IDF + logistic regression category model, run in pure Python from JSON | a category when no keyword or merchant gives one, instead of "other" |
 | `rule_extractor.py` | runs the modules in order, builds confidence + review flags | the free, offline, deterministic baseline |
 | `llm_extractor.py` | optional LLM with JSON validation, retry, timeout, cache | understands free speech the rules miss |
 | `extractor.py` | chooses rules / llm / hybrid and merges | uses the LLM only when it helps |
-| `asr.py` | ASR backends behind one function, validation, hallucination filter | swap models without touching the rest |
-| `pipeline.py` | `process_text`, `process_audio` with timings | every interface calls the same code |
+| `pipeline.py` | `process_text` with timings; picks among the recognizer's guesses | every interface calls the same code |
 | `storage.py` | SQLite save/list, correction statistics | "how often users correct a field" from real use |
-| `api.py`, `cli.py`, `gradio_app.py` | interfaces | mobile app, teammates, live demo |
+| `api.py`, `cli.py` | interfaces | mobile app, teammates |
 
 ## Order inside the rule extractor (and why)
 
@@ -67,25 +65,20 @@
 4. **merchant (gazetteer)** — so digits inside names ("19011", "Route 66") are not amounts.
 5. **amount** — scores all remaining numbers.
 6. **merchant pattern/fuzzy** — only if the gazetteer found nothing.
-7. **category**, **transaction type**, **note** (left-over words).
+7. **category** (keyword → merchant default → trained model, see `categories.classify`), **transaction type**, **note** (left-over words).
 
 ## Fallback matrix
 
 | situation | what happens | where |
 |---|---|---|
-| no `faster-whisper` installed | `auto` tries openai_api (if key) → **mock**; message says why | `asr.backend_chain` |
-| Whisper model cannot download (no internet) | that backend fails at runtime → next backend; warning in the draft | `asr.transcribe` |
-| no GPU | device `cpu`, compute type `int8` | `FasterWhisperBackend._load` |
-| explicit backend unavailable (e.g. `openai_api` without key) | falls back to mock with a warning | `asr.backend_chain` |
-| mock backend without sidecar `.txt` | empty transcript + warning → draft with every field in `needs_review` | `MockBackend`, `pipeline` |
-| empty / missing / too long / wrong format file | clear `AudioValidationError` → API 400/413/415 JSON, CLI message | `asr.validate_audio` |
-| Whisper "hallucination" on silence (e.g. "ترجمة نانسي قنقر") | phrase removed, warning added | `asr._clean_hallucinations` |
+| recognizer guesses disagree (e.g. "١٥٠" vs "١٥") | the guess the rules understand best is used, warning added | `pipeline._pick_hypothesis` |
+| recognizer unsure (`speech_confidence` < 0.5) | `amount` added to `needs_review`, warning added | `pipeline._flag_low_speech_confidence` |
 | `LLM_PROVIDER=none` (default) | hybrid returns `hybrid:rules` | `extractor.extract` |
 | LLM package or API key missing | warning "LLM unavailable (...), used rules" | `llm_extractor.make_client` |
 | LLM timeout / exception | warning "LLM failed (...), used rules" | `LLMExtractor.extract` |
 | LLM returns invalid JSON / bad values | one retry with the error message, then rules + warning | `LLMExtractor.extract` |
-| no microphone (record_audio.py) | prints phone-recording instructions, `--scan` builds the manifest | `eval/record_audio.py` |
-| no TTS engine (generate_audio.py) | prints install commands, exit code 0 | `eval/generate_audio.py` |
 | no `tzdata` on Windows | fixed UTC+02:00 with a warning | `config.get_timezone` |
-| no `rapidfuzz` / `jiwer` | pure-Python versions of the same formulas | `fuzzy.py`, `eval/metrics.py` |
-| no `gradio` | clear install message | `gradio_app.build_demo` |
+| no `rapidfuzz` | pure-Python version of the same formula | `fuzzy.py` |
+| no keyword and no merchant for the category | the trained model guesses; below probability 0.3 → "other"; below 0.8 → `needs_review` (and hybrid still asks the LLM) | `categories.classify`, `category_model.py` |
+| category model file missing or broken | one warning, categories from keywords and merchants only | `category_model.load_model` |
+| `CATEGORY_MODEL=0` | the model is not used | `extractor.extract` |

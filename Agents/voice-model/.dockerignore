@@ -4,13 +4,11 @@ venv/
 *.pyc
 .pytest_cache/
 .cache/
-.gradio/
 results/
 eval/
+training/
 tests/
 docs/
 *.db
 .env
 *.zip
-setup.sh
-setup.bat

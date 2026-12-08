@@ -1,0 +1,29 @@
+training data: train.tsv, 2988 sentences; 5-fold CV on it: 0.904 (same generator, so expect it to be high)
+
+FRESH TEST (n=166)
+  rules              0.313
+  classifier         0.934
+  hybrid tau=0.0     0.880
+  hybrid tau=0.3     0.855
+  hybrid tau=0.4     0.831
+  hybrid tau=0.5     0.819
+  hybrid tau=0.6     0.771
+  rules confident on 61: rules right 48
+  rules unsure on 105: classifier right 98
+
+  classifier mistakes on the sentences the rules were unsure about:
+    food_dining      -> shopping         p=0.35  كوباية سحلب وبسبوسة ب٧٠ جنيه
+    groceries        -> food_dining      p=0.30  دفعت ١٥٠ جنيه في الفكهاني
+    fuel             -> groceries        p=0.20  حطيت ٢٠ لتر ٩٢ بالف ومية
+    electronics      -> groceries        p=0.19  جبت فلاشة ب٢٠٠
+    electronics      -> groceries        p=0.22  جبت مروحة ب١٢٠٠
+    gifts_donations  -> housing          p=0.45  اديت البواب عيدية ١٠٠
+    income           -> personal_care    p=0.10  بابا اداني ٥٠٠
+
+OLD TEST SETS (regression check; the rules were tuned on these)
+  challenge_unseen.jsonl                   n= 30  rules 1.000  classifier 0.767  hybrid(tau=0.5) 1.000
+  holdout_v2.jsonl                         n= 90  rules 0.967  classifier 0.789  hybrid(tau=0.5) 0.978
+  phrases.jsonl                            n=100  rules 1.000  classifier 0.810  hybrid(tau=0.5) 1.000
+  recognizer_style/challenge_unseen.jsonl  n= 30  rules 1.000  classifier 0.800  hybrid(tau=0.5) 1.000
+  recognizer_style/holdout_v2.jsonl        n= 90  rules 0.978  classifier 0.767  hybrid(tau=0.5) 0.989
+  recognizer_style/phrases.jsonl           n= 90  rules 1.000  classifier 0.800  hybrid(tau=0.5) 1.000

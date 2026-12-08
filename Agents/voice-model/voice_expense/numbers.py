@@ -69,6 +69,15 @@ HUNDRED_FIXED: dict[str, int] = {
     "تمنميه": 800, "تمانميه": 800, "ثمانمايه": 800, "ثمنمايه": 800, "تسعميه": 900, "تسعمايه": 900,
     "metein": 200, "mitin": 200, "teltemeya": 300, "rob3omeya": 400, "khomsomeya": 500, "5omsomeya": 500,
 }
+HUNDRED_MULT.update({"ماءه": 100})
+# MSA spellings that Whisper writes for Egyptian speech: "مائتان"/"ماءتان" (200), "ثلاثمئة" (300)...
+HUNDRED_FIXED.update({"مايتان": 200, "ماءتان": 200, "ماءتين": 200, "ماتين": 200, "ماتان": 200, "مئتي": 200})
+for _stem, _v in (("تلت", 300), ("تلات", 300), ("ثلاث", 300), ("ثلث", 300), ("ربع", 400), ("اربع", 400),
+                  ("خمس", 500), ("ست", 600), ("سبع", 700), ("تمن", 800), ("تمان", 800), ("ثمان", 800),
+                  ("ثمن", 800), ("تسع", 900)):
+    for _tail in ("ميه", "مايه", "مئه", "ماءه"):
+        HUNDRED_FIXED.setdefault(_stem + _tail, _v)
+
 THOUSAND_MULT: dict[str, int] = {
     "الف": 1000, "الاف": 1000, "تلاف": 1000, "الوف": 1000,
     "thousand": 1000, "thousands": 1000, "k": 1000, "grand": 1000, "alf": 1000, "talaf": 1000, "alaf": 1000,
@@ -237,6 +246,11 @@ def lookup_number_word(folded: str) -> Optional[tuple[str, Decimal, bool]]:
             hit = _classify(folded[len(p):])
             if hit:
                 return hit[0], hit[1], p.startswith("و")
+    # Whisper writes the Egyptian "wi-" (and) before a consonant cluster as "وا": "خمسة واتلاتين" = 35.
+    if folded.startswith("وا") and len(folded) >= 5:
+        hit = _classify(folded[2:])
+        if hit and hit[0] == "unit":
+            return hit[0], hit[1], True
     return None
 
 
@@ -276,7 +290,10 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
                     continue
                 if tokens[j + 1].is_number and last_scale >= 100:
                     v = parse_digit_token(tokens[j + 1].text)
-                    if v is not None and v < last_scale:
+                    # After a DIGIT scale ("1000 و 250") only a round thousand joins a multiple of ten, so
+                    # "100 و 3 علب" (100 and 3 boxes) stays two numbers.
+                    digit_ok = not last_was_digit or (last_scale >= 1000 and v is not None and v % 10 == 0)
+                    if v is not None and v < last_scale and digit_ok:
                         pending_connector = True
                         j += 1
                         continue
@@ -304,6 +321,10 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
                 current += v
             else:
                 current = v
+                # Whisper writes "ألف وربع" as "1000 وربع" and "ألف ومتين" as "1000 و 200": a round
+                # digit number acts as a scale for the fraction or number that follows (= 1250, 1200).
+                if v >= 100 and v == v.to_integral_value():
+                    last_scale = 1000 if v % 1000 == 0 else (100 if v % 100 == 0 else 1)
             have_any = True
             last_was_digit = True
             pending_connector = False

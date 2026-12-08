@@ -6,8 +6,8 @@ Quick use:
     >>> draft.amount, draft.merchant, str(draft.date)
     (Decimal('150.00'), 'Uber', '2026-11-19')
 """
-from .pipeline import process_audio, process_text
+from .pipeline import process_text
 from .schemas import ConfirmedTransaction, ConfirmRequest, ExpenseDraft
 
-__all__ = ["process_text", "process_audio", "ExpenseDraft", "ConfirmRequest", "ConfirmedTransaction"]
-__version__ = "1.1.0"
+__all__ = ["process_text", "ExpenseDraft", "ConfirmRequest", "ConfirmedTransaction"]
+__version__ = "2.0.0"

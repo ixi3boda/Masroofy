@@ -2,20 +2,17 @@
 
     python scripts/smoke_test.py
 
-Checks: 6 text examples (2 Arabic, 2 English, 2 mixed), 1 mock-audio example
-(it writes its own tiny WAV + transcript in a temp folder) and 1 REST API call
-through FastAPI's TestClient. Prints PASS/FAIL with expected vs got and exits
+Checks: 6 text examples (2 Arabic, 2 English, 2 mixed), 1 phone speech recognizer
+example (Arabic-Indic digits, brand in Arabic letters, a second guess) and 1 REST API
+call through FastAPI's TestClient. Prints PASS/FAIL with expected vs got and exits
 with code 0 only if everything passed. No internet, no models, no API keys.
 """
 from __future__ import annotations
 
-import math
 import os
-import struct
 import sys
 import tempfile
 import time
-import wave
 from pathlib import Path
 from typing import Any, Callable
 
@@ -26,7 +23,6 @@ if str(ROOT) not in sys.path:
 # Force a fully offline, deterministic configuration for this run.
 _TMP = tempfile.mkdtemp(prefix="voice_expense_smoke_")
 os.environ.update({
-    "ASR_BACKEND": "mock",
     "EXTRACTOR_MODE": "rules",
     "LLM_PROVIDER": "none",
     "LLM_CACHE": "0",
@@ -59,16 +55,6 @@ def _setup_console() -> None:
             pass
 
 
-def _write_wav(path: Path, seconds: float = 0.5) -> None:
-    rate = 16000
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(rate)
-        w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(2 * math.pi * 440 * i / rate)))
-                               for i in range(int(seconds * rate))))
-
-
 def _compare(draft_json: dict[str, Any], expected: dict[str, Any]) -> list[str]:
     problems = []
     for k, v in expected.items():
@@ -97,7 +83,7 @@ def main() -> int:
         print(f"[{status}] {name}" + ("" if not problems else f"\n        {'; '.join(problems)}"))
 
     try:
-        from voice_expense import process_audio, process_text
+        from voice_expense import process_text
     except Exception as exc:
         print(f"[FAIL] import voice_expense: {exc}\n       Did you run: pip install -r requirements.txt ?")
         return 1
@@ -107,14 +93,12 @@ def main() -> int:
               lambda text=text, expected=expected: _compare(
                   process_text(text, now=REF, extractor="rules").model_dump(mode="json"), expected))
 
-    def audio_check() -> list[str]:
-        wav = Path(_TMP) / "clip.wav"
-        _write_wav(wav)
-        wav.with_suffix(".txt").write_text("دفعت 150 جنيه في Uber امبارح", encoding="utf-8")
-        d = process_audio(wav, now=REF, asr_backend="mock", extractor="rules").model_dump(mode="json")
-        return _compare(d, {"amount": 150.0, "merchant": "Uber", "date": "2026-11-19", "language": "mixed"})
+    def speech_check() -> list[str]:
+        d = process_text("دفعت جنيه في اوبر امبارح", now=REF, extractor="rules", source="speech",
+                         alternatives=["دفعت ١٥٠ جنيه في اوبر امبارح"]).model_dump(mode="json")
+        return _compare(d, {"amount": 150.0, "merchant": "Uber", "date": "2026-11-19", "input_source": "speech"})
 
-    check("audio/mock: clip.wav + clip.txt", audio_check)
+    check("speech: phone recognizer text + alternative", speech_check)
 
     def api_check() -> list[str]:
         try:

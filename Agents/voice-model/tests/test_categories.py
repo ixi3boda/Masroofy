@@ -71,6 +71,10 @@ def test_paying_a_salary_is_an_expense(now) -> None:
 @pytest.mark.parametrize("text,category", [
     ("Electricity card top-up 300 EGP", "bills_utilities"), ("شحنت كارت كهربا ب 200", "bills_utilities"),
     ("دفعت ٢٠٠ دولار تذكرة طيران", "travel"), ("booked a flight ticket for 4000", "travel"),
+    # Fiber internet is internet, not a generic subscription; furniture is housing; weekly shopping is groceries.
+    ("دفعت اشتراك الفايبر ٧٠٠", "mobile_internet"), ("fiber internet subscription 450", "mobile_internet"),
+    ("اشتريت دولاب ب ٦٠٠٠", "housing"), ("bought a new sofa for 9000", "housing"),
+    ("did the weekly shopping 1200", "groceries"),
 ])
 def test_added_keywords(text: str, category: str, now) -> None:
     from voice_expense.rule_extractor import extract_rules
@@ -81,3 +85,10 @@ def test_priority_only_tie_is_flagged(now) -> None:
     from voice_expense.rule_extractor import extract_rules
     r = extract_rules("paid 100 for coffee and a haircut", now)
     assert "category" in r.needs_review
+
+
+def test_a_sofa_for_the_living_room_is_not_a_hair_salon(now) -> None:
+    # "صالون" is a hair salon and a living room: with "كنبة" next to it, the user decides.
+    r = extract_rules("جبت كنبة للصالون ب٨٠٠٠", now)
+    assert "category" in r.needs_review
+    assert {c["category"] for c in r.category_candidates} == {"personal_care", "housing"}

@@ -62,6 +62,13 @@ def _cut_points(normalized: str, tokens: list[Token]) -> list[int]:
         if t.fold in _VERBS or _verb_with_glued_and(t.fold):
             cuts.append(i)
             continue
+        # "...بألف جنيه وجزمة من باتا بسبعمية": "و" glued to a noun right after "amount + currency" starts the
+        # next item. Number words are excluded ("جنيه ونص" is one amount); a piece without its own amount is
+        # glued back in split_expenses anyway.
+        if ((i - 1) in currency_idx and len(t.fold) >= 3 and t.fold.startswith("و") and t.is_arabic
+                and not is_number_word(t.fold) and t.fold not in CONNECTORS):
+            cuts.append(i)
+            continue
         if t.fold not in CONNECTORS or i == len(tokens) - 1:
             continue
         prev, nxt = tokens[i - 1], tokens[i + 1]
@@ -85,6 +92,11 @@ def _strip_connector(piece: str) -> str:
         if len(toks) < 2 or toks[0].fold not in CONNECTORS:
             return piece
         piece = piece[toks[0].end:].strip(" ,،.;؛!?\n")
+
+
+def _starts_with_connector(piece: str) -> bool:
+    toks = tokenize(piece.strip(" ,،.;؛!?\n"))
+    return bool(toks) and (toks[0].fold in CONNECTORS or _verb_with_glued_and(toks[0].fold))
 
 
 def _has_own_amount(piece: str, now: datetime) -> bool:
@@ -124,14 +136,16 @@ def split_expenses(text: str, now: datetime) -> list[str]:
 
     segments: list[str] = []
     pending = ""
-    for piece in pieces:
+    for k, piece in enumerate(pieces):
         if _has_own_amount(piece, now):
             segments.append(pending + piece)
             pending = ""
-        elif segments:
+        elif segments and not pending and not (_starts_with_connector(piece) and k < len(pieces) - 1):
             segments[-1] += piece  # trailing context ("امبارح", "كاش") belongs to the expense before it
         else:
-            pending += piece  # leading words without an amount ("اشتريت عيش" in "... و جبنة بـ 45")
+            # leading words without an amount ("اشتريت عيش" in "... و جبنة بـ 45"), or a piece that starts with
+            # "and" ("..., and the internet bill, 300 pounds"): they introduce the NEXT expense
+            pending += piece
     if len(segments) < 2:
         return [text]
     if pending:
