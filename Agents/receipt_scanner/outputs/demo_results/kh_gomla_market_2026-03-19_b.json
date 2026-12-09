@@ -1,0 +1,458 @@
+{
+  "receipt_id": "dcf51bb7eeb0",
+  "status": "ok",
+  "language": "en",
+  "fields": {
+    "merchant": {
+      "value": "KHGOMLA MARKET",
+      "confidence": 0.95,
+      "source": "header_line",
+      "needs_review": false
+    },
+    "date": {
+      "value": "2026-03-19",
+      "time": "21:54",
+      "confidence": 0.85,
+      "source": "tesseract",
+      "needs_review": false
+    },
+    "total": {
+      "value": 485.5,
+      "confidence": 0.95,
+      "source": "items_sum_matches_line+tesseract_agrees",
+      "needs_review": false
+    },
+    "currency": {
+      "value": "EGP",
+      "confidence": 0.9,
+      "source": "detected",
+      "needs_review": false
+    },
+    "category": {
+      "value": "Groceries",
+      "value_ar": "بقالة وسوبر ماركت",
+      "confidence": 0.75,
+      "matched_keywords": [
+        "merchant_type:market"
+      ],
+      "needs_review": false
+    },
+    "subtotal": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "tax": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "service": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "discount": {
+      "value": null,
+      "confidence": 0.0
+    }
+  },
+  "items": [
+    {
+      "name": "1 in231",
+      "quantity": 1.0,
+      "unit_price": 24.5,
+      "line_total": 24.5,
+      "confidence": 0.92,
+      "raw_line": "1 in231 | 24.50 24.50 1 6223001366690"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 30.0,
+      "line_total": 30.0,
+      "confidence": 0.782,
+      "raw_line": "30.00 30.00 1 6223001366256"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 2.0,
+      "unit_price": 145.0,
+      "line_total": 290.0,
+      "confidence": 0.782,
+      "raw_line": "290.00 145.00 2 6221007031079"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 16.0,
+      "line_total": 16.0,
+      "confidence": 0.782,
+      "raw_line": "16.00 16.00 1 6223000470015"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 61.5,
+      "line_total": 61.5,
+      "confidence": 0.782,
+      "raw_line": "61.50 61.50 1 8720608632848"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 11.0,
+      "line_total": 11.0,
+      "confidence": 0.782,
+      "raw_line": "11.00 11.00 1 2078110003172"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 2.0,
+      "unit_price": 13.0,
+      "line_total": 26.0,
+      "confidence": 0.782,
+      "raw_line": "26.00 13.00 2 6224001060250"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 26.5,
+      "line_total": 26.5,
+      "confidence": 0.782,
+      "raw_line": "26.50 26.50 1 6224000323011"
+    }
+  ],
+  "consistency": {
+    "status": "match",
+    "items_sum": 485.5,
+    "expected_total": 485.5,
+    "difference": 0.0,
+    "explanation": "items + tax + service - discount = 485.50, total is 485.50 (OK)."
+  },
+  "duplicate_check": {
+    "is_possible_duplicate": false,
+    "matches": []
+  },
+  "review_required": false,
+  "review_reasons": [],
+  "ocr": {
+    "engine": "paddleocr+tesseract",
+    "engines_tried": [
+      {
+        "name": "gemini",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "google_vision",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "paddleocr",
+        "available": true,
+        "reason": "PaddleOCR ready (API 3.x, lang=ar, gpu=True, oneDNN=off)"
+      }
+    ],
+    "variant": "gray_clahe",
+    "mean_confidence": 0.727,
+    "lines": [
+      {
+        "text": "KHGOMLA MARKET",
+        "confidence": 0.999,
+        "bbox": [
+          297,
+          33,
+          652,
+          71
+        ]
+      },
+      {
+        "text": "WABOOR2",
+        "confidence": 1.0,
+        "bbox": [
+          386,
+          76,
+          584,
+          111
+        ]
+      },
+      {
+        "text": "1 in231",
+        "confidence": 0.336,
+        "bbox": [
+          115,
+          147,
+          933,
+          192
+        ]
+      },
+      {
+        "text": "二1.47",
+        "confidence": 0.312,
+        "bbox": [
+          363,
+          247,
+          929,
+          294
+        ]
+      },
+      {
+        "text": "24.50 24.50 1 6223001366690",
+        "confidence": 1.0,
+        "bbox": [
+          29,
+          293,
+          927,
+          336
+        ]
+      },
+      {
+        "text": "2.430 1",
+        "confidence": 0.495,
+        "bbox": [
+          364,
+          345,
+          932,
+          389
+        ]
+      },
+      {
+        "text": "30.00 30.00 1 6223001366256",
+        "confidence": 1.0,
+        "bbox": [
+          36,
+          389,
+          931,
+          432
+        ]
+      },
+      {
+        "text": "24 × a. 2 10 1×2",
+        "confidence": 0.803,
+        "bbox": [
+          165,
+          441,
+          936,
+          482
+        ]
+      },
+      {
+        "text": "290.00 145.00 2 6221007031079",
+        "confidence": 1.0,
+        "bbox": [
+          41,
+          485,
+          934,
+          527
+        ]
+      },
+      {
+        "text": "2 +",
+        "confidence": 0.82,
+        "bbox": [
+          471,
+          533,
+          928,
+          579
+        ]
+      },
+      {
+        "text": "16.00 16.00 1 6223000470015",
+        "confidence": 1.0,
+        "bbox": [
+          44,
+          581,
+          934,
+          620
+        ]
+      },
+      {
+        "text": "50",
+        "confidence": 0.209,
+        "bbox": [
+          220,
+          629,
+          940,
+          673
+        ]
+      },
+      {
+        "text": "61.50 61.50 1 8720608632848",
+        "confidence": 1.0,
+        "bbox": [
+          38,
+          673,
+          933,
+          716
+        ]
+      },
+      {
+        "text": "[0",
+        "confidence": 0.288,
+        "bbox": [
+          255,
+          723,
+          939,
+          769
+        ]
+      },
+      {
+        "text": "11.00 11.00 1 2078110003172",
+        "confidence": 1.0,
+        "bbox": [
+          40,
+          767,
+          933,
+          809
+        ]
+      },
+      {
+        "text": "5 25 山",
+        "confidence": 0.348,
+        "bbox": [
+          145,
+          815,
+          923,
+          861
+        ]
+      },
+      {
+        "text": "26.00 13.00 2 6224001060250",
+        "confidence": 1.0,
+        "bbox": [
+          34,
+          864,
+          931,
+          901
+        ]
+      },
+      {
+        "text": "1 5",
+        "confidence": 0.507,
+        "bbox": [
+          501,
+          909,
+          933,
+          957
+        ]
+      },
+      {
+        "text": "26.50 26.50 1 6224000323011",
+        "confidence": 1.0,
+        "bbox": [
+          29,
+          958,
+          929,
+          997
+        ]
+      },
+      {
+        "text": "485.50 10",
+        "confidence": 0.5,
+        "bbox": [
+          31,
+          1050,
+          732,
+          1101
+        ]
+      },
+      {
+        "text": "600.00",
+        "confidence": 0.5,
+        "bbox": [
+          32,
+          1099,
+          452,
+          1152
+        ]
+      },
+      {
+        "text": "114.50",
+        "confidence": 0.5,
+        "bbox": [
+          32,
+          1199,
+          484,
+          1235
+        ]
+      },
+      {
+        "text": "Store:446 Pos:1 User:26631",
+        "confidence": 0.988,
+        "bbox": [
+          33,
+          1337,
+          945,
+          1377
+        ]
+      },
+      {
+        "text": "Trans:366 Date:19/03/202621:54:20",
+        "confidence": 1.0,
+        "bbox": [
+          36,
+          1374,
+          953,
+          1421
+        ]
+      },
+      {
+        "text": ",",
+        "confidence": 0.2,
+        "bbox": [
+          146,
+          1452,
+          727,
+          1500
+        ]
+      },
+      {
+        "text": "Thank You For Shopping From Us",
+        "confidence": 0.999,
+        "bbox": [
+          99,
+          1492,
+          788,
+          1537
+        ]
+      },
+      {
+        "text": "01022477787 2",
+        "confidence": 0.539,
+        "bbox": [
+          162,
+          1531,
+          706,
+          1583
+        ]
+      },
+      {
+        "text": "366/1/446/190326",
+        "confidence": 1.0,
+        "bbox": [
+          249,
+          1607,
+          624,
+          1658
+        ]
+      }
+    ]
+  },
+  "timings_ms": {
+    "load": 37,
+    "preprocess": 91,
+    "ocr": 4194,
+    "parse": 52,
+    "categorize": 1,
+    "consistency": 0,
+    "duplicates": 1,
+    "total": 11805
+  },
+  "warnings": [
+    "Receipt edges not detected clearly; using the whole photo.",
+    "No 'Total' keyword found; using the largest amount on the receipt.",
+    "No readable 'Total' line; the items add up to 485.50, which is printed on the receipt.",
+    "A second engine (tesseract) also read this receipt and the two readings were merged."
+  ],
+  "errors": [],
+  "pipeline_version": "1.1.0"
+}
