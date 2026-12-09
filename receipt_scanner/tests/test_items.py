@@ -61,3 +61,28 @@ def test_keyword_header_and_date_lines_excluded():
 
 def test_number_only_lines_are_not_items():
     assert parse_item_line("30.00 15.00") is None
+
+
+def test_barcode_layout_name_line_then_price_line():
+    # Real Egyptian supermarket layout: name, then "total unit qty barcode".
+    lines = [
+        "KH GOMLA MARKET",
+        "الصنف الكمية السعر القيمة",
+        "بيبسي 2.43 لتر",
+        "70.00 35.00 2 6223001366041",
+        "سبرايت 2.45 لتر",
+        "39.50 39.50 1 5449000298201",
+        "اكواب بلاستيك شفاف 10 ق",
+        "28.06 50 8 2089010000017",  # OCR misread 3.50 as 50
+        "عدد القطع 19 الإجمالي 137.50",
+    ]
+    items = extract_items(lines)
+    assert [item.name for item in items] == ["بيبسي 2.43 لتر", "سبرايت 2.45 لتر", "اكواب بلاستيك شفاف 10 ق"]
+    assert [item.line_total for item in items] == [70.00, 39.50, 28.06]
+    assert items[0].quantity == 2.0 and items[0].unit_price == 35.0
+    assert items[2].quantity == 8.0  # decimal amount kept as total when arithmetic fails
+
+
+def test_line_without_decimal_price_is_not_an_item():
+    items = extract_items(["Al Nour Market", "WABOOR 2", "Milk 2 x 15.00 30.00", "Total 30.00"])
+    assert [item.name for item in items] == ["Milk"]

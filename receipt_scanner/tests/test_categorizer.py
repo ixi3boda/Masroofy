@@ -34,3 +34,11 @@ def test_optional_model_hook_used_when_rules_unsure():
             return "Education", 0.8
 
     assert categorize(None, None, ["Widget"], "", model=FakeModel()).value == "Education"
+
+
+def test_store_type_word_in_unknown_merchant_name():
+    # A supermarket that sells Pepsi is still Groceries.
+    result = categorize("KH GOMLA MARKET", None, ["بيبسي 2.43 لتر", "اكواب ورقيه"], "")
+    assert result.value == "Groceries"
+    assert categorize("صيدلية د. هاني", None, [], "").value == "Health & Pharmacy"
+    assert categorize("Layali Cafe", None, [], "").value == "Dining & Cafes"

@@ -8,6 +8,7 @@ CPU. The reader is created lazily and cached because loading it takes seconds.
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 from typing import Any, Optional
@@ -44,10 +45,26 @@ def resolve_gpu(setting: str) -> bool:
     return gpu_available()
 
 
+# EasyOCR sometimes drops the small decimal point of prices and returns
+# "70 00" instead of "70.00". A number followed by a space and exactly two
+# digits inside ONE detected box is treated as a price. (Colons are left
+# alone: "14:32" is a time.)
+_SPLIT_DECIMAL_RE = re.compile(r"^(\d{1,6}) (\d{2})$")
+
+
+def repair_decimal(text: str) -> str:
+    """Fix ``"70 00"`` -> ``"70.00"`` for a single EasyOCR box (only whole-box matches)."""
+    match = _SPLIT_DECIMAL_RE.match(text.strip())
+    return f"{match.group(1)}.{match.group(2)}" if match else text
+
+
 class EasyOCREngine:
     """OCR with EasyOCR (Arabic + English)."""
 
     name = "easyocr"
+    # Deep-learning OCR reads gray photos better than black-and-white
+    # versions, and each extra variant costs seconds, so use one image.
+    preferred_variants = ("gray_clahe",)
 
     def __init__(self, config: Optional[PipelineConfig] = None) -> None:
         self.config = config or PipelineConfig()
@@ -110,7 +127,7 @@ class EasyOCREngine:
             for points, text, confidence in detections:
                 xs = [int(p[0]) for p in points]
                 ys = [int(p[1]) for p in points]
-                boxes.append(((min(xs), min(ys), max(xs), max(ys)), str(text), float(confidence)))
+                boxes.append(((min(xs), min(ys), max(xs), max(ys)), repair_decimal(str(text)), float(confidence)))
             result.lines = merge_boxes_into_lines(boxes)
             result.raw_text = "\n".join(line.text for line in result.lines)
         except Exception as exc:

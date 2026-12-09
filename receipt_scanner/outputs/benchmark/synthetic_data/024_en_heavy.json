@@ -1,0 +1,70 @@
+{
+  "merchant": "Dr. Hany Pharmacy",
+  "merchant_aliases": [
+    "Dr. Hany Pharmacy"
+  ],
+  "merchant_in_dictionary": false,
+  "date": "2025-08-17",
+  "time": "08:42",
+  "total": 752.97,
+  "currency": "EGP",
+  "currency_printed": false,
+  "category": "Health & Pharmacy",
+  "items": [
+    {
+      "name": "Vitamin C Tablets",
+      "quantity": 2.0,
+      "unit_price": 128.0,
+      "line_total": 256.0
+    },
+    {
+      "name": "Eye Drops",
+      "quantity": 1.0,
+      "unit_price": 41.5,
+      "line_total": 41.5
+    },
+    {
+      "name": "Face Masks",
+      "quantity": 2.0,
+      "unit_price": 38.75,
+      "line_total": 77.5
+    },
+    {
+      "name": "Cough Syrup",
+      "quantity": 1.0,
+      "unit_price": 46.25,
+      "line_total": 46.25
+    },
+    {
+      "name": "Antiseptic Cream",
+      "quantity": 2.0,
+      "unit_price": 59.25,
+      "line_total": 118.5
+    },
+    {
+      "name": "Panadol Extra",
+      "quantity": 1.0,
+      "unit_price": 64.75,
+      "line_total": 64.75
+    },
+    {
+      "name": "Brufen Tablets",
+      "quantity": 1.0,
+      "unit_price": 56.0,
+      "line_total": 56.0
+    }
+  ],
+  "subtotal": 660.5,
+  "tax": 92.47,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "en",
+  "id": "024_en_heavy",
+  "language": "en",
+  "noise": "heavy",
+  "seed": 42024,
+  "image": "024_en_heavy.png",
+  "arabic_rendering": "n/a"
+}

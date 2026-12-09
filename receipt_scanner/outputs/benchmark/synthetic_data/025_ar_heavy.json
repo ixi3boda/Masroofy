@@ -1,0 +1,53 @@
+{
+  "merchant": "Seoudi",
+  "merchant_aliases": [
+    "Seoudi",
+    "أسواق سعودي"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2026-05-17",
+  "time": "11:10",
+  "total": 297.83,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "علبة تونة",
+      "quantity": 2.0,
+      "unit_price": 59.0,
+      "line_total": 118.0
+    },
+    {
+      "name": "لبن كامل الدسم",
+      "quantity": 1.0,
+      "unit_price": 44.75,
+      "line_total": 44.75
+    },
+    {
+      "name": "مكرونة",
+      "quantity": 1.0,
+      "unit_price": 18.5,
+      "line_total": 18.5
+    },
+    {
+      "name": "سكر أبيض",
+      "quantity": 2.0,
+      "unit_price": 40.0,
+      "line_total": 80.0
+    }
+  ],
+  "subtotal": 261.25,
+  "tax": 36.58,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "025_ar_heavy",
+  "language": "ar",
+  "noise": "heavy",
+  "seed": 42025,
+  "image": "025_ar_heavy.png",
+  "arabic_rendering": "reshaper_bidi"
+}

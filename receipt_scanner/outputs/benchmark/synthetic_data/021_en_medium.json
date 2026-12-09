@@ -1,0 +1,70 @@
+{
+  "merchant": "Kazyon",
+  "merchant_aliases": [
+    "Kazyon"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2025-07-28",
+  "time": "11:53",
+  "total": 649.13,
+  "currency": "EGP",
+  "currency_printed": false,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "Yogurt",
+      "quantity": 1.0,
+      "unit_price": 8.75,
+      "line_total": 8.75
+    },
+    {
+      "name": "Black Tea",
+      "quantity": 1.0,
+      "unit_price": 40.5,
+      "line_total": 40.5
+    },
+    {
+      "name": "Tomatoes",
+      "quantity": 0.62,
+      "unit_price": 18.0,
+      "line_total": 11.16
+    },
+    {
+      "name": "Mineral Water",
+      "quantity": 2.0,
+      "unit_price": 9.25,
+      "line_total": 18.5
+    },
+    {
+      "name": "Sunflower Oil",
+      "quantity": 1.0,
+      "unit_price": 87.25,
+      "line_total": 87.25
+    },
+    {
+      "name": "Eggs Tray",
+      "quantity": 2.0,
+      "unit_price": 189.25,
+      "line_total": 378.5
+    },
+    {
+      "name": "Pasta",
+      "quantity": 1.0,
+      "unit_price": 24.75,
+      "line_total": 24.75
+    }
+  ],
+  "subtotal": 569.41,
+  "tax": 79.72,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "en",
+  "id": "021_en_medium",
+  "language": "en",
+  "noise": "medium",
+  "seed": 42021,
+  "image": "021_en_medium.png",
+  "arabic_rendering": "n/a"
+}

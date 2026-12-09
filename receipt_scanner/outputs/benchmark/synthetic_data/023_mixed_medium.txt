@@ -1,0 +1,19 @@
+Dr. Hany Pharmacy
+صيدلية د. هاني
+Branch: Miami
+Tel: 03-3157330
+Tax Reg No: 528-275-920
+Invoice No: 529675
+Date: 09/08/25 Time: 21:45
+Item          Qty  Price   Total
+قطرة عين 2 x 67.50 135.00
+مرهم مطهر 2 x 32.25 64.50
+بنادول اكسترا 2 x 69.75 139.50
+أقراص فيتامين سي 1 x 75.50 75.50
+كمامات طبية 2 x 46.25 92.50
+Subtotal 507.00
+VAT 14% 70.98
+TOTAL 577.98 EGP
+Cash 600.00
+Change 22.02
+شكراً لزيارتكم / Thank you

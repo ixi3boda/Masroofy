@@ -19,3 +19,9 @@ easyocr>=1.7
 #    as experimental. CPU-only install:
 # paddlepaddle>=2.6
 # paddleocr>=2.7
+
+# 4) Google cloud engines (Gemini, Cloud Vision) need NO extra package: they are
+#    called with Python's standard library. They only need an API key (see README).
+
+# 5) Public dataset download for benchmark.py --cord (optional):
+# datasets>=2.18

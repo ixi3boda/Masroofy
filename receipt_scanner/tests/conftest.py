@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 import sys
 from pathlib import Path
 
@@ -17,6 +18,17 @@ from receipt_pipeline.config import PipelineConfig  # noqa: E402
 # Synthetic receipts are dated 2025-01-01 .. 2026-06-29, so this "today"
 # keeps every generated date valid no matter when the tests run.
 TEST_TODAY = dt.date(2026, 6, 30)
+
+
+@pytest.fixture(autouse=True)
+def no_cloud_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never call Google from the test suite, even if your shell has API keys set."""
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_VISION_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    # Your own RECEIPT_* settings (e.g. RECEIPT_DISABLED_ENGINES) must not change test results.
+    for name in list(os.environ):
+        if name.startswith("RECEIPT_"):
+            monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture

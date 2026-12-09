@@ -1,0 +1,52 @@
+{
+  "merchant": "Cook Door",
+  "merchant_aliases": [
+    "Cook Door"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2026-06-22",
+  "time": "14:00",
+  "total": 575.52,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Dining & Cafes",
+  "items": [
+    {
+      "name": "Beef Burger",
+      "quantity": 1.0,
+      "unit_price": 131.0,
+      "line_total": 131.0
+    },
+    {
+      "name": "Pepsi Can",
+      "quantity": 2.0,
+      "unit_price": 18.5,
+      "line_total": 37.0
+    },
+    {
+      "name": "Green Salad",
+      "quantity": 1.0,
+      "unit_price": 42.0,
+      "line_total": 42.0
+    },
+    {
+      "name": "Chicken Shawarma",
+      "quantity": 3.0,
+      "unit_price": 80.25,
+      "line_total": 240.75
+    }
+  ],
+  "subtotal": 450.75,
+  "tax": 70.68,
+  "service": 54.09,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "en",
+  "id": "027_en_clean",
+  "language": "en",
+  "noise": "clean",
+  "seed": 42027,
+  "image": "027_en_clean.png",
+  "arabic_rendering": "n/a"
+}

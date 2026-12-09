@@ -454,3 +454,25 @@ def extract_amounts(lines: Sequence[str], line_confidences: Optional[Sequence[fl
         )
         result.warnings.append("No 'Total' keyword found; using the largest amount on the receipt.")
     return result
+
+
+def total_from_items(
+    lines: Sequence[str], items_sum: float, item_line_indexes: set[int]
+) -> Optional[TotalField]:
+    """Recover the total when no 'Total' line could be read.
+
+    If the items add up to an amount that is printed on another line (the
+    total line whose label OCR garbled, e.g. "247.00 ot ley) 19 abil!"), that
+    amount is almost certainly the total.
+    """
+    if items_sum <= 0:
+        return None
+    classes = [classify_line(line) for line in lines]
+    for index in range(len(lines) - 1, -1, -1):
+        if index in item_line_indexes or classes[index].kind in (KIND_PAYMENT, KIND_TAX, KIND_SERVICE, KIND_DISCOUNT):
+            continue
+        for token in find_money_tokens(lines[index], allow_space_grouping=True):
+            if token.has_decimals and abs(token.value - items_sum) <= amount_tolerance(items_sum):
+                return TotalField(value=round(token.value, 2), confidence=0.75,
+                                  source="items_sum_matches_line", line_index=index)
+    return None

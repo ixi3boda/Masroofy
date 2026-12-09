@@ -1,0 +1,53 @@
+{
+  "merchant": "Al Nour Market",
+  "merchant_aliases": [
+    "Al Nour Market",
+    "سوبر ماركت النور"
+  ],
+  "merchant_in_dictionary": false,
+  "date": "2025-09-10",
+  "time": "21:29",
+  "total": 497.27,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "أرز مصري",
+      "quantity": 1.0,
+      "unit_price": 35.25,
+      "line_total": 35.25
+    },
+    {
+      "name": "بطاطس",
+      "quantity": 2.447,
+      "unit_price": 22.25,
+      "line_total": 54.45
+    },
+    {
+      "name": "مكرونة",
+      "quantity": 2.0,
+      "unit_price": 16.25,
+      "line_total": 32.5
+    },
+    {
+      "name": "كرتونة بيض",
+      "quantity": 2.0,
+      "unit_price": 157.0,
+      "line_total": 314.0
+    }
+  ],
+  "subtotal": 436.2,
+  "tax": 61.07,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "ar",
+  "id": "020_mixed_clean",
+  "language": "mixed",
+  "noise": "clean",
+  "seed": 42020,
+  "image": "020_mixed_clean.png",
+  "arabic_rendering": "reshaper_bidi"
+}

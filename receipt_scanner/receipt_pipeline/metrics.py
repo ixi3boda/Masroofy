@@ -39,9 +39,11 @@ def amount_correct(predicted: Optional[float], truth: Optional[float]) -> bool:
     return abs(float(predicted) - float(truth)) <= AMOUNT_TOLERANCE + 1e-9
 
 
-def match_items(predicted: Sequence[dict[str, Any]], truth: Sequence[dict[str, Any]]) -> int:
+def match_items(predicted: Sequence[dict[str, Any]], truth: Sequence[dict[str, Any]], check_names: bool = True) -> int:
     """Count predicted items that match a true item (name similarity >= 0.75 AND line total ±0.01).
 
+    With ``check_names=False`` only the line totals must match: this shows
+    whether the prices were read right even when OCR garbled the names.
     Each true item can be matched once (greedy, best similarity first).
     """
     pairs = []
@@ -50,7 +52,7 @@ def match_items(predicted: Sequence[dict[str, Any]], truth: Sequence[dict[str, A
             if not amount_correct(pred.get("line_total"), true.get("line_total")):
                 continue
             score = text_similarity(pred.get("name"), true.get("name"))
-            if score >= ITEM_NAME_SIMILARITY:
+            if score >= ITEM_NAME_SIMILARITY or not check_names:
                 pairs.append((score, i, j))
     used_pred, used_true, matches = set(), set(), 0
     for score, i, j in sorted(pairs, reverse=True):
@@ -97,11 +99,22 @@ def make_record(result: ScanResult, truth: dict[str, Any], source: str = "synthe
         "items_predicted": len(predicted_items),
         "items_true": len(truth_items) if truth_items is not None else None,
         "items_matched": match_items(predicted_items, truth_items) if truth_items is not None else None,
+        "items_amount_matched": match_items(predicted_items, truth_items, check_names=False) if truth_items is not None else None,
         "ocr_mean_confidence": round(result.ocr.mean_confidence, 3),
         "errors": " | ".join(result.errors),
     }
+    # Fields the dataset does not label (e.g. CORD has no merchant or date)
+    # are excluded from accuracy instead of counting as wrong.
     if not truth.get("category"):
-        record["category_ok"] = None  # unlabeled: excluded from category accuracy
+        record["category_ok"] = None
+    if not truth.get("merchant"):
+        record["merchant_ok"] = None
+    if not truth.get("date"):
+        record["date_ok"] = None
+    if truth.get("total") is None:
+        record["total_ok"] = None
+    if truth.get("currency_unlabeled"):
+        record["currency_ok"] = None
     for stage in TIMING_STAGES:
         record[f"ms_{stage}"] = result.timings_ms.get(stage, 0)
     return record
@@ -167,6 +180,11 @@ def summarize(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     summary["items_precision"] = round(precision, 4) if labeled else None
     summary["items_recall"] = round(recall, 4) if labeled else None
     summary["items_f1"] = round(2 * precision * recall / (precision + recall), 4) if labeled and precision + recall else (0.0 if labeled else None)
+    # Same, but only prices must match (names ignored).
+    amount_matched = sum(r["items_amount_matched"] for r in labeled)
+    amount_p = amount_matched / predicted if predicted else 0.0
+    amount_r = amount_matched / true_total if true_total else 0.0
+    summary["items_amount_f1"] = round(2 * amount_p * amount_r / (amount_p + amount_r), 4) if labeled and amount_p + amount_r else (0.0 if labeled else None)
 
     summary["consistency"] = dict(Counter(r["consistency"] for r in records))
     summary["status"] = dict(Counter(r["status"] for r in records))

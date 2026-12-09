@@ -1,0 +1,19 @@
+Dr. Hany Pharmacy
+Branch: Miami
+Tel: 01545841753
+Tax Reg No: 617-875-163
+Invoice No: 985487
+Date: 17 Aug 2025 Time: 08:42
+Item          Qty  Price   Total
+Vitamin C Tablets 2 x 128.00 256.00
+Eye Drops 1 x 41.50 41.50
+Face Masks 2 x 38.75 77.50
+Cough Syrup 1 x 46.25 46.25
+Antiseptic Cream 2 x 59.25 118.50
+Panadol Extra 1 x 64.75 64.75
+Brufen Tablets 1 x 56.00 56.00
+Subtotal 660.50
+VAT 14% 92.47
+TOTAL 752.97
+Visa ****5618 752.97
+Thank you for your visit

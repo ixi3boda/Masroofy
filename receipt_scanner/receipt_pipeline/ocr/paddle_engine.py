@@ -1,7 +1,7 @@
 """PaddleOCR engine (optional, heavy).
 
 PaddleOCR is strong on printed text and has an Arabic recognition model
-(``lang="arabic"``). That model's character set also contains Latin letters
+(``lang="ar"`` in 3.x, ``lang="arabic"`` in 2.x). That model's character set also contains Latin letters
 and Western digits, so it reads mixed Arabic/English receipts and prices.
 
 PaddleOCR changed its API between 2.x (``.ocr(img)``) and 3.x
@@ -42,6 +42,7 @@ class PaddleOCREngine:
     """OCR with PaddleOCR (2.x or 3.x)."""
 
     name = "paddleocr"
+    preferred_variants = ("gray_clahe",)  # one gray image, like EasyOCR
 
     def __init__(self, config: Optional[PipelineConfig] = None) -> None:
         self.config = config or PipelineConfig()
@@ -67,6 +68,44 @@ class PaddleOCREngine:
         version = getattr(paddleocr, "__version__", "unknown")
         return True, f"paddleocr {version} installed (models download on first use)"
 
+    def _create_v3(self, PaddleOCR: Any, gpu: bool) -> tuple[Any, str]:
+        """Create a PaddleOCR 3.x object, trying the ways Arabic can be selected.
+
+        PaddleOCR 3.x renamed the language code: it is ``"ar"`` (2.x used
+        ``"arabic"``). If neither code works, we ask for the Arabic recognition
+        model by name (``arabic_PP-OCRv5_mobile_rec``, then the v3 model).
+        """
+        common = {
+            # Orientation and unwarping are already done by our preprocessing.
+            "use_doc_orientation_classify": False,
+            "use_doc_unwarping": False,
+            "use_textline_orientation": False,
+            "device": "gpu" if gpu else "cpu",
+        }
+        if not gpu:
+            # PaddlePaddle 3.3 on CPU crashes at the first image with
+            # "ConvertPirAttribute2RuntimeAttribute not support" when oneDNN
+            # (MKLDNN) acceleration is on, so it is off by default.
+            common["enable_mkldnn"] = self.config.paddle_enable_mkldnn
+        attempts: list[tuple[str, dict[str, Any]]] = []
+        for lang in dict.fromkeys([self.config.paddle_lang, "ar", "arabic"]):
+            attempts.append((f"lang={lang}", {"lang": lang}))
+        for model_name in ("arabic_PP-OCRv5_mobile_rec", "arabic_PP-OCRv3_mobile_rec"):
+            attempts.append((model_name, {"text_recognition_model_name": model_name}))
+        errors = []
+        for label, options in attempts:
+            try:
+                return PaddleOCR(**options, **common), label
+            except TypeError:
+                # Older 3.x without some of the "common" options.
+                try:
+                    return PaddleOCR(**options), label
+                except Exception as exc:
+                    errors.append(f"{label}: {exc}")
+            except Exception as exc:
+                errors.append(f"{label}: {exc}")
+        raise RuntimeError("no Arabic model could be loaded (" + " | ".join(errors) + ")")
+
     def prepare(self) -> tuple[bool, str]:
         """Create the PaddleOCR object once (downloads models the first time)."""
         if self._prepare_status is not None:
@@ -77,34 +116,27 @@ class PaddleOCREngine:
             return self._prepare_status
         gpu = resolve_gpu(self.config.use_gpu)
         key = (self.config.paddle_lang, gpu)
+        model_label = "cached"
         try:
             from paddleocr import PaddleOCR  # type: ignore[import-not-found]
 
             if key not in _MODEL_CACHE:
                 if hasattr(PaddleOCR, "predict"):
-                    # 3.x: turn off the document-level extras we do ourselves.
-                    try:
-                        model = PaddleOCR(
-                            lang=self.config.paddle_lang,
-                            use_doc_orientation_classify=False,
-                            use_doc_unwarping=False,
-                            use_textline_orientation=False,
-                            device="gpu" if gpu else "cpu",
-                        )
-                    except TypeError:
-                        model = PaddleOCR(lang=self.config.paddle_lang)
+                    model, model_label = self._create_v3(PaddleOCR, gpu)
                 else:
-                    # 2.x
+                    # 2.x still uses lang="arabic".
+                    lang = "arabic" if self.config.paddle_lang in ("ar", "arabic") else self.config.paddle_lang
                     try:
-                        model = PaddleOCR(use_angle_cls=True, lang=self.config.paddle_lang, show_log=False, use_gpu=gpu)
+                        model = PaddleOCR(use_angle_cls=True, lang=lang, show_log=False, use_gpu=gpu)
                     except TypeError:
-                        model = PaddleOCR(lang=self.config.paddle_lang)
+                        model = PaddleOCR(lang=lang)
+                    model_label = f"lang={lang}"
                 _MODEL_CACHE[key] = model
             self.api_version = "3.x" if hasattr(_MODEL_CACHE[key], "predict") else "2.x"
         except Exception as exc:
             self._prepare_status = (False, f"PaddleOCR could not start ({type(exc).__name__}: {exc}).")
             return self._prepare_status
-        self._prepare_status = (True, f"PaddleOCR ready (API {self.api_version}, lang={self.config.paddle_lang}, gpu={gpu})")
+        self._prepare_status = (True, f"PaddleOCR ready (API {self.api_version}, {model_label}, gpu={gpu})")
         return self._prepare_status
 
     @staticmethod

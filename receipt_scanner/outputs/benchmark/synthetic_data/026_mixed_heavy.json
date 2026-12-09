@@ -1,0 +1,41 @@
+{
+  "merchant": "Misr Petroleum",
+  "merchant_aliases": [
+    "Misr Petroleum",
+    "مصر للبترول"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2025-04-13",
+  "time": "19:31",
+  "total": 1052.22,
+  "currency": "EGP",
+  "currency_printed": false,
+  "category": "Transport & Fuel",
+  "items": [
+    {
+      "name": "غسيل سيارة",
+      "quantity": 2.0,
+      "unit_price": 115.0,
+      "line_total": 230.0
+    },
+    {
+      "name": "بنزين 95",
+      "quantity": 36.0,
+      "unit_price": 19.25,
+      "line_total": 693.0
+    }
+  ],
+  "subtotal": 923.0,
+  "tax": 129.22,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "ar",
+  "id": "026_mixed_heavy",
+  "language": "mixed",
+  "noise": "heavy",
+  "seed": 42026,
+  "image": "026_mixed_heavy.png",
+  "arabic_rendering": "reshaper_bidi"
+}

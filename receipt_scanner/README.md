@@ -59,11 +59,98 @@ better than Tesseract on Arabic and blurry photos. Use it with `--engine easyocr
 
 ### PaddleOCR (optional, heavy, experimental)
 
-`pip install paddlepaddle paddleocr`. The adapter supports both the 2.x and 3.x APIs, but it was not run
-in our test environment, so compare it with Tesseract before relying on it (`evaluate.py --compare-engines`).
+`pip install paddlepaddle paddleocr`. The adapter supports both the 2.x API (`lang="arabic"`) and the 3.x
+API (`lang="ar"`, falling back to the `arabic_PP-OCRv5_mobile_rec` model by name). PaddleOCR 3.x may not
+install on every Python version; if `pip` fails, skip it. With PaddlePaddle 3.3 on CPU the oneDNN
+accelerator crashes ("ConvertPirAttribute2RuntimeAttribute not support"), so the adapter turns it off; if
+it still fails, install an older PaddlePaddle: `pip install "paddlepaddle<3.3"`. Compare it with the others using `benchmark.py`.
 
-The pipeline's `auto` mode tries **tesseract → easyocr → paddleocr → sidecar** and uses the first one that
-works. Force one with `--engine` or the environment variable `RECEIPT_ENGINE=easyocr`.
+### Google engines: Gemini and Cloud Vision (optional, cloud)
+
+Google Lens and the camera mode of Google Translate have no public API. The two Google services you can
+call from code are:
+
+| Engine | What it is | What it returns | Setup |
+|---|---|---|---|
+| `gemini` | Gemini, a vision-language model (default model `gemini-3.8-flash`, change with `RECEIPT_GEMINI_MODEL`) | The text lines **and** the merchant, date, total and items as JSON, in one call | Free key from <https://aistudio.google.com> → `GEMINI_API_KEY` |
+| `google_vision` | Cloud Vision `DOCUMENT_TEXT_DETECTION`, Google's OCR service | Words with boxes and confidences; our parsers then find the fields | Google Cloud project with billing and the Vision API enabled, an API key → `GOOGLE_VISION_API_KEY` |
+
+Set the key in the terminal you run the project from:
+
+```
+# Windows PowerShell
+$env:GEMINI_API_KEY="your-key"
+$env:GOOGLE_VISION_API_KEY="your-key"
+# Linux / macOS / Colab
+export GEMINI_API_KEY=your-key
+```
+
+How Gemini is combined with the rules: Gemini's fields are compared with what the rule-based parsers
+read from Gemini's text. When both agree, confidence goes up; when only one has a value, it is used; when
+they disagree, a value verified by arithmetic (subtotal + tax = total) or by the merchant dictionary wins,
+otherwise Gemini's value is used with low confidence so the app asks the user. Everything Gemini returns
+is validated (real dates, positive amounts, known currencies). See `receipt_pipeline/llm_fields.py`.
+
+Things to know before using them for real users:
+
+* **Privacy:** the receipt photo is sent to Google. Read Google's terms for the plan you use (free-tier
+  data may be used to improve Google's products) and mention it in your app's privacy policy.
+* **Cost and limits:** both are paid beyond their free allowance and have rate limits. The benchmark
+  prints how many receipts it scanned so you can estimate cost with Google's current price list.
+* **Internet:** needed for every scan. In `auto` mode, if a cloud engine fails (no internet, bad key,
+  quota), the pipeline automatically falls back to the next engine (Tesseract), so a scan never fails
+  just because Google is unreachable.
+* **Untested live here:** these adapters were built from Google's documentation and tested offline with
+  recorded-style responses. Run `python benchmark.py --engines gemini google_vision tesseract` once with
+  your keys to confirm they work with the live API.
+
+### Which engine is used
+
+The `auto` mode tries **gemini → google_vision → tesseract → easyocr → paddleocr → sidecar** and uses the
+first one that works. The cloud engines count as available only when their API key is set, so without
+keys the order is tesseract → easyocr → paddleocr → sidecar, exactly as before. Force one engine with
+`--engine` or the environment variable `RECEIPT_ENGINE=tesseract`.
+
+### Second opinion (Tesseract + EasyOCR)
+
+Our benchmark on 30 synthetic receipts found that **EasyOCR reads Arabic receipts much better than
+Tesseract** (70% vs 20% of totals correct), while **Tesseract is better on English and mixed receipts**
+(70% vs 30% and 10%). So, when EasyOCR is installed, the pipeline uses it as a *second opinion*:
+
+1. Tesseract reads the receipt first (fast, about 2 s).
+2. EasyOCR reads it too **only if** the receipt is Arabic, or the total is missing or does not add up,
+   or the merchant or date is missing. Clean English receipts with a verified total skip this step.
+3. The two readings are merged field by field (same rules as for Gemini, see `llm_fields.py`): agreeing
+   values get high confidence, a value whose arithmetic adds up wins, and on Arabic receipts EasyOCR's
+   reading wins other disagreements (with low confidence, so the app asks the user).
+
+Turn it off with `RECEIPT_SECOND_OPINION_ENGINE=none`, or choose another engine (`paddleocr`). The
+`engine` field of the result shows `tesseract+easyocr` when both were used.
+
+## Compare engines and models (find the best one)
+
+```
+python benchmark.py                                              # every available engine
+python benchmark.py --engines tesseract easyocr tesseract+easyocr   # only these
+python benchmark.py --gemini-models gemini-3.8-flash gemini-3.5-flash-lite
+python benchmark.py --synthetic 30 --cord 50                     # add 50 CORD receipts
+python benchmark.py --ocr-lines-dir data/CORU_OCR_test           # Arabic-English OCR lines (CER)
+```
+
+It runs each engine on the same data and writes `outputs/benchmark/report.md` with accuracy per dataset
+and language, item accuracy, speed, and a recommendation (most accurate, best offline, fastest).
+
+| Dataset | Labels | How to get it |
+|---|---|---|
+| synthetic | everything | generated automatically (`--synthetic N`) |
+| real | merchant, date, total, currency, category, optional items | your photos + `samples/real/labels.csv` (one real receipt is included) |
+| CORD-v2 | total, items (Indonesian receipts) | `pip install datasets`, then `--cord 50` (downloads from Hugging Face) |
+| CORU / ReceiptSense OCR | text lines (Arabic + English receipts) | download `OCR/test.zip` from <https://huggingface.co/datasets/abdoelsayed/CORU>, unzip, pass `--ocr-lines-dir` |
+
+The **real** dataset decides the recommendation once it has at least 10 labelled receipts; below that,
+the report warns that the ranking leans on synthetic data. The CORU loader accepts `<image>.txt` files or
+a labels file with filename and text columns; its exact format was not visible from here, so check the
+"Dataset notes" in the report and adapt `load_ocr_lines()` in `benchmark.py` if it finds nothing.
 
 ## 4. Scan your own receipt
 
@@ -148,12 +235,12 @@ Real output of `python demo.py` on our test machine (Linux, 2 CPU cores, Python 
 ```
 file               lang  engine    merchant             date       total          category         items consist.  review ms
 --------------------------------------------------------------------------------------------------------------------------------
-000_en_clean.png   en    tesseract Misr Petroleum       2025-11-07 2332.16 EGP    Transport & Fuel 3     match     yes    1226
-001_ar_clean.png   ar    tesseract Raya                 2025-07-17 927.96 EGP     Shopping & Elec… 2     match     no     1666
-002_mixed_clean.p… mixed tesseract Metro Market         2025-08-17 528.08 EGP     Groceries        6     mismatch  yes    888
-003_en_heavy.png   en    tesseract 1: 0-6 YAL-Nour. Ma… -          259.92 EGP     Groceries        1     mismatch  yes    6425
-004_ar_heavy.png   mixed tesseract Po Og                -          61.00 EGP      Groceries        2     mismatch  yes    6357
-005_mixed_heavy.p… mixed tesseract Metro Market         2020-03-17 574.82 EGP     Groceries        1     mismatch  yes    7929
+000_en_clean.png   en    tesseract Misr Petroleum       2025-11-07 2332.16 EGP    Transport & Fuel 3     match     yes    1428
+001_ar_clean.png   ar    tesseract Raya                 2025-07-17 927.96 EGP     Shopping & Elec… 2     match     no     1601
+002_mixed_clean.p… mixed tesseract Metro Market         2025-08-17 528.08 EGP     Groceries        6     match     no     862
+003_en_heavy.png   en    tesseract 1: 0-6 YAL-Nour. Ma… -          259.92 EGP     Groceries        1     mismatch  yes    7062
+004_ar_heavy.png   mixed tesseract Po Og                -          61.00 EGP      Groceries        2     mismatch  yes    6664
+005_mixed_heavy.p… mixed tesseract Metro Market         2020-03-17 574.82 EGP     Groceries        1     mismatch  yes    9142
 
   Totals matching ground truth: 5/6
 
@@ -165,7 +252,7 @@ file               lang  engine    merchant             date       total        
 Notice that every receipt with a wrong field has `review = yes`: the app would ask the user to check it.
 Without Tesseract the same command shows `sidecar` in the engine column and 6/6 totals (parsing only).
 
-A real JSON result (`outputs/demo_results/002_mixed_clean.json`, items and OCR lines shortened):
+A real JSON result (`outputs/demo_results/002_mixed_clean.json`, items, OCR lines and engines shortened):
 
 ```json
 {
@@ -177,35 +264,32 @@ A real JSON result (`outputs/demo_results/002_mixed_clean.json`, items and OCR l
     "date": {"value": "2025-08-17", "time": "15:32", "confidence": 0.974, "source": "text_dmy", "needs_review": false},
     "total": {"value": 528.08, "confidence": 0.95, "source": "keyword:total+crosscheck", "needs_review": false},
     "currency": {"value": "EGP", "confidence": 0.88, "source": "detected", "needs_review": false},
-    "category": {"value": "Groceries", "value_ar": "بقالة وسوبر ماركت", "confidence": 0.9,
-                 "matched_keywords": ["merchant:Metro Market"], "needs_review": false},
+    "category": {"value": "Groceries", "value_ar": "بقالة وسوبر ماركت", "confidence": 0.9, "matched_keywords": ["merchant:Metro Market"], "needs_review": false},
     "subtotal": {"value": 487.61, "confidence": 0.833},
     "tax": {"value": 64.85, "confidence": 0.834},
     "service": {"value": null, "confidence": 0.0},
     "discount": {"value": 24.38, "confidence": 0.836}
   },
   "items": [
-    {"name": "youl سكن", "quantity": 1.0, "unit_price": 30.0, "line_total": 30.0, "confidence": 0.849,
-     "raw_line": "30.00 1 x 30.00 youl سكن"}
+    {"name": "youl سكن", "quantity": 1.0, "unit_price": 30.0, "line_total": 30.0, "confidence": 0.849, "raw_line": "30.00 1 x 30.00 youl سكن"}
   ],
-  "consistency": {"status": "mismatch", "items_sum": 528.75, "expected_total": 528.08, "difference": 0.0,
-                  "explanation": "Items add up to 528.75, subtotal is 487.61 (DIFFERENT). subtotal + tax + service - discount = 528.08, total is 528.08 (OK)."},
+  "consistency": {"status": "match", "items_sum": 487.61, "expected_total": 528.08, "difference": 0.0, "explanation": "Items add up to 487.61, subtotal is 487.61 (OK). subtotal + tax + service - discount = 528.08, total is 528.08 (OK)."},
   "duplicate_check": {"is_possible_duplicate": false, "matches": []},
-  "review_required": true,
-  "review_reasons": [{"field": "items", "en": "Some item lines may be missing or misread; the items do not add up.",
-                      "ar": "قد تكون بعض الأصناف ناقصة أو غير مقروءة بشكل صحيح، مجموع الأصناف غير مطابق."}],
-  "ocr": {"engine": "tesseract", "engines_tried": [{"name": "tesseract", "available": true, "reason": "Tesseract 5.3.4, languages ara+eng"}],
+  "review_required": false,
+  "review_reasons": [],
+  "ocr": {"engine": "tesseract", "engines_tried": [{"name": "gemini", "available": false, "reason": "no API key: set GEMINI_API_KEY to use Gemini (cloud)"}, "...", {"name": "tesseract", "available": true, "reason": "Tesseract 5.3.4, languages ara+eng"}],
           "variant": "gray_clahe", "mean_confidence": 0.878,
           "lines": [{"text": "Metro Market", "confidence": 0.96, "bbox": [292, 62, 707, 106]}]},
-  "timings_ms": {"load": 12, "preprocess": 103, "ocr": 654, "parse": 115, "categorize": 0, "consistency": 0, "duplicates": 0, "total": 888},
+  "timings_ms": {"load": 13, "preprocess": 121, "ocr": 653, "parse": 69, "categorize": 0, "consistency": 0, "duplicates": 0, "total": 862},
   "warnings": ["Receipt edges not detected clearly; using the whole photo."],
   "errors": [],
   "pipeline_version": "1.0.0"
 }
 ```
 
-The header fields are right; the Arabic item names were misread by Tesseract ("سكر أبيض" became
-"youl سكن"), the consistency check noticed that the items do not add up, and the app is told to review them.
+All header fields and item prices are right and the arithmetic checks pass, so no review is needed. The
+Arabic item names are still misread by Tesseract (for example "سكر أبيض" became "youl سكن"): use Gemini
+or another engine if readable item names matter (compare them with `benchmark.py`).
 
 ### Measured accuracy on synthetic receipts (one run, not a promise)
 
@@ -243,20 +327,26 @@ Tesseract mostly cannot read in our fonts; Western digits on Arabic receipts are
 | Windows: file not found with Arabic or spaces in the path | Unquoted paths in the terminal | Put the path in quotes: `python demo.py --image "C:\Users\me\Desktop\فاتورة 1.jpg"` |
 | `sqlite3.OperationalError: database is locked` | Two programs writing `outputs/history.sqlite` at once (e.g. API + script) | Stop one of them, or set `RECEIPT_DUPLICATE_DB_PATH` to a separate file for experiments |
 | Colab: files and installs gone | Colab sessions reset after inactivity | Re-run the setup cells; download results with `python make_zip.py --include-outputs` |
+| "Gemini rejected the API key (HTTP 403)" / "Google Cloud Vision rejected the API key" | Wrong key, or the API is not enabled / billing is off (Vision) | Create a new key; for Vision enable "Cloud Vision API" and billing in the Google Cloud console |
+| "Gemini endpoint or model not found (HTTP 404)" | The model name changed or was retired | Set `RECEIPT_GEMINI_MODEL` to a current model from <https://ai.google.dev/gemini-api/docs/models> |
+| "quota or rate limit reached (HTTP 429)" | Too many requests on the free tier | Wait a minute, run the benchmark with fewer receipts, or use a paid key |
+| Results say `engine: tesseract` although a key is set | The cloud call failed and auto mode fell back | Read the `warnings` in the JSON: they contain the cloud error |
 | Scans of good photos still need review | Ambiguous dates (e.g. 03/04/2026) and missing currency are flagged on purpose | Expected; the user confirms with one tap. Tune thresholds in `config.py` if needed |
 
 ## 9. Known limitations and what to expect
 
 * **Arabic is harder than English** for Tesseract, especially Arabic-Indic digits, bold/double-size total
-  lines on right-to-left receipts and long Arabic item names. EasyOCR is often better on Arabic; compare
-  engines with `--compare-engines` on *real* receipts before choosing.
+  lines on right-to-left receipts and long Arabic item names. Gemini, Cloud Vision or EasyOCR may do better
+  on Arabic; compare them with `python benchmark.py` on *real* receipts before choosing.
 * **Very faded thermal paper, crumpled or strongly curved receipts and motion blur** lose digits. The
   arithmetic checks (subtotal + tax = total, cash − change = total) catch many of these and send them to
   review, but they cannot invent a missing digit.
 * **Handwritten receipts** are not supported.
 * **Multi-column layouts** (two columns of items) and **long receipts that need several photos** are not
   handled; the pipeline expects one photo of a single-column receipt.
-* Item extraction is weaker than header extraction: OCR often damages item names.
+* Item extraction is weaker than header extraction. Two layouts are supported: one line per item, and
+  the Egyptian-supermarket layout where the name is on one line and the prices and barcode on the next.
+  With Tesseract the prices are usually right but Arabic item names are often garbled.
 * All accuracy numbers in this README come from synthetic receipts; they are estimates, not guarantees.
 
 How the team can improve accuracy: a **capture guide** in the app (frame, light, hold still), an
@@ -319,11 +409,12 @@ The script re-opens the zip, runs `testzip()` and checks that every required fil
 
 ```
 receipt_scanner/
-├── demo.py, evaluate.py, check_setup.py, make_zip.py
+├── demo.py, evaluate.py, benchmark.py, check_setup.py, make_zip.py
 ├── receipt_pipeline/            the library (pipeline.py orchestrates everything)
-│   ├── ocr/                     engines + registry (fallback chain)
+│   ├── ocr/                     engines (Tesseract, EasyOCR, PaddleOCR, Gemini, Cloud Vision) + registry
+│   ├── llm_fields.py            merges Gemini's fields with the rule-based results
 │   └── parsing/                 keywords, amounts, dates, currency, merchant, items, language
 ├── synthetic/                   receipt generator + noise
 ├── samples/real/                where to put your own labelled receipts
-└── tests/                       125 offline tests (pytest)
+└── tests/                       156 offline tests (pytest)
 ```

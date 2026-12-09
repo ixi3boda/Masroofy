@@ -143,6 +143,21 @@ def check_internet() -> None:
         report(WARN, "Internet", "not reachable: EasyOCR/PaddleOCR cannot download models on first use (Tesseract is fine)")
 
 
+def check_cloud_keys() -> None:
+    """Show whether the optional Google engines can be used (keys are never printed)."""
+    keys = {
+        "Gemini (GEMINI_API_KEY)": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
+        "Google Cloud Vision (GOOGLE_VISION_API_KEY)": bool(os.environ.get("GOOGLE_VISION_API_KEY")),
+    }
+    for label, present in keys.items():
+        if present:
+            report(OK, label, "key is set (photos will be sent to Google when this engine is used)")
+        else:
+            variable = label.split("(")[1].rstrip(")")
+            fix = f'$env:{variable}="your-key"' if OS_NAME == "windows" else f"export {variable}=your-key"
+            report(WARN, label, "no key (optional cloud engine)", fix)
+
+
 def check_gpu() -> None:
     try:
         import torch  # type: ignore[import-not-found]
@@ -206,6 +221,9 @@ def main() -> int:
     check_tesseract()
     check_package("easyocr", "easyocr", "requirements-ocr.txt", required=False)
     check_package("paddleocr", "paddleocr", "requirements-ocr.txt", required=False)
+
+    print("\n-- Google cloud engines (optional) --")
+    check_cloud_keys()
 
     print("\n-- API (optional) --")
     check_package("fastapi", "fastapi", "requirements-api.txt", required=False)

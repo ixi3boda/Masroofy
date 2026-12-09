@@ -20,10 +20,11 @@ from .config import PipelineConfig
 from .consistency import check_consistency
 from .duplicates import DuplicateStore, dhash
 from .image_io import ImageSource, load_image
+from .llm_fields import MergePolicy, apply_structured_fields
 from .logging_utils import Timer, get_logger
 from .ocr.base import OCREngine, OCRResult
-from .ocr.registry import get_engine
-from .parsing.amounts import extract_amounts, find_money_tokens
+from .ocr.registry import create_engine, get_engine
+from .parsing.amounts import extract_amounts, find_money_tokens, total_from_items
 from .parsing.currency import detect_currency
 from .parsing.dates import extract_date, line_has_date
 from .parsing.items import extract_items
@@ -68,6 +69,32 @@ def score_ocr_result(ocr: OCRResult) -> tuple[float, bool]:
     if cross_checked:
         score *= 1.25
     return score, cross_checked
+
+
+def parse_reading(texts: list[str], confidences: list[float], config: PipelineConfig, today: dt.date) -> dict[str, Any]:
+    """Parse OCR lines into the same dict shape Gemini returns (used for second opinions)."""
+    amounts = extract_amounts(texts, confidences)
+    date_field = extract_date(texts, confidences, config.date_order, today).field
+    merchant = extract_merchant(texts, confidences, config.merchant_fuzzy_threshold)
+    currency = detect_currency(texts, config.default_currency)
+    items = extract_items(texts, confidences)
+    return {
+        "merchant": merchant.value,
+        "date": date_field.value,
+        "time": date_field.time,
+        "currency": currency.value if currency.source == "detected" else None,
+        "subtotal": amounts.subtotal.value,
+        "tax": amounts.tax.value,
+        "service": amounts.service.value,
+        "discount": amounts.discount.value,
+        "total": amounts.total.value if not amounts.total.source.startswith("fallback") else None,
+        "items": [
+            {"name": item.name, "quantity": item.quantity, "unit_price": item.unit_price,
+             "line_total": item.line_total, "confidence": item.confidence, "raw_line": item.raw_line}
+            for item in items
+        ],
+        "_total_verified": "crosscheck" in amounts.total.source,
+    }
 
 
 class ReceiptPipeline:
@@ -181,10 +208,8 @@ class ReceiptPipeline:
         except Exception as exc:
             result.warnings.append(f"Could not compute image hash: {exc}")
 
-        # ---- 2. Choose engine, 3. Preprocess -----------------------------------
+        # ---- 2. Preprocess ------------------------------------------------------
         self._progress(progress, "preprocess", 15)
-        selection = get_engine(config, source_path, self._engine_cache)
-        result.ocr.engines_tried = selection.engines_tried
         variants: dict[str, np.ndarray] = {}
         with Timer() as timer:
             try:
@@ -196,57 +221,50 @@ class ReceiptPipeline:
                 variants = {"original": original}
         timings["preprocess"] = timer.ms
 
-        if selection.engine is None:
-            result.errors.append(selection.error or "No OCR engine is available.")
-            result.status = STATUS_FAILED
-            apply_review(result, config, today)
-            return
-        engine = selection.engine
-        result.ocr.engine = engine.name
-
-        # ---- 4. OCR (one or more variants) -----------------------------------
+        # ---- 3. Choose engine and 4. OCR -------------------------------------------
+        # In "auto" mode, if the chosen engine fails at scan time (for example
+        # Gemini without internet or with a bad key), the next available engine
+        # is tried, so a cloud problem never blocks the scan.
         self._progress(progress, "ocr", 30)
+        failed_engines: set[str] = set()
         best: Optional[OCRResult] = None
         attempts: list[tuple[str, OCRResult]] = []
         best_name = "none"
-        best_score = -1.0
-        ocr_errors: list[str] = []
-        with Timer() as timer:
-            if engine.name == "sidecar":
-                names = [next(iter(variants))]  # the sidecar ignores pixels
-            elif config.try_multiple_variants:
-                names = [name for name in config.variants if name in variants][: max(1, config.max_variants)]
-            else:
-                names = [name for name in config.variants if name in variants][:1]
-            if not names:
-                names = list(variants)[:1]
-            for position, name in enumerate(names):
-                if position > 0 and timer.elapsed_ms() > config.variant_time_budget_ms:
-                    result.warnings.append(
-                        f"Time budget reached after {position} preprocessing variant(s); skipped the rest."
-                    )
-                    break
-                self._progress(progress, f"ocr:{name}", 30 + int(40 * position / max(1, len(names))))
-                try:
-                    attempt = engine.recognize(variants[name], source_path)
-                except Exception as exc:  # engines should not raise, but be safe
-                    attempt = OCRResult(engine_name=engine.name, error=f"{type(exc).__name__}: {exc}")
-                if attempt.error:
-                    ocr_errors.append(f"{name}: {attempt.error}")
-                    continue
-                attempts.append((name, attempt))
-                score, cross_checked = score_ocr_result(attempt)
-                if score > best_score:
-                    best, best_name, best_score = attempt, name, score
-                if cross_checked and score >= config.variant_early_stop_score:
-                    break  # good enough: skip the remaining variants to save time
-        timings["ocr"] = timer.ms
+        ocr_ms = 0.0
+        while True:
+            selection = get_engine(config, source_path, self._engine_cache, exclude=failed_engines)
+            result.ocr.engines_tried.extend(selection.engines_tried)
+            if selection.engine is None:
+                if not failed_engines:
+                    result.errors.append(selection.error or "No OCR engine is available.")
+                break
+            engine = selection.engine
+            result.ocr.engine = engine.name
+            with Timer() as timer:
+                best, best_name, attempts, ocr_errors = self._run_ocr(engine, variants, original, source_path, result, progress)
+            ocr_ms += timer.ms
+            if best is not None:
+                break
+            result.errors.append(f"OCR with {engine.name} failed: " + " | ".join(ocr_errors or ["no result"]))
+            if config.engine.lower() != "auto":
+                break
+            failed_engines.add(engine.name)
+        timings["ocr"] = ocr_ms
+        # An engine can be listed in several fallback rounds; keep its last status.
+        unique_attempts: dict[str, Any] = {}
+        for attempt_record in result.ocr.engines_tried:
+            unique_attempts[attempt_record.name] = attempt_record
+        result.ocr.engines_tried = list(unique_attempts.values())
 
         if best is None:
-            result.errors.append("OCR failed: " + " | ".join(ocr_errors or ["no result"]))
             result.status = STATUS_FAILED
             apply_review(result, config, today)
             return
+        if result.errors and best is not None:
+            # An earlier engine failed but a fallback engine worked: keep the
+            # message as a warning, not an error.
+            result.warnings.extend(result.errors)
+            result.errors.clear()
         for line in best.lines:
             line.text = clean_ocr_text(line.text)  # drop invisible RTL/LTR marks
         best.lines = [line for line in best.lines if line.text]
@@ -254,7 +272,7 @@ class ReceiptPipeline:
         result.ocr.variant = best_name
         result.ocr.mean_confidence = best.mean_confidence
         result.ocr.lines = [line.to_dict() for line in best.lines]
-        result.debug_image = variants.get(best_name, original)
+        result.debug_image = original if best_name == "original" else variants.get(best_name, original)
         if not best.lines:
             result.errors.append("No text was found on the image. Is it a receipt, and is it in focus?")
             result.status = STATUS_FAILED
@@ -287,7 +305,18 @@ class ReceiptPipeline:
             self._safe(result, "items", lambda: setattr(result, "items", extract_items(texts, confidences)))
             if len(attempts) > 1:
                 self._safe(result, "variant_fill", lambda: self._fill_from_other_variants(result, best, attempts, today))
+            if fields.total.value is None or fields.total.source.startswith("fallback"):
+                self._safe(result, "total_from_items", lambda: self._total_from_items(result, texts))
+            if best.structured:
+                # Gemini also returned the fields directly: merge both readings.
+                self._safe(result, "model_fields", lambda: apply_structured_fields(result, best.structured, today))
         timings["parse"] = timer.ms
+
+        # ---- 5b. Second opinion from another engine (e.g. EasyOCR) ---------------
+        if not best.structured and self._needs_second_opinion(result):
+            with Timer() as timer:
+                self._safe(result, "second_opinion", lambda: self._second_opinion(result, original, variants, source_path, today, progress))
+            timings["ocr"] += timer.ms
 
         # ---- 6. Categorize -------------------------------------------------------
         self._progress(progress, "categorize", 82)
@@ -328,6 +357,131 @@ class ReceiptPipeline:
             # Remember the scan so /confirm can find it by receipt_id. This is
             # NOT a saved transaction.
             self._safe(result, "history", lambda: self.store.remember_scan(result))  # type: ignore[union-attr]
+
+    def _needs_second_opinion(self, result: ScanResult) -> bool:
+        """Ask a second engine only when it can help: Arabic text, or a key field missing/unverified."""
+        second = (self.config.second_opinion_engine or "").lower()
+        if second in ("", "none") or second == result.ocr.engine or result.ocr.engine == "sidecar":
+            return False  # the sidecar is for parsing tests: keep its results pure
+        fields = result.fields
+        total_verified = fields.total.value is not None and "crosscheck" in fields.total.source
+        return (
+            result.language == "ar"
+            or not total_verified
+            or fields.merchant.value is None
+            or fields.date.value is None
+        )
+
+    def _second_opinion(
+        self,
+        result: ScanResult,
+        original: np.ndarray,
+        variants: dict[str, np.ndarray],
+        source_path: Optional[Path],
+        today: dt.date,
+        progress: Optional[ProgressCallback],
+    ) -> None:
+        """Read the receipt with the second engine, parse it, and merge it into ``result``."""
+        name = self.config.second_opinion_engine.lower()
+        engine = self._engine_cache.get(name)
+        if engine is None:
+            engine = create_engine(name, self.config)
+            self._engine_cache[name] = engine
+        ready, reason = engine.prepare()
+        if not ready:
+            return  # not installed: silently keep the first reading
+        self._progress(progress, f"ocr:{name}", 72)
+        other, _, _, errors = self._run_ocr(engine, variants, original, source_path, result, progress)
+        if other is None or not other.lines:
+            result.warnings.append(f"Second opinion from {name} failed: {' | '.join(errors) or 'no text'}")
+            return
+        texts = [clean_ocr_text(line.text) for line in other.lines]
+        confidences = [line.confidence for line in other.lines]
+        reading = parse_reading(texts, confidences, self.config, today)
+        # Decide the language from BOTH readings: Tesseract often garbles Arabic
+        # so badly that its text no longer looks Arabic, while EasyOCR's does.
+        other_language = detect_language(texts)
+        preferred = self.config.second_opinion_prefer_languages
+        policy = MergePolicy(
+            source=name,
+            prefer_other=result.language in preferred or other_language in preferred,
+            other_total_verified=reading.pop("_total_verified"),
+        )
+        if other_language in preferred:
+            # EasyOCR does not turn English into Arabic letters, so an Arabic
+            # second reading means the receipt really is Arabic.
+            result.language = other_language
+        apply_structured_fields(result, reading, today, policy)
+        result.ocr.engine = f"{result.ocr.engine}+{name}"
+        result.warnings.append(f"A second engine ({name}) also read this receipt and the two readings were merged.")
+
+    @staticmethod
+    def _total_from_items(result: ScanResult, texts: list[str]) -> None:
+        """Replace a weak fallback total with the items sum when that sum is printed on the receipt."""
+        if not result.items:
+            return
+        items_sum = round(sum(item.line_total or 0.0 for item in result.items), 2)
+        item_lines = {item.line_index for item in result.items if item.line_index is not None}
+        recovered = total_from_items(texts, items_sum, item_lines)
+        if recovered is not None:
+            result.fields.total = recovered
+            result.warnings.append(f"No readable 'Total' line; the items add up to {items_sum:.2f}, which is printed on the receipt.")
+
+    def _run_ocr(
+        self,
+        engine: OCREngine,
+        variants: dict[str, np.ndarray],
+        original: np.ndarray,
+        source_path: Optional[Path],
+        result: ScanResult,
+        progress: Optional[ProgressCallback],
+    ) -> tuple[Optional[OCRResult], str, list[tuple[str, OCRResult]], list[str]]:
+        """OCR one or more preprocessing variants with one engine and keep the best.
+
+        Returns ``(best_result, best_variant_name, all_successful_attempts, error_messages)``.
+        """
+        config = self.config
+        if getattr(engine, "uses_original_image", False):
+            # Cloud models read colour photos best and are billed per call.
+            images = {"original": original}
+            names = ["original"]
+        elif engine.name == "sidecar":
+            images = variants
+            names = [next(iter(variants))]  # the sidecar ignores pixels
+        elif getattr(engine, "preferred_variants", None):
+            # Deep-learning engines (EasyOCR, PaddleOCR) read one gray image.
+            images = variants
+            names = [name for name in engine.preferred_variants if name in variants] or list(variants)[:1]
+        else:
+            images = variants
+            usable = [name for name in config.variants if name in variants]
+            names = usable[: max(1, config.max_variants)] if config.try_multiple_variants else usable[:1]
+            if not names:
+                names = list(variants)[:1]
+        best: Optional[OCRResult] = None
+        best_name, best_score = "none", -1.0
+        attempts: list[tuple[str, OCRResult]] = []
+        errors: list[str] = []
+        with Timer() as timer:
+            for position, name in enumerate(names):
+                if position > 0 and timer.elapsed_ms() > config.variant_time_budget_ms:
+                    result.warnings.append(f"Time budget reached after {position} preprocessing variant(s); skipped the rest.")
+                    break
+                self._progress(progress, f"ocr:{name}", 30 + int(40 * position / max(1, len(names))))
+                try:
+                    attempt = engine.recognize(images[name], source_path)
+                except Exception as exc:  # engines should not raise, but be safe
+                    attempt = OCRResult(engine_name=engine.name, error=f"{type(exc).__name__}: {exc}")
+                if attempt.error:
+                    errors.append(f"{name}: {attempt.error}")
+                    continue
+                attempts.append((name, attempt))
+                score, cross_checked = score_ocr_result(attempt)
+                if score > best_score:
+                    best, best_name, best_score = attempt, name, score
+                if cross_checked and score >= config.variant_early_stop_score:
+                    break  # good enough: skip the remaining variants to save time
+        return best, best_name, attempts, errors
 
     def _fill_from_other_variants(
         self,

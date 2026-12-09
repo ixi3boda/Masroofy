@@ -1,0 +1,19 @@
+Al Nour Market
+سوبر ماركت النور
+Branch: Sidi Gaber
+Tel: 01171415439
+Tax Reg No: 894-706-427
+Invoice No: 293784
+Date: 2025-09-10 Time: 21:29
+Cashier: Karim
+Item          Qty  Price   Total
+أرز مصري 1 x 35.25 35.25
+بطاطس 2.447 كجم x 22.25 54.45
+مكرونة 2 x 16.25 32.50
+كرتونة بيض 2 x 157.00 314.00
+Subtotal 436.20
+VAT 14% 61.07
+TOTAL 497.27 EGP
+Cash 500.00
+Change 2.73
+شكراً لزيارتكم / Thank you

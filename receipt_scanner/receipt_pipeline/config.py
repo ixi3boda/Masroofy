@@ -29,6 +29,15 @@ OUTPUTS_DIR: Path = PROJECT_ROOT / "outputs"
 ENV_PREFIX = "RECEIPT_"
 
 
+def _first_env(*names: str) -> Optional[str]:
+    """Value of the first environment variable that is set and not empty."""
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return None
+
+
 def _default_tesseract_cmd() -> Optional[str]:
     """Return the Tesseract binary path from ``TESSERACT_CMD`` if it is set.
 
@@ -45,8 +54,11 @@ class PipelineConfig:
 
     # ---- OCR engine selection -------------------------------------------
     engine: str = "auto"
+    # Cloud engines come first but are only "available" when their API key is
+    # set, so without keys the order is effectively tesseract -> easyocr ->
+    # paddleocr -> sidecar. Setting a key is the opt-in to send photos to Google.
     engine_preference: list[str] = field(
-        default_factory=lambda: ["tesseract", "easyocr", "paddleocr", "sidecar"]
+        default_factory=lambda: ["gemini", "google_vision", "tesseract", "easyocr", "paddleocr", "sidecar"]
     )
     # Engines listed here are treated as unavailable (handy for testing the
     # fallback chain on a machine that has Tesseract installed).
@@ -57,8 +69,29 @@ class PipelineConfig:
     tesseract_alt_psm: int = 4
     ocr_timeout_s: int = 60
     easyocr_langs: list[str] = field(default_factory=lambda: ["ar", "en"])
-    paddle_lang: str = "arabic"
+    paddle_lang: str = "ar"  # PaddleOCR 3.x code; 2.x's "arabic" is handled automatically
+    # oneDNN speeds PaddleOCR up on CPU but crashes with PaddlePaddle 3.3.x.
+    paddle_enable_mkldnn: bool = False
     use_gpu: str = "auto"  # "auto", "true" or "false"
+
+    # ---- Cloud engines (Google) ------------------------------------------
+    # Keys are read from GEMINI_API_KEY / GOOGLE_API_KEY and
+    # GOOGLE_VISION_API_KEY. repr=False keeps them out of logs and printouts.
+    gemini_api_key: Optional[str] = field(default_factory=lambda: _first_env("GEMINI_API_KEY", "GOOGLE_API_KEY"), repr=False)
+    gemini_model: str = "gemini-3.8-flash"
+    google_vision_api_key: Optional[str] = field(default_factory=lambda: _first_env("GOOGLE_VISION_API_KEY"), repr=False)
+    cloud_timeout_s: int = 60
+    # Max image side sent to cloud engines (smaller = faster upload, cheaper).
+    cloud_max_image_side: int = 2000
+
+    # ---- Second opinion --------------------------------------------------
+    # After the main engine, run this second engine when the receipt is
+    # Arabic or a key field is missing/unverified, and merge both readings.
+    # Our benchmark found EasyOCR much better on Arabic receipts and
+    # Tesseract better on English ones. "" or "none" turns it off.
+    second_opinion_engine: str = "easyocr"
+    # Languages where the second engine's reading wins an unverified disagreement.
+    second_opinion_prefer_languages: list[str] = field(default_factory=lambda: ["ar"])
 
     # ---- Image handling ------------------------------------------------
     max_file_mb: float = 15.0
@@ -125,7 +158,7 @@ class PipelineConfig:
         valid_names = {item.name for item in dataclasses.fields(self)}
         clean: dict[str, Any] = {}
         for name, value in overrides.items():
-            if value is None and name not in ("tesseract_cmd", "today"):
+            if value is None and name not in ("tesseract_cmd", "today", "gemini_api_key", "google_vision_api_key"):
                 # ``None`` from argparse means "not given": keep the current value.
                 continue
             if name not in valid_names:
@@ -141,8 +174,12 @@ class PipelineConfig:
         return path
 
     def to_dict(self) -> dict[str, Any]:
-        """Plain-dict view (used in evaluation reports)."""
-        return dataclasses.asdict(self)
+        """Plain-dict view (used in evaluation reports). API keys are masked."""
+        data = dataclasses.asdict(self)
+        for key in ("gemini_api_key", "google_vision_api_key"):
+            if data.get(key):
+                data[key] = "***set***"
+        return data
 
 
 def _coerce(raw: str, current: Any) -> Any:

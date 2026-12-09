@@ -51,8 +51,20 @@ def ensure_utf8() -> None:
             pass
 
 
+def _parse_items_column(value: Optional[str]) -> Optional[list[dict[str, Any]]]:
+    """Optional "items" column: a JSON list of {name, quantity, unit_price, line_total}."""
+    if not value or not value.strip():
+        return None
+    try:
+        items = json.loads(value)
+    except ValueError:
+        print(f"  WARNING: could not read the items column (must be JSON): {value[:60]}...")
+        return None
+    return items if isinstance(items, list) else None
+
+
 def load_real_labels(real_dir: Path, labels_csv: Path) -> list[tuple[Path, dict[str, Any]]]:
-    """Read ``filename,language,merchant,date,total,currency,category,notes`` rows."""
+    """Read ``filename,language,merchant,date,total,currency,category,notes[,items]`` rows."""
     samples = []
     with labels_csv.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
@@ -74,7 +86,7 @@ def load_real_labels(real_dir: Path, labels_csv: Path) -> list[tuple[Path, dict[
                 "total": float(total_text) if total_text else None,
                 "currency": (row.get("currency") or "EGP").strip() or "EGP",
                 "category": (row.get("category") or "").strip() or None,
-                "items": None,
+                "items": _parse_items_column(row.get("items")),
             }
             samples.append((image_path, truth))
     return samples

@@ -25,13 +25,15 @@ EXCLUDED_PATTERNS = ["*.pyc", "*.zip", ".DS_Store"]
 
 REQUIRED_FILES = [
     "README.md", "COLAB_QUICKSTART.md", "requirements-core.txt", "requirements-ocr.txt", "requirements-api.txt",
-    "requirements-dev.txt", "pytest.ini", "demo.py", "evaluate.py", "make_zip.py", "check_setup.py",
+    "requirements-dev.txt", "pytest.ini", "demo.py", "evaluate.py", "benchmark.py", "make_zip.py", "check_setup.py",
     "receipt_pipeline/__init__.py", "receipt_pipeline/config.py", "receipt_pipeline/schemas.py",
     "receipt_pipeline/logging_utils.py", "receipt_pipeline/image_io.py", "receipt_pipeline/preprocessing.py",
     "receipt_pipeline/text_normalize.py", "receipt_pipeline/text_render.py", "receipt_pipeline/console.py", "receipt_pipeline/metrics.py",
     "receipt_pipeline/ocr/__init__.py", "receipt_pipeline/ocr/base.py", "receipt_pipeline/ocr/tesseract_engine.py",
     "receipt_pipeline/ocr/easyocr_engine.py", "receipt_pipeline/ocr/paddle_engine.py",
     "receipt_pipeline/ocr/sidecar_engine.py", "receipt_pipeline/ocr/registry.py",
+    "receipt_pipeline/ocr/http_utils.py", "receipt_pipeline/ocr/gemini_engine.py", "receipt_pipeline/ocr/google_vision_engine.py",
+    "receipt_pipeline/llm_fields.py",
     "receipt_pipeline/parsing/__init__.py", "receipt_pipeline/parsing/keywords.py", "receipt_pipeline/parsing/amounts.py",
     "receipt_pipeline/parsing/dates.py", "receipt_pipeline/parsing/currency.py", "receipt_pipeline/parsing/merchant.py",
     "receipt_pipeline/parsing/items.py", "receipt_pipeline/parsing/language.py",
@@ -40,11 +42,13 @@ REQUIRED_FILES = [
     "receipt_pipeline/cli.py", "receipt_pipeline/api.py",
     "synthetic/__init__.py", "synthetic/fonts.py", "synthetic/merchants_data.py", "synthetic/generator.py",
     "synthetic/noise.py",
-    "samples/real/README.md", "samples/real/labels_template.csv",
+    "samples/real/README.md", "samples/real/labels_template.csv", "samples/real/labels.csv",
+    "samples/real/kh_gomla_market_2026-03-19.jpg",
     "tests/conftest.py", "tests/test_text_normalize.py", "tests/test_amounts.py", "tests/test_dates.py",
     "tests/test_currency.py", "tests/test_merchant.py", "tests/test_items.py", "tests/test_categorizer.py",
     "tests/test_consistency.py", "tests/test_duplicates.py", "tests/test_preprocessing.py",
     "tests/test_generator.py", "tests/test_engine_fallback.py", "tests/test_pipeline_end_to_end.py",
+    "tests/test_cloud_engines.py", "tests/test_benchmark.py", "tests/test_local_engines.py",
     "tests/test_console.py",
 ]
 

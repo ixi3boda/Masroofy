@@ -17,17 +17,22 @@ from ..config import PipelineConfig
 from ..schemas import EngineAttempt
 from .base import INSTALL_HINT, OCREngine
 from .easyocr_engine import EasyOCREngine
+from .gemini_engine import GeminiEngine
+from .google_vision_engine import GoogleVisionEngine
 from .paddle_engine import PaddleOCREngine
 from .sidecar_engine import SidecarEngine, has_sidecar
 from .tesseract_engine import TesseractEngine
 
 ENGINE_CLASSES: dict[str, type] = {
+    "gemini": GeminiEngine,
+    "google_vision": GoogleVisionEngine,
     "tesseract": TesseractEngine,
     "easyocr": EasyOCREngine,
     "paddleocr": PaddleOCREngine,
     "sidecar": SidecarEngine,
 }
-REAL_ENGINES = ("tesseract", "easyocr", "paddleocr")
+REAL_ENGINES = ("gemini", "google_vision", "tesseract", "easyocr", "paddleocr")
+CLOUD_ENGINES = ("gemini", "google_vision")
 
 
 @dataclass
@@ -67,6 +72,7 @@ def get_engine(
     config: PipelineConfig,
     source_path: Optional[Path] = None,
     cache: Optional[dict[str, OCREngine]] = None,
+    exclude: Optional[set[str]] = None,
 ) -> EngineSelection:
     """Return the first usable engine for this image.
 
@@ -75,10 +81,16 @@ def get_engine(
         source_path: Path of the image, used to see if a sidecar ``.txt`` exists.
         cache: Optional dict to reuse engine objects between scans (keeps
             EasyOCR/PaddleOCR models loaded).
+        exclude: Engine names to skip (used after an engine failed at scan
+            time, e.g. Gemini without internet, to fall back to the next one).
     """
     selection = EngineSelection()
     explicit = config.engine.lower() != "auto"
     names = [config.engine.lower()] if explicit else [name.lower() for name in config.engine_preference]
+    names = [name for name in names if name not in (exclude or set())]
+    if not names:
+        selection.error = "Every OCR engine failed for this image."
+        return selection
     last_reason = ""
     for name in names:
         if name not in ENGINE_CLASSES:

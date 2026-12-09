@@ -1,0 +1,41 @@
+{
+  "merchant": "Seif Pharmacies",
+  "merchant_aliases": [
+    "Seif Pharmacies",
+    "صيدليات سيف"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2025-06-27",
+  "time": "19:28",
+  "total": 128.82,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Health & Pharmacy",
+  "items": [
+    {
+      "name": "أقراص بروفين",
+      "quantity": 2.0,
+      "unit_price": 32.25,
+      "line_total": 64.5
+    },
+    {
+      "name": "كمامات طبية",
+      "quantity": 1.0,
+      "unit_price": 48.5,
+      "line_total": 48.5
+    }
+  ],
+  "subtotal": 113.0,
+  "tax": 15.82,
+  "service": null,
+  "discount": null,
+  "arabic_digits": true,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "022_ar_medium",
+  "language": "ar",
+  "noise": "medium",
+  "seed": 42022,
+  "image": "022_ar_medium.png",
+  "arabic_rendering": "reshaper_bidi"
+}

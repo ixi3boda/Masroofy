@@ -1,0 +1,46 @@
+{
+  "merchant": "صيدلية د. هاني",
+  "merchant_aliases": [
+    "صيدلية د. هاني"
+  ],
+  "merchant_in_dictionary": false,
+  "date": "2025-05-04",
+  "time": "13:42",
+  "total": 294.12,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Health & Pharmacy",
+  "items": [
+    {
+      "name": "كمامات طبية",
+      "quantity": 3.0,
+      "unit_price": 49.5,
+      "line_total": 148.5
+    },
+    {
+      "name": "مرهم مطهر",
+      "quantity": 1.0,
+      "unit_price": 56.5,
+      "line_total": 56.5
+    },
+    {
+      "name": "بنادول اكسترا",
+      "quantity": 1.0,
+      "unit_price": 53.0,
+      "line_total": 53.0
+    }
+  ],
+  "subtotal": 258.0,
+  "tax": 36.12,
+  "service": null,
+  "discount": null,
+  "arabic_digits": true,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "028_ar_clean",
+  "language": "ar",
+  "noise": "clean",
+  "seed": 42028,
+  "image": "028_ar_clean.png",
+  "arabic_rendering": "reshaper_bidi"
+}

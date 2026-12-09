@@ -8,6 +8,10 @@ To add a new engine, write a class with:
   Return ``(False, reason)`` instead of raising.
 * ``recognize(image_bgr, source_path=None) -> OCRResult``
 
+Optional class attribute ``uses_original_image = True`` tells the pipeline to
+send the colour photo once instead of the preprocessed black-and-white
+variants (cloud models are trained on raw photos and are billed per call).
+
 then register it in ``registry.py``.
 """
 
@@ -61,6 +65,10 @@ class OCRResult:
     elapsed_ms: float = 0.0
     warnings: list[str] = field(default_factory=list)
     error: Optional[str] = None
+    # Optional fields read directly by a vision-language model (Gemini):
+    # merchant, date, total, items ... The pipeline merges them with the
+    # rule-based results (see receipt_pipeline/llm_fields.py).
+    structured: Optional[dict] = None
 
     @property
     def mean_confidence(self) -> float:

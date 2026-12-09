@@ -1,0 +1,59 @@
+{
+  "merchant": "Dr. Hany Pharmacy",
+  "merchant_aliases": [
+    "Dr. Hany Pharmacy",
+    "صيدلية د. هاني"
+  ],
+  "merchant_in_dictionary": false,
+  "date": "2025-08-09",
+  "time": "21:45",
+  "total": 577.98,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Health & Pharmacy",
+  "items": [
+    {
+      "name": "قطرة عين",
+      "quantity": 2.0,
+      "unit_price": 67.5,
+      "line_total": 135.0
+    },
+    {
+      "name": "مرهم مطهر",
+      "quantity": 2.0,
+      "unit_price": 32.25,
+      "line_total": 64.5
+    },
+    {
+      "name": "بنادول اكسترا",
+      "quantity": 2.0,
+      "unit_price": 69.75,
+      "line_total": 139.5
+    },
+    {
+      "name": "أقراص فيتامين سي",
+      "quantity": 1.0,
+      "unit_price": 75.5,
+      "line_total": 75.5
+    },
+    {
+      "name": "كمامات طبية",
+      "quantity": 2.0,
+      "unit_price": 46.25,
+      "line_total": 92.5
+    }
+  ],
+  "subtotal": 507.0,
+  "tax": 70.98,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "ar",
+  "id": "023_mixed_medium",
+  "language": "mixed",
+  "noise": "medium",
+  "seed": 42023,
+  "image": "023_mixed_medium.png",
+  "arabic_rendering": "reshaper_bidi"
+}

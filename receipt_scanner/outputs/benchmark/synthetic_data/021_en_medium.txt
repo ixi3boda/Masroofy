@@ -1,0 +1,21 @@
+Kazyon
+Branch: Smouha
+Tel: 01029958647
+Tax Reg No: 716-320-538
+Invoice No: 918252
+Date: 28/07/25 Time: 11:53
+Cashier: Sara
+Item          Qty  Price   Total
+Yogurt 1 x 8.75 8.75
+Black Tea 1 x 40.50 40.50
+Tomatoes 0.620 kg x 18.00 11.16
+Mineral Water 2 x 9.25 18.50
+Sunflower Oil 1 x 87.25 87.25
+Eggs Tray 2 x 189.25 378.50
+Pasta 1 x 24.75 24.75
+Subtotal 569.41
+VAT 14% 79.72
+TOTAL 649.13
+Cash 650.00
+Change 0.87
+Thank you for your visit

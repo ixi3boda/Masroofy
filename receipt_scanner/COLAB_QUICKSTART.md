@@ -75,7 +75,28 @@ from IPython.display import Markdown, display
 display(Markdown(open("outputs/eval/report.md", encoding="utf-8").read()))
 ```
 
-**Cell 9: package everything and download it**
+**Cell 9 (optional): add your Google keys and compare every engine**
+
+Colab is the easiest place to compare engines: it has internet for EasyOCR's models and for Google's APIs.
+Store your keys in Colab's "Secrets" panel (key icon on the left) as `GEMINI_API_KEY` and
+`GOOGLE_VISION_API_KEY`, then:
+
+```python
+import os
+from google.colab import userdata
+for name in ("GEMINI_API_KEY", "GOOGLE_VISION_API_KEY"):
+    try:
+        os.environ[name] = userdata.get(name)
+    except Exception:
+        print(f"{name} not set in Colab secrets: that engine will be skipped")
+
+!pip install -q datasets            # only needed for the CORD public dataset
+!python benchmark.py --synthetic 30 --cord 30
+from IPython.display import Markdown, display
+display(Markdown(open("outputs/benchmark/report.md", encoding="utf-8").read()))
+```
+
+**Cell 10: package everything and download it**
 
 ```python
 !python make_zip.py --include-outputs --out /content/receipt_scanner_results.zip
@@ -83,4 +104,4 @@ from google.colab import files
 files.download("/content/receipt_scanner_results.zip")
 ```
 
-Colab deletes files when the session resets, so download your results (cell 9) before you leave.
+Colab deletes files when the session resets, so download your results (cell 10) before you leave.

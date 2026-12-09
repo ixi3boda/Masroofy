@@ -2,6 +2,8 @@
 
 1. If the merchant was found in the known-merchant dictionary, use that
    merchant's category (high confidence).
+1b. If an unknown merchant's name contains a shop-type word ("Market",
+   "Pharmacy", "مطعم" ...), use that category.
 2. Otherwise score every category by bilingual keyword hits in the item names
    (weight 2) and the full text (weight 1).
 3. No hits, or a tie between the top two -> ``Other`` with low confidence.
@@ -82,6 +84,32 @@ CATEGORY_KEYWORDS: dict[str, list[str]] = {
 }
 
 
+# Shop-type words in an unknown merchant's name ("KH GOMLA MARKET",
+# "Dr. Hany Pharmacy", "كافيه ليالي"). They describe the whole shop, so they
+# are stronger evidence than individual items (a supermarket also sells Pepsi).
+STORE_TYPE_WORDS: dict[str, list[str]] = {
+    "Groceries": ["market", "supermarket", "hypermarket", "grocery", "gomla", "ماركت", "سوبر ماركت", "بقالة", "هايبر", "جملة", "تموين"],
+    "Health & Pharmacy": ["pharmacy", "pharmacies", "صيدلية", "صيدليات"],
+    "Dining & Cafes": ["restaurant", "cafe", "coffee", "grill", "kitchen", "مطعم", "مطاعم", "كافيه", "مشويات", "كافتيريا"],
+    "Transport & Fuel": ["petrol", "fuel", "gas station", "بنزينة", "محطة وقود"],
+    "Shopping & Electronics": ["electronics", "mobile", "موبايل", "الكترونيات"],
+    "Clothing": ["fashion", "clothing", "ملابس", "أزياء"],
+    "Education": ["bookstore", "library", "stationery", "مكتبة"],
+}
+
+
+def category_from_store_type(merchant_name: Optional[str]) -> Optional[tuple[str, str]]:
+    """``(category, word)`` if the merchant name contains a shop-type word."""
+    if not merchant_name:
+        return None
+    name = normalize_for_matching(merchant_name)
+    for category, words in STORE_TYPE_WORDS.items():
+        for word in words:
+            if _keyword_hits(name, normalize_for_matching(word)):
+                return category, word
+    return None
+
+
 class CategoryModel(Protocol):
     """Optional hook for a trained classifier.
 
@@ -126,6 +154,12 @@ def categorize(
             matched_keywords=[f"merchant:{merchant_name}"] if merchant_name else [],
             needs_review=False,
         )
+
+    store_type = category_from_store_type(merchant_name)
+    if store_type is not None:
+        category, word = store_type
+        return CategoryField(value=category, value_ar=CATEGORIES[category], confidence=0.75,
+                             matched_keywords=[f"merchant_type:{word}"], needs_review=False)
 
     items_text = normalize_for_matching(" \n ".join(item_names))
     all_text = normalize_for_matching(full_text)

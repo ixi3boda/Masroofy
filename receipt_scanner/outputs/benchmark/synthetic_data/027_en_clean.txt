@@ -1,0 +1,19 @@
+Cook Door
+Branch: Downtown
+Tel: 01137567267
+Tax Reg No: 478-428-979
+Invoice No: 205974
+Date: 2026-06-22 Time: 14:00
+Cashier: Ahmed
+Item          Qty  Price   Total
+Beef Burger 1 x 131.00 131.00
+Pepsi Can 2 x 18.50 37.00
+Green Salad 1 x 42.00 42.00
+Chicken Shawarma 3 x 80.25 240.75
+Subtotal 450.75
+Service 12% 54.09
+VAT 14% 70.68
+TOTAL 575.52 EGP
+Cash 600.00
+Change 24.48
+Thank you for your visit

@@ -11,8 +11,11 @@ from receipt_pipeline.pipeline import ReceiptPipeline
 
 @pytest.fixture
 def no_real_engines(monkeypatch):
-    """Pretend no real OCR engine is installed (even if Tesseract is)."""
-    for engine_class in (TesseractEngine, EasyOCREngine, PaddleOCREngine):
+    """Pretend no real OCR engine is installed (even if Tesseract is or API keys are set)."""
+    from receipt_pipeline.ocr.gemini_engine import GeminiEngine
+    from receipt_pipeline.ocr.google_vision_engine import GoogleVisionEngine
+
+    for engine_class in (TesseractEngine, EasyOCREngine, PaddleOCREngine, GeminiEngine, GoogleVisionEngine):
         monkeypatch.setattr(engine_class, "is_available", lambda self: (False, "not installed (test)"))
 
 
@@ -47,7 +50,7 @@ def test_unknown_engine_name_reported():
 
 def test_list_engines_reports_every_engine():
     names = [status.name for status in registry.list_engines(PipelineConfig())]
-    assert names == ["tesseract", "easyocr", "paddleocr", "sidecar"]
+    assert names == ["gemini", "google_vision", "tesseract", "easyocr", "paddleocr", "sidecar"]
 
 
 @pytest.mark.requires_tesseract
@@ -55,8 +58,104 @@ def test_tesseract_reads_clean_english_receipt(tmp_path):
     from synthetic.generator import generate_receipt
 
     receipt = generate_receipt(tmp_path, "t", "en", "clean", seed=21)
-    config = PipelineConfig(engine="tesseract", check_duplicates=False)
+    config = PipelineConfig(engine="tesseract", check_duplicates=False, second_opinion_engine="")
     result = ReceiptPipeline(config).scan(receipt.image_path)
     assert result.ocr.engine == "tesseract"
     assert len(result.ocr.lines) >= 8
     assert result.status in ("ok", "partial")
+
+
+class _FakeSecondEngine:
+    """A second-opinion engine that reads a correct total line."""
+
+    name = "fake_second"
+
+    def __init__(self, config=None):
+        self.config = config
+
+    def is_available(self):
+        return True, "fake"
+
+    def prepare(self):
+        return True, "fake"
+
+    def recognize(self, image_bgr, source_path=None):
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        lines = ["Subtotal 100.00", "VAT 14% 14.00", "Total 114.00"]
+        return OCRResult(lines=[OCRLine(text, 0.9) for text in lines], engine_name=self.name)
+
+
+def test_second_opinion_fills_a_missing_total(monkeypatch, tmp_path):
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_first", _FakeFirstEngine)
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_second", _FakeSecondEngine)
+    config = PipelineConfig(engine="fake_first", second_opinion_engine="fake_second",
+                            check_duplicates=False, today="2026-06-30")
+    result = ReceiptPipeline(config).scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.fields.total.value == 114.00
+    assert "fake_second_agrees" in result.fields.total.source  # both readings give 114.00
+    assert result.fields.total.confidence >= 0.95
+    assert result.ocr.engine == "fake_first+fake_second"
+
+
+def test_second_opinion_skipped_when_first_reading_is_verified(monkeypatch):
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_second", _FakeSecondEngine)
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_good", _FakeGoodEngine)
+    config = PipelineConfig(engine="fake_good", second_opinion_engine="fake_second",
+                            check_duplicates=False, today="2026-06-30")
+    result = ReceiptPipeline(config).scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.ocr.engine == "fake_good"  # English, verified total, merchant and date found
+
+
+class _FakeFirstEngine(_FakeSecondEngine):
+    """First engine that misses the total line."""
+
+    name = "fake_first"
+
+    def recognize(self, image_bgr, source_path=None):
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        lines = ["Al Nour Market", "Date: 14/03/2026", "Subtotal 100.00", "VAT 14% 14.00", "Tota1 l14.0O"]
+        return OCRResult(lines=[OCRLine(text, 0.9) for text in lines], engine_name=self.name)
+
+
+class _FakeGoodEngine(_FakeSecondEngine):
+    name = "fake_good"
+
+    def recognize(self, image_bgr, source_path=None):
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        lines = ["Al Nour Market", "Date: 14/03/2026", "Subtotal 100.00", "VAT 14% 14.00", "Total 114.00"]
+        return OCRResult(lines=[OCRLine(text, 0.9) for text in lines], engine_name=self.name)
+
+
+class _GarbledArabicFirst(_FakeSecondEngine):
+    """First engine that garbles an Arabic receipt into mostly Latin letters."""
+
+    name = "fake_garbled"
+
+    def recognize(self, image_bgr, source_path=None):
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        lines = ["sac Wg LS market", "Date: 14/03/2026", "ot ley) 17.00 abil!"]
+        return OCRResult(lines=[OCRLine(text, 0.6) for text in lines], engine_name=self.name)
+
+
+class _ArabicSecond(_FakeSecondEngine):
+    name = "fake_arabic"
+
+    def recognize(self, image_bgr, source_path=None):
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        lines = ["سوبر ماركت النور", "التاريخ: 14/03/2026", "الإجمالي 171.00 ج.م", "نقدي 200.00", "الباقي 29.00"]
+        return OCRResult(lines=[OCRLine(text, 0.8) for text in lines], engine_name=self.name)
+
+
+def test_second_opinion_language_comes_from_both_readings(monkeypatch):
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_garbled", _GarbledArabicFirst)
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_arabic", _ArabicSecond)
+    config = PipelineConfig(engine="fake_garbled", second_opinion_engine="fake_arabic",
+                            check_duplicates=False, today="2026-06-30")
+    result = ReceiptPipeline(config).scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.fields.total.value == 171.00  # the Arabic reading wins (300 - 29 also confirms it)
+    assert result.language == "ar"
