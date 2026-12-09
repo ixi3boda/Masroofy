@@ -1,140 +1,552 @@
 
-=== random  (n=2200)
-  tx_precision        1.000
-  tx_recall           0.999
+=== random  (n=3707)
+  tx_precision        0.999
+  tx_recall           1.000
   tx_f1               0.999
-  non_tx_rejected     1.000
-  full_record_exact   0.943
-  type                0.989
+  non_tx_rejected     0.998
+  full_record_exact   0.961
+  type                0.995
+  amount              1.000
+  currency            1.000
+  fee                 0.993
+  balance_after       0.997
+  merchant            0.976
+  channel             0.998
+  datetime            0.999
+  account_last4       1.000
+  by provenance:   approximate: full=0.98 tx_f1=1.00  fictional: full=0.95 tx_f1=1.00  verified: full=0.95 tx_f1=1.00
+  by sender:
+    [2B          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [AAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADCB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADIB Egypt  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADIB Wallet ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AIB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ALEXBANK    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Al Ahli Bank Kuwait] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlBaraka    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlexBank Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Aman        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Aman Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Amazon.eg   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Arab Bank   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Attijariwafa] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [B.TECH      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [BDC Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BM Wallet   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=0.99 full=0.99
+    [Bank ABC    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.86 datetime=1.00 full=0.86
+    [Banque du Caire] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bedaya      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bee         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Benefit Pay ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.90 merchant=0.80 datetime=1.00 full=0.80
+    [Blnk        ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Breadfast   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [CIB         ] n= 224 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.98 datetime=1.00 full=0.98
+    [CIB Smart Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Cairo Wallet] n= 151 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.97 merchant=0.97 datetime=1.00 full=0.95
+    [Careem      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Carrefour   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Citibank    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Contact     ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Credit Agricole] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Damen       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [DeltaPay    ] n= 140 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.99 datetime=1.00 full=0.98
+    [Drive Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EALB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [EBE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EG Bank     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.80 datetime=1.00 full=0.80
+    [Egypt Post  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EgyptAir    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Elmenus     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [EmiratesNBD ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Etisalat    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Etisalat Cash] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [FAB Misr    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Faisal Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Fawry Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Forsa       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Giza Finance] n= 142 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.94 datetime=1.00 full=0.92
+    [HDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [HSBC        ] n= 119 tx_f1=0.99 rejected= 0.975 amount=1.00 type=0.97 merchant=0.97 datetime=1.00 full=0.95
+    [Halan BNPL  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [IDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Instashop   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Jumia       ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [KFH Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kashier     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kenzz       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Khazna      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Klivvr      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Lucky       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.90 merchant=0.80 datetime=1.00 full=0.80
+    [Lucky Plus  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Luxor Bank  ] n= 182 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.98 merchant=0.96 datetime=1.00 full=0.95
+    [MIDBANK     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MNT-Halan   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Masary      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Mashreq     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Meeza       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Momkn       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MoneyFellows] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NBK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nasser Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nexta       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NileBank    ] n= 217 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.99 merchant=0.98 datetime=1.00 full=0.96
+    [Noon        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange Cash ] n=  97 tx_f1=0.99 rejected= 0.952 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.93
+    [Orange Money] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Paymob      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Pharos Pay  ] n= 232 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.95 datetime=1.00 full=0.91
+    [Phone Cash  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Premium Card] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [QNB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [QNB Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [Rabbit      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Raya Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Raya Pay    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Reefy       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Seoudi      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Shahry      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Sinai Pay   ] n=  83 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.93 datetime=1.00 full=0.93
+    [Souhoola    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SphinxCard  ] n=  98 tx_f1=0.99 rejected= 0.976 amount=1.00 type=1.00 merchant=0.98 datetime=1.00 full=0.98
+    [Spinneys    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Standard Chartered] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Suez Canal Bank] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Swvl        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Sympl       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [TRU         ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Talabat     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Tanmeyah    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Telda       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Uber        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [United Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [VF-Cash     ] n= 250 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Vodafone    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Yalla Pay   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [aiBANK      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [inDrive     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [myFawry     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+
+=== unseen_wording  (n=3707)
+  tx_precision        0.983
+  tx_recall           0.985
+  tx_f1               0.984
+  non_tx_rejected     0.973
+  full_record_exact   0.763
+  type                0.943
+  amount              0.993
+  currency            0.993
+  fee                 0.991
+  balance_after       0.947
+  merchant            0.902
+  channel             0.945
+  datetime            0.999
+  account_last4       0.979
+  by provenance:   approximate: full=0.94 tx_f1=1.00  fictional: full=0.80 tx_f1=0.98  verified: full=0.52 tx_f1=0.98
+  by sender:
+    [2B          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [AAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADCB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADIB Egypt  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADIB Wallet ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AIB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ALEXBANK    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Al Ahli Bank Kuwait] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlBaraka    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlexBank Wallet] n=  16 tx_f1=0.82 rejected= 1.000 amount=1.00 type=1.00 merchant=0.71 datetime=1.00 full=0.40
+    [Aman        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Aman Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Amazon.eg   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Arab Bank   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Attijariwafa] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [B.TECH      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [BDC Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BM Wallet   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.83 merchant=0.90 datetime=0.99 full=0.61
+    [Bank ABC    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.79 merchant=0.72 datetime=1.00 full=0.32
+    [Banque du Caire] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bedaya      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bee         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Benefit Pay ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.80
+    [Blnk        ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Breadfast   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [CIB         ] n= 224 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.82 datetime=1.00 full=0.80
+    [CIB Smart Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Cairo Wallet] n= 151 tx_f1=0.98 rejected= 0.875 amount=1.00 type=0.92 merchant=0.85 datetime=1.00 full=0.77
+    [Careem      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Carrefour   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Citibank    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Contact     ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Credit Agricole] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Damen       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [DeltaPay    ] n= 140 tx_f1=0.92 rejected= 1.000 amount=1.00 type=0.95 merchant=0.99 datetime=1.00 full=0.76
+    [Drive Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EALB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EBE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EG Bank     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [Egypt Post  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EgyptAir    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Elmenus     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [EmiratesNBD ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Etisalat    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Etisalat Cash] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [FAB Misr    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Faisal Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.14
+    [Fawry Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Forsa       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Giza Finance] n= 142 tx_f1=0.99 rejected= 0.987 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.87
+    [HDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [HSBC        ] n= 119 tx_f1=0.83 rejected= 0.725 amount=1.00 type=0.80 merchant=0.56 datetime=1.00 full=0.32
+    [Halan BNPL  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [IDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Instashop   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Jumia       ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [KFH Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kashier     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kenzz       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Khazna      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Klivvr      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Lucky       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.80
+    [Lucky Plus  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Luxor Bank  ] n= 182 tx_f1=0.99 rejected= 0.920 amount=1.00 type=0.98 merchant=0.90 datetime=1.00 full=0.82
+    [MIDBANK     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MNT-Halan   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Masary      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Mashreq     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Meeza       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Momkn       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MoneyFellows] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NBK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nasser Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nexta       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NileBank    ] n= 217 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.90 merchant=0.95 datetime=1.00 full=0.79
+    [Noon        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange Cash ] n=  97 tx_f1=0.99 rejected= 0.952 amount=0.80 type=0.95 merchant=0.75 datetime=1.00 full=0.46
+    [Orange Money] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Paymob      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Pharos Pay  ] n= 232 tx_f1=0.99 rejected= 0.975 amount=1.00 type=0.98 merchant=0.90 datetime=1.00 full=0.83
+    [Phone Cash  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Premium Card] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.50
+    [QNB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [QNB Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.70
+    [Rabbit      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Raya Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Raya Pay    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Reefy       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Seoudi      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Shahry      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Sinai Pay   ] n=  83 tx_f1=0.94 rejected= 0.925 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.43
+    [Souhoola    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SphinxCard  ] n=  98 tx_f1=0.97 rejected= 0.929 amount=1.00 type=1.00 merchant=0.95 datetime=1.00 full=0.95
+    [Spinneys    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Standard Chartered] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Suez Canal Bank] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Swvl        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Sympl       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [TRU         ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Talabat     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Tanmeyah    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Telda       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.80
+    [Uber        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [United Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [VF-Cash     ] n= 250 tx_f1=0.97 rejected= 0.950 amount=1.00 type=0.85 merchant=0.80 datetime=1.00 full=0.25
+    [Vodafone    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Yalla Pay   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [aiBANK      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [inDrive     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [myFawry     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+
+=== unseen_sender  (n=3707)
+  tx_precision        0.976
+  tx_recall           0.959
+  tx_f1               0.968
+  non_tx_rejected     0.962
+  full_record_exact   0.644
+  type                0.935
   amount              1.000
   currency            1.000
   fee                 0.989
-  balance_after       0.998
-  merchant            0.969
-  channel             0.997
+  balance_after       0.930
+  merchant            0.867
+  channel             0.931
   datetime            0.999
-  account_last4       1.000
-  by provenance:   approximate: full=0.90 tx_f1=1.00  fictional: full=0.93 tx_f1=1.00  verified: full=0.96 tx_f1=1.00
+  account_last4       0.920
+  by provenance:   approximate: full=0.94 tx_f1=1.00  fictional: full=0.72 tx_f1=0.98  verified: full=0.22 tx_f1=0.92
   by sender:
-    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=0.99 full=0.99
-    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.91 datetime=1.00 full=0.91
-    [CIB         ] n= 230 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.99 datetime=1.00 full=0.99
-    [Cairo Wallet] n= 128 tx_f1=0.99 rejected= 1.000 amount=1.00 type=0.96 merchant=0.96 datetime=1.00 full=0.93
-    [DeltaPay    ] n= 123 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.96 merchant=0.99 datetime=1.00 full=0.95
-    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.91 datetime=1.00 full=0.88
-    [HSBC        ] n= 131 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.97 merchant=0.97 datetime=1.00 full=0.95
+    [2B          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [AAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ABK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADCB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ADIB Egypt  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [ADIB Wallet ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AIB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [ALEXBANK    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Al Ahli Bank Kuwait] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlBaraka    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlexBank Wallet] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=0.75 datetime=1.00 full=0.60
+    [Aman        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Aman Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Amazon.eg   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Arab Bank   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Attijariwafa] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [B.TECH      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [BDC Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BM Wallet   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.83 merchant=0.79 datetime=0.99 full=0.14
+    [Bank ABC    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Banque Misr ] n= 128 tx_f1=0.97 rejected= 1.000 amount=1.00 type=0.92 merchant=0.49 datetime=1.00 full=0.28
+    [Banque du Caire] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bedaya      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Bee         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Benefit Pay ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.80
+    [Blnk        ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Breadfast   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [CIB         ] n= 224 tx_f1=0.75 rejected= 0.836 amount=1.00 type=0.84 merchant=0.58 datetime=1.00 full=0.27
+    [CIB Smart Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Cairo Wallet] n= 151 tx_f1=0.99 rejected= 0.925 amount=1.00 type=0.90 merchant=0.86 datetime=1.00 full=0.56
+    [Careem      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Carrefour   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Citibank    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Contact     ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Credit Agricole] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Damen       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [DeltaPay    ] n= 140 tx_f1=0.96 rejected= 1.000 amount=1.00 type=0.98 merchant=0.71 datetime=1.00 full=0.60
+    [Drive Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EALB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EBE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EG Bank     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.60 datetime=1.00 full=0.60
+    [Egypt Post  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [EgyptAir    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Elmenus     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [EmiratesNBD ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Etisalat    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Etisalat Cash] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [FAB Misr    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Faisal Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Fawry Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Forsa       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Giza Finance] n= 142 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.94 datetime=1.00 full=0.83
+    [HDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [HSBC        ] n= 119 tx_f1=0.83 rejected= 0.725 amount=1.00 type=0.80 merchant=0.69 datetime=1.00 full=0.42
+    [Halan BNPL  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [IDB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
     [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
-    [Luxor Bank  ] n= 134 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.98 merchant=0.95 datetime=1.00 full=0.93
-    [NileBank    ] n= 184 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.99 merchant=0.97 datetime=1.00 full=0.96
-    [Orange Cash ] n= 107 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.95 datetime=1.00 full=0.88
-    [Pharos Pay  ] n= 214 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.98 merchant=0.94 datetime=1.00 full=0.89
-    [Sinai Pay   ] n=  61 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.88
-    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.97 datetime=1.00 full=0.97
-    [VF-Cash     ] n= 288 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Instashop   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Jumia       ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [KFH Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kashier     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kenzz       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Khazna      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Klivvr      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Lucky       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.80
+    [Lucky Plus  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Luxor Bank  ] n= 182 tx_f1=0.99 rejected= 0.920 amount=1.00 type=0.98 merchant=0.90 datetime=1.00 full=0.82
+    [MIDBANK     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MNT-Halan   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Masary      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Mashreq     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Meeza       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Momkn       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MoneyFellows] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NBK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nasser Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nexta       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [NileBank    ] n= 217 tx_f1=0.97 rejected= 0.830 amount=1.00 type=0.85 merchant=0.93 datetime=1.00 full=0.77
+    [Noon        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange Cash ] n=  97 tx_f1=0.99 rejected= 0.952 amount=1.00 type=0.95 merchant=0.87 datetime=1.00 full=0.37
+    [Orange Money] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Paymob      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Pharos Pay  ] n= 232 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.96 merchant=0.83 datetime=1.00 full=0.66
+    [Phone Cash  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Premium Card] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [QNB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [QNB Wallet  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.70
+    [Rabbit      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Raya Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Raya Pay    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Reefy       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Seoudi      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Shahry      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Sinai Pay   ] n=  83 tx_f1=0.85 rejected= 0.792 amount=1.00 type=1.00 merchant=0.93 datetime=1.00 full=0.47
+    [Souhoola    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [SphinxCard  ] n=  98 tx_f1=0.97 rejected= 0.929 amount=1.00 type=1.00 merchant=0.98 datetime=1.00 full=0.98
+    [Spinneys    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Standard Chartered] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Suez Canal Bank] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Swvl        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Sympl       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [TRU         ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Talabat     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Tanmeyah    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Telda       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Uber        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [United Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [VF-Cash     ] n= 250 tx_f1=0.99 rejected= 0.978 amount=1.00 type=0.86 merchant=0.83 datetime=1.00 full=0.19
+    [Vodafone    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
     [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Yalla Pay   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [aiBANK      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
     [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [inDrive     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [myFawry     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
     [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
 
-=== unseen_wording  (n=2200)
-  tx_precision        0.945
-  tx_recall           0.941
-  tx_f1               0.943
-  non_tx_rejected     0.895
-  full_record_exact   0.539
-  type                0.826
-  amount              0.996
+=== real_formats  (n=2462)
+  tx_precision        0.953
+  tx_recall           0.924
+  tx_f1               0.938
+  non_tx_rejected     0.930
+  full_record_exact   0.394
+  type                0.867
+  amount              0.999
   currency            0.999
   fee                 0.988
-  balance_after       0.922
-  merchant            0.815
-  channel             0.948
+  balance_after       0.858
+  merchant            0.691
+  channel             0.883
   datetime            0.999
-  account_last4       0.953
-  by provenance:   approximate: full=0.63 tx_f1=0.97  fictional: full=0.71 tx_f1=0.97  verified: full=0.37 tx_f1=0.92
+  account_last4       0.877
+  by provenance:   approximate: full=0.58 tx_f1=0.95  verified: full=0.18 tx_f1=0.92
   by sender:
-    [BanK-AlAhly ] n= 226 tx_f1=0.95 rejected= 0.000 amount=1.00 type=0.81 merchant=0.82 datetime=0.99 full=0.50
-    [Banque Misr ] n= 128 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.86 merchant=0.71 datetime=1.00 full=0.47
-    [CIB         ] n= 230 tx_f1=0.93 rejected= 0.607 amount=1.00 type=0.63 merchant=0.80 datetime=1.00 full=0.36
-    [Cairo Wallet] n= 128 tx_f1=0.97 rejected= 0.828 amount=1.00 type=0.72 merchant=0.77 datetime=1.00 full=0.56
-    [DeltaPay    ] n= 123 tx_f1=0.91 rejected= 1.000 amount=1.00 type=0.96 merchant=0.99 datetime=1.00 full=0.76
-    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
-    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.84
-    [HSBC        ] n= 131 tx_f1=0.80 rejected= 0.673 amount=0.98 type=0.67 merchant=0.69 datetime=1.00 full=0.32
-    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 0.778 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
-    [Luxor Bank  ] n= 134 tx_f1=0.97 rejected= 0.806 amount=1.00 type=0.94 merchant=0.92 datetime=1.00 full=0.75
-    [NileBank    ] n= 184 tx_f1=0.98 rejected= 0.868 amount=1.00 type=0.82 merchant=0.82 datetime=1.00 full=0.62
-    [Orange Cash ] n= 107 tx_f1=0.80 rejected= 1.000 amount=0.92 type=0.84 merchant=0.65 datetime=1.00 full=0.32
-    [Pharos Pay  ] n= 214 tx_f1=0.98 rejected= 1.000 amount=1.00 type=0.98 merchant=0.90 datetime=1.00 full=0.81
-    [Sinai Pay   ] n=  61 tx_f1=0.80 rejected= 0.822 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.38
-    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.82 datetime=1.00 full=0.82
-    [VF-Cash     ] n= 288 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.70 merchant=0.66 datetime=1.00 full=0.17
-    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
-
-=== unseen_sender  (n=2200)
-  tx_precision        0.940
-  tx_recall           0.935
-  tx_f1               0.938
-  non_tx_rejected     0.885
-  full_record_exact   0.465
-  type                0.884
-  amount              0.990
-  currency            0.993
-  fee                 0.981
-  balance_after       0.889
-  merchant            0.785
-  channel             0.927
-  datetime            0.999
-  account_last4       0.837
-  by provenance:   approximate: full=0.77 tx_f1=1.00  fictional: full=0.63 tx_f1=0.96  verified: full=0.27 tx_f1=0.91
-  by sender:
-    [BanK-AlAhly ] n= 226 tx_f1=0.98 rejected= 0.000 amount=1.00 type=0.83 merchant=0.78 datetime=0.99 full=0.11
-    [Banque Misr ] n= 128 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.95 merchant=0.51 datetime=1.00 full=0.17
-    [CIB         ] n= 230 tx_f1=0.85 rejected= 0.607 amount=1.00 type=0.86 merchant=0.76 datetime=1.00 full=0.52
-    [Cairo Wallet] n= 128 tx_f1=0.99 rejected= 1.000 amount=1.00 type=0.79 merchant=0.88 datetime=1.00 full=0.43
-    [DeltaPay    ] n= 123 tx_f1=0.91 rejected= 1.000 amount=1.00 type=0.94 merchant=0.93 datetime=1.00 full=0.68
+    [2B          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [AAIB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [ABE         ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [ABK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.20 datetime=1.00 full=0.00
+    [ADCB        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.70
+    [ADIB Egypt  ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=0.60 datetime=1.00 full=0.60
+    [ADIB Wallet ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [AIB         ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [ALEXBANK    ] n=  16 tx_f1=0.95 rejected= 0.833 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Al Ahli Bank Kuwait] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlBaraka    ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [AlexBank Wallet] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=0.50 datetime=1.00 full=0.20
+    [Aman        ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Aman Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Amazon.eg   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Arab Bank   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [Attijariwafa] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [B.TECH      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [BDC Wallet  ] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.70
+    [BM Wallet   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [BanK-AlAhly ] n= 226 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.81 merchant=0.66 datetime=0.99 full=0.10
+    [Bank ABC    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [Banque Misr ] n= 128 tx_f1=0.97 rejected= 1.000 amount=1.00 type=0.92 merchant=0.45 datetime=1.00 full=0.25
+    [Banque du Caire] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=0.70 datetime=1.00 full=0.70
+    [Bedaya      ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Bee         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [Benefit Pay ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.40 datetime=1.00 full=0.20
+    [Blnk        ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Breadfast   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [CIB         ] n= 224 tx_f1=0.74 rejected= 0.782 amount=1.00 type=0.95 merchant=0.49 datetime=1.00 full=0.28
+    [CIB Smart Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.50 datetime=1.00 full=0.20
+    [Careem      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Carrefour   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Citibank    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.30 datetime=1.00 full=0.30
+    [Contact     ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Credit Agricole] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Damen       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [Drive Finance] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [EALB        ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=0.70 datetime=1.00 full=0.60
+    [EBE         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.20 datetime=1.00 full=0.00
+    [EG Bank     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.40 datetime=1.00 full=0.20
+    [Egypt Post  ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [EgyptAir    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Elmenus     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [EmiratesNBD ] n=  16 tx_f1=0.95 rejected= 0.833 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.80
+    [Etisalat    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Etisalat Cash] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [FAB Misr    ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Faisal Bank ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
     [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [Giza Finance] n=  92 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.81
-    [HSBC        ] n= 131 tx_f1=0.80 rejected= 0.673 amount=0.84 type=0.89 merchant=0.67 datetime=1.00 full=0.49
+    [Fawry Wallet] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.60
+    [Forsa       ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [HDB         ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [HSBC        ] n= 119 tx_f1=0.84 rejected= 0.775 amount=1.00 type=0.75 merchant=0.69 datetime=1.00 full=0.33
+    [Halan BNPL  ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [IDB         ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
     [InstaPay    ] n=  27 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
-    [Luxor Bank  ] n= 134 tx_f1=0.98 rejected= 0.871 amount=1.00 type=0.98 merchant=0.85 datetime=1.00 full=0.67
-    [NileBank    ] n= 184 tx_f1=0.96 rejected= 0.684 amount=1.00 type=0.82 merchant=0.75 datetime=1.00 full=0.57
-    [Orange Cash ] n= 107 tx_f1=0.88 rejected= 1.000 amount=0.95 type=0.72 merchant=0.87 datetime=1.00 full=0.39
-    [Pharos Pay  ] n= 214 tx_f1=0.95 rejected= 1.000 amount=1.00 type=0.97 merchant=0.85 datetime=1.00 full=0.73
-    [Sinai Pay   ] n=  61 tx_f1=0.74 rejected= 0.756 amount=1.00 type=1.00 merchant=0.88 datetime=1.00 full=0.00
-    [SphinxCard  ] n=  64 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.92 datetime=1.00 full=0.92
-    [VF-Cash     ] n= 288 tx_f1=0.96 rejected= 0.944 amount=1.00 type=0.87 merchant=0.62 datetime=1.00 full=0.19
-    [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
-
-=== real_formats  (n=1200)
-  tx_precision        0.896
-  tx_recall           0.929
-  tx_f1               0.912
-  non_tx_rejected     0.793
-  full_record_exact   0.255
-  type                0.823
-  amount              0.984
-  currency            0.984
-  fee                 0.978
-  balance_after       0.752
-  merchant            0.505
-  channel             0.885
-  datetime            0.997
-  account_last4       0.819
-  by provenance:   approximate: full=0.21 tx_f1=0.95  verified: full=0.26 tx_f1=0.91
-  by sender:
-    [BanK-AlAhly ] n= 226 tx_f1=0.98 rejected= 0.000 amount=1.00 type=0.77 merchant=0.72 datetime=0.99 full=0.15
-    [Banque Misr ] n= 128 tx_f1=0.97 rejected= 1.000 amount=1.00 type=0.85 merchant=0.44 datetime=1.00 full=0.24
-    [CIB         ] n= 230 tx_f1=0.93 rejected= 0.607 amount=0.99 type=0.97 merchant=0.64 datetime=1.00 full=0.62
-    [Fawry       ] n=   7 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
-    [HSBC        ] n= 131 tx_f1=0.75 rejected= 0.673 amount=0.81 type=0.71 merchant=0.66 datetime=1.00 full=0.30
-    [InstaPay    ] n=  27 tx_f1=0.00 rejected= 0.630 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
-    [Orange Cash ] n= 107 tx_f1=0.76 rejected= 1.000 amount=1.00 type=0.91 merchant=0.34 datetime=1.00 full=0.16
-    [VF-Cash     ] n= 288 tx_f1=0.90 rejected= 0.853 amount=1.00 type=0.64 merchant=0.00 datetime=1.00 full=0.00
+    [Instashop   ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Jumia       ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [KFH Egypt   ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Kashier     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.60 datetime=1.00 full=0.20
+    [Kenzz       ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Khazna      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.60
+    [Klivvr      ] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=0.50 datetime=1.00 full=0.20
+    [Lucky       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.40 datetime=1.00 full=0.40
+    [Lucky Plus  ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [MIDBANK     ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [MNT-Halan   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.80
+    [Masary      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.60
+    [Mashreq     ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Meeza       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.90
+    [Momkn       ] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.70
+    [MoneyFellows] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [NBK Egypt   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.20 datetime=1.00 full=0.20
+    [Nasser Bank ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Nexta       ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.30 datetime=1.00 full=0.30
+    [Noon        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Orange Cash ] n=  97 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.83 merchant=0.72 datetime=1.00 full=0.34
+    [Orange Money] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.80 datetime=1.00 full=0.60
+    [Paymob      ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.80 datetime=1.00 full=0.80
+    [Phone Cash  ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=0.80 datetime=1.00 full=0.60
+    [Premium Card] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [QNB         ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [QNB Wallet  ] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=0.50 datetime=1.00 full=0.20
+    [Rabbit      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Raya Finance] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Raya Pay    ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [Reefy       ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [SAIB        ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=0.90 datetime=1.00 full=0.90
+    [Seoudi      ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Shahry      ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Souhoola    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Spinneys    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Standard Chartered] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=0.90 merchant=0.20 datetime=1.00 full=0.20
+    [Suez Canal Bank] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=0.80 merchant=1.00 datetime=1.00 full=0.80
+    [Swvl        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Sympl       ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [TRU         ] n=   8 tx_f1=0.67 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Talabat     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [Tanmeyah    ] n=   8 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00
+    [Telda       ] n=  16 tx_f1=0.89 rejected= 1.000 amount=1.00 type=1.00 merchant=0.50 datetime=1.00 full=0.20
+    [Uber        ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [United Bank ] n=  16 tx_f1=1.00 rejected= 1.000 amount=0.80 type=0.90 merchant=0.20 datetime=1.00 full=0.00
+    [VF-Cash     ] n= 250 tx_f1=0.99 rejected= 0.978 amount=1.00 type=0.49 merchant=0.40 datetime=1.00 full=0.07
+    [Vodafone    ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [WE          ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
     [WE Pay      ] n=  13 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=0.00 datetime=1.00 full=0.00
-    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=0.00 datetime=1.00 full=0.00
+    [Yalla Pay   ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [aiBANK      ] n=  16 tx_f1=0.91 rejected= 0.667 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=1.00
+    [e& cash     ] n=  20 tx_f1=1.00 rejected=     - amount=1.00 type=1.00 merchant=0.55 datetime=1.00 full=0.15
+    [inDrive     ] n=   8 tx_f1=0.00 rejected= 1.000 amount=0.00 type=0.00 merchant=0.00 datetime=0.00 full=0.00
+    [myFawry     ] n=  16 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=0.80 datetime=1.00 full=0.80
     [valU        ] n=  23 tx_f1=1.00 rejected= 1.000 amount=1.00 type=1.00 merchant=1.00 datetime=1.00 full=0.00

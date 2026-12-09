@@ -6,7 +6,7 @@
   real_formats    train on the fictional-sender messages only, test on the real-format messages
                   (closest to production: the model meets real bank/wallet SMS it has never seen)
 
-Usage: python3 evaluate.py sms_dataset_2200.jsonl manifest_2200.csv [--splits random,unseen_sender] [--jobs N]
+Usage: python3 evaluate.py sms_dataset.jsonl manifest.csv [--splits random,unseen_sender] [--jobs N]
 The manifest needs id, template_id; optional provenance (fictional / verified / approximate).
 Outputs: eval_results.json, errors_<split>.json (up to 15 examples per field, with the SMS text).
 """

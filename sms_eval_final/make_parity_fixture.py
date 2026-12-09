@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """After retraining + exporting, regenerate the Java parity-test fixture from the Python model.
-Usage: python3 make_parity_fixture.py sms_txn_model.joblib sms_dataset_1000.jsonl ../backend/src/test/resources/sms/parity_fixture.tsv"""
+Usage: python3 make_parity_fixture.py sms_txn_model.joblib sms_dataset.jsonl ../backend/src/test/resources/sms/parity_fixture.tsv"""
 import json, sys
 from sms_model import SmsTxnModel
 
