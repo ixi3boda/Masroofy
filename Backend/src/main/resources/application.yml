@@ -96,6 +96,12 @@ app:
     base-url: ${SMS_MODEL_URL:http://localhost:8001}
     connect-timeout: 2s
     read-timeout: 10s
+  voice-model:
+    # The voice model service (Agents/voice-model); the backend sends it text only. In docker-compose:
+    # http://voice-model:8000.
+    base-url: ${VOICE_MODEL_URL:http://localhost:8002}
+    connect-timeout: 2s
+    read-timeout: 10s
   demo:
     # DEVELOPMENT ONLY. At startup, create/update these users in Firebase and PostgreSQL and reload their demo data
     # (accounts, transactions, budget) so the dashboard always shows a full current month. Never enable in production.

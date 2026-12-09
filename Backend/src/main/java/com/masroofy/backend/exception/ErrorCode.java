@@ -37,6 +37,8 @@ public enum ErrorCode {
     AUTH_PROVIDER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Authentication is temporarily unavailable. Try again later."),
     /** The SMS model service cannot be reached or failed. Safe to retry later. */
     SMS_MODEL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Reading SMS messages is temporarily unavailable. Try again later."),
+    /** The voice model service cannot be reached or failed. Safe to retry later. */
+    VOICE_MODEL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Voice entry is temporarily unavailable. Try again later."),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "The service is temporarily unavailable. Try again later.");
 
     private final HttpStatus status;

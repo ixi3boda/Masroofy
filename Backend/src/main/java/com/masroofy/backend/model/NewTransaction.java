@@ -28,5 +28,7 @@ public record NewTransaction(
 
     public static final String SOURCE_MANUAL = "manual";
     public static final String SOURCE_SMS = "sms";
+    /** Spoken or typed and read by the voice model (POST /api/v1/voice/confirm). */
+    public static final String SOURCE_VOICE = "voice";
     public static final String STATUS_CONFIRMED = "confirmed";
 }
