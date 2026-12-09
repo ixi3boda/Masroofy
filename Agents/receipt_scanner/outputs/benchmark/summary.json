@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T15:01:44",
+  "generated_at": "2026-12-09T18:06:57",
   "pipeline_version": "1.1.0",
   "machine": {
     "python": "3.13.5",
@@ -56,26 +56,26 @@
           "language_detection_accuracy": 1.0,
           "timing_ms": {
             "load": {
-              "mean": 12.5,
-              "median": 13.5,
-              "p90": 19.0,
-              "max": 19.0
+              "mean": 27.5,
+              "median": 27.0,
+              "p90": 35.0,
+              "max": 35.0
             },
             "preprocess": {
-              "mean": 97.8,
-              "median": 97.5,
-              "p90": 104.0,
-              "max": 104.0
+              "mean": 104.0,
+              "median": 103.5,
+              "p90": 117.0,
+              "max": 117.0
             },
             "ocr": {
-              "mean": 1831.0,
-              "median": 2216.0,
-              "p90": 2547.0,
-              "max": 2547.0
+              "mean": 1818.8,
+              "median": 2167.0,
+              "p90": 2599.0,
+              "max": 2599.0
             },
             "parse": {
-              "mean": 29.0,
-              "median": 26.0,
+              "mean": 29.5,
+              "median": 27.5,
               "p90": 47.0,
               "max": 47.0
             },
@@ -98,10 +98,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 1975.5,
-              "median": 2364.0,
-              "p90": 2694.0,
-              "max": 2694.0
+              "mean": 1984.8,
+              "median": 2338.0,
+              "p90": 2752.0,
+              "max": 2752.0
             }
           }
         },
@@ -130,22 +130,22 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 4.0,
-                "median": 4.0,
-                "p90": 4.0,
-                "max": 4.0
+                "mean": 21.0,
+                "median": 21.0,
+                "p90": 21.0,
+                "max": 21.0
               },
               "preprocess": {
-                "mean": 104.0,
-                "median": 104.0,
-                "p90": 104.0,
-                "max": 104.0
+                "mean": 113.0,
+                "median": 113.0,
+                "p90": 113.0,
+                "max": 113.0
               },
               "ocr": {
-                "mean": 2196.0,
-                "median": 2196.0,
-                "p90": 2196.0,
-                "max": 2196.0
+                "mean": 2110.0,
+                "median": 2110.0,
+                "p90": 2110.0,
+                "max": 2110.0
               },
               "parse": {
                 "mean": 47.0,
@@ -172,10 +172,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2355.0,
-                "median": 2355.0,
-                "p90": 2355.0,
-                "max": 2355.0
+                "mean": 2294.0,
+                "median": 2294.0,
+                "p90": 2294.0,
+                "max": 2294.0
               }
             }
           },
@@ -203,28 +203,28 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 13.0,
-                "max": 13.0
+                "mean": 30.0,
+                "median": 30.0,
+                "p90": 30.0,
+                "max": 30.0
               },
               "preprocess": {
-                "mean": 99.0,
-                "median": 99.0,
-                "p90": 99.0,
-                "max": 99.0
+                "mean": 117.0,
+                "median": 117.0,
+                "p90": 117.0,
+                "max": 117.0
               },
               "ocr": {
-                "mean": 345.0,
-                "median": 345.0,
-                "p90": 345.0,
-                "max": 345.0
+                "mean": 342.0,
+                "median": 342.0,
+                "p90": 342.0,
+                "max": 342.0
               },
               "parse": {
-                "mean": 17.0,
-                "median": 17.0,
-                "p90": 17.0,
-                "max": 17.0
+                "mean": 16.0,
+                "median": 16.0,
+                "p90": 16.0,
+                "max": 16.0
               },
               "categorize": {
                 "mean": 2.0,
@@ -245,10 +245,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 480.0,
-                "median": 480.0,
-                "p90": 480.0,
-                "max": 480.0
+                "mean": 511.0,
+                "median": 511.0,
+                "p90": 511.0,
+                "max": 511.0
               }
             }
           },
@@ -276,28 +276,28 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 16.5,
-                "median": 16.5,
-                "p90": 19.0,
-                "max": 19.0
+                "mean": 29.5,
+                "median": 29.5,
+                "p90": 35.0,
+                "max": 35.0
               },
               "preprocess": {
-                "mean": 94.0,
-                "median": 94.0,
-                "p90": 96.0,
-                "max": 96.0
+                "mean": 93.0,
+                "median": 93.0,
+                "p90": 94.0,
+                "max": 94.0
               },
               "ocr": {
-                "mean": 2391.5,
-                "median": 2391.5,
-                "p90": 2547.0,
-                "max": 2547.0
+                "mean": 2411.5,
+                "median": 2411.5,
+                "p90": 2599.0,
+                "max": 2599.0
               },
               "parse": {
-                "mean": 26.0,
-                "median": 26.0,
-                "p90": 31.0,
-                "max": 31.0
+                "mean": 27.5,
+                "median": 27.5,
+                "p90": 33.0,
+                "max": 33.0
               },
               "categorize": {
                 "mean": 1.0,
@@ -318,10 +318,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2533.5,
-                "median": 2533.5,
-                "p90": 2694.0,
-                "max": 2694.0
+                "mean": 2567.0,
+                "median": 2567.0,
+                "p90": 2752.0,
+                "max": 2752.0
               }
             }
           }
@@ -352,26 +352,26 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 12.5,
-                "median": 13.5,
-                "p90": 19.0,
-                "max": 19.0
+                "mean": 27.5,
+                "median": 27.0,
+                "p90": 35.0,
+                "max": 35.0
               },
               "preprocess": {
-                "mean": 97.8,
-                "median": 97.5,
-                "p90": 104.0,
-                "max": 104.0
+                "mean": 104.0,
+                "median": 103.5,
+                "p90": 117.0,
+                "max": 117.0
               },
               "ocr": {
-                "mean": 1831.0,
-                "median": 2216.0,
-                "p90": 2547.0,
-                "max": 2547.0
+                "mean": 1818.8,
+                "median": 2167.0,
+                "p90": 2599.0,
+                "max": 2599.0
               },
               "parse": {
-                "mean": 29.0,
-                "median": 26.0,
+                "mean": 29.5,
+                "median": 27.5,
                 "p90": 47.0,
                 "max": 47.0
               },
@@ -394,10 +394,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 1975.5,
-                "median": 2364.0,
-                "p90": 2694.0,
-                "max": 2694.0
+                "mean": 1984.8,
+                "median": 2338.0,
+                "p90": 2752.0,
+                "max": 2752.0
               }
             }
           }
@@ -408,20 +408,20 @@
           "n": 18,
           "merchant_accuracy": 0.7778,
           "date_accuracy": 0.5556,
-          "total_accuracy": 0.5,
+          "total_accuracy": 0.5556,
           "currency_accuracy": 0.9444,
           "category_accuracy": 0.8333,
-          "field_correction_rate": 0.2778,
-          "review_precision": 0.697,
-          "review_recall": 0.92,
+          "field_correction_rate": 0.2667,
+          "review_precision": 0.6857,
+          "review_recall": 1.0,
           "review_required_rate": 0.7778,
-          "items_precision": 0.3231,
-          "items_recall": 0.3134,
-          "items_f1": 0.3182,
-          "items_amount_f1": 0.4848,
+          "items_precision": 0.3846,
+          "items_recall": 0.3731,
+          "items_f1": 0.3788,
+          "items_amount_f1": 0.5,
           "consistency": {
-            "match": 7,
-            "mismatch": 11
+            "match": 8,
+            "mismatch": 10
           },
           "status": {
             "ok": 10,
@@ -430,34 +430,34 @@
           "language_detection_accuracy": 0.7778,
           "timing_ms": {
             "load": {
-              "mean": 26.8,
-              "median": 26.5,
-              "p90": 32.0,
-              "max": 44.0
+              "mean": 23.9,
+              "median": 23.5,
+              "p90": 27.0,
+              "max": 35.0
             },
             "preprocess": {
-              "mean": 91.8,
-              "median": 92.5,
-              "p90": 99.0,
-              "max": 102.0
+              "mean": 91.2,
+              "median": 89.0,
+              "p90": 98.0,
+              "max": 105.0
             },
             "ocr": {
-              "mean": 2130.9,
-              "median": 1206.0,
-              "p90": 4209.0,
-              "max": 7740.0
+              "mean": 2198.7,
+              "median": 1334.0,
+              "p90": 4265.0,
+              "max": 7864.0
             },
             "parse": {
-              "mean": 30.7,
-              "median": 20.0,
-              "p90": 55.0,
-              "max": 78.0
+              "mean": 31.3,
+              "median": 23.0,
+              "p90": 60.0,
+              "max": 82.0
             },
             "categorize": {
-              "mean": 1.7,
+              "mean": 1.8,
               "median": 0.0,
               "p90": 5.0,
-              "max": 12.0
+              "max": 13.0
             },
             "consistency": {
               "mean": 0.0,
@@ -472,10 +472,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 2285.7,
-              "median": 1339.5,
-              "p90": 4367.0,
-              "max": 7964.0
+              "mean": 2350.3,
+              "median": 1464.0,
+              "p90": 4449.0,
+              "max": 8095.0
             }
           }
         },
@@ -506,34 +506,34 @@
             "language_detection_accuracy": 0.6667,
             "timing_ms": {
               "load": {
-                "mean": 25.8,
-                "median": 25.5,
-                "p90": 28.0,
-                "max": 31.0
+                "mean": 24.2,
+                "median": 25.0,
+                "p90": 27.0,
+                "max": 27.0
               },
               "preprocess": {
-                "mean": 87.7,
+                "mean": 89.0,
                 "median": 88.5,
-                "p90": 93.0,
-                "max": 95.0
+                "p90": 89.0,
+                "max": 97.0
               },
               "ocr": {
-                "mean": 2081.7,
-                "median": 1431.0,
-                "p90": 3079.0,
-                "max": 4137.0
+                "mean": 2091.7,
+                "median": 1454.5,
+                "p90": 3071.0,
+                "max": 4133.0
               },
               "parse": {
-                "mean": 32.2,
-                "median": 21.5,
-                "p90": 55.0,
-                "max": 59.0
+                "mean": 33.7,
+                "median": 23.0,
+                "p90": 56.0,
+                "max": 62.0
               },
               "categorize": {
-                "mean": 2.0,
+                "mean": 2.2,
                 "median": 0.0,
                 "p90": 0.0,
-                "max": 12.0
+                "max": 13.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -548,10 +548,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2231.5,
-                "median": 1561.5,
-                "p90": 3255.0,
-                "max": 4332.0
+                "mean": 2242.0,
+                "median": 1594.5,
+                "p90": 3243.0,
+                "max": 4323.0
               }
             }
           },
@@ -581,34 +581,34 @@
             "language_detection_accuracy": 0.6667,
             "timing_ms": {
               "load": {
-                "mean": 29.3,
-                "median": 29.0,
-                "p90": 33.0,
-                "max": 44.0
+                "mean": 23.3,
+                "median": 20.5,
+                "p90": 27.0,
+                "max": 35.0
               },
               "preprocess": {
-                "mean": 94.8,
-                "median": 96.0,
-                "p90": 99.0,
-                "max": 102.0
+                "mean": 91.8,
+                "median": 92.0,
+                "p90": 98.0,
+                "max": 100.0
               },
               "ocr": {
-                "mean": 2733.2,
-                "median": 679.5,
-                "p90": 6616.0,
-                "max": 7740.0
+                "mean": 2787.3,
+                "median": 689.0,
+                "p90": 6810.0,
+                "max": 7864.0
               },
               "parse": {
-                "mean": 35.3,
-                "median": 29.0,
-                "p90": 55.0,
-                "max": 78.0
+                "mean": 37.3,
+                "median": 28.5,
+                "p90": 60.0,
+                "max": 82.0
               },
               "categorize": {
-                "mean": 2.0,
+                "mean": 2.2,
                 "median": 1.0,
                 "p90": 2.0,
-                "max": 8.0
+                "max": 9.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -623,10 +623,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2901.5,
-                "median": 849.0,
-                "p90": 6802.0,
-                "max": 7964.0
+                "mean": 2949.0,
+                "median": 838.0,
+                "p90": 6996.0,
+                "max": 8095.0
               }
             }
           },
@@ -634,20 +634,20 @@
             "n": 6,
             "merchant_accuracy": 0.8333,
             "date_accuracy": 0.6667,
-            "total_accuracy": 0.6667,
+            "total_accuracy": 0.8333,
             "currency_accuracy": 0.8333,
             "category_accuracy": 0.8333,
-            "field_correction_rate": 0.2333,
-            "review_precision": 0.7143,
-            "review_recall": 0.7143,
+            "field_correction_rate": 0.2,
+            "review_precision": 0.6667,
+            "review_recall": 1.0,
             "review_required_rate": 0.6667,
-            "items_precision": 0.5714,
-            "items_recall": 0.5455,
-            "items_f1": 0.5581,
-            "items_amount_f1": 0.7907,
+            "items_precision": 0.7619,
+            "items_recall": 0.7273,
+            "items_f1": 0.7442,
+            "items_amount_f1": 0.8372,
             "consistency": {
-              "match": 2,
-              "mismatch": 4
+              "match": 3,
+              "mismatch": 3
             },
             "status": {
               "ok": 4,
@@ -656,33 +656,33 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 25.2,
-                "median": 26.5,
+                "mean": 24.3,
+                "median": 24.5,
                 "p90": 27.0,
-                "max": 29.0
+                "max": 30.0
               },
               "preprocess": {
                 "mean": 92.8,
-                "median": 92.5,
-                "p90": 98.0,
-                "max": 100.0
+                "median": 92.0,
+                "p90": 95.0,
+                "max": 105.0
               },
               "ocr": {
-                "mean": 1577.8,
-                "median": 768.0,
-                "p90": 2797.0,
-                "max": 4209.0
+                "mean": 1717.0,
+                "median": 1166.0,
+                "p90": 2750.0,
+                "max": 4265.0
               },
               "parse": {
-                "mean": 24.7,
-                "median": 16.5,
-                "p90": 39.0,
-                "max": 48.0
+                "mean": 23.0,
+                "median": 21.0,
+                "p90": 26.0,
+                "max": 41.0
               },
               "categorize": {
-                "mean": 1.0,
+                "mean": 1.2,
                 "median": 0.0,
-                "p90": 1.0,
+                "p90": 2.0,
                 "max": 5.0
               },
               "consistency": {
@@ -698,10 +698,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 1724.2,
-                "median": 899.0,
-                "p90": 2967.0,
-                "max": 4367.0
+                "mean": 1860.0,
+                "median": 1296.0,
+                "p90": 2893.0,
+                "max": 4449.0
               }
             }
           }
@@ -711,20 +711,20 @@
             "n": 6,
             "merchant_accuracy": 1.0,
             "date_accuracy": 0.8333,
-            "total_accuracy": 0.6667,
+            "total_accuracy": 0.8333,
             "currency_accuracy": 1.0,
             "category_accuracy": 1.0,
-            "field_correction_rate": 0.1,
-            "review_precision": 0.2857,
-            "review_recall": 0.6667,
+            "field_correction_rate": 0.0667,
+            "review_precision": 0.25,
+            "review_recall": 1.0,
             "review_required_rate": 0.6667,
-            "items_precision": 0.5238,
-            "items_recall": 0.4074,
-            "items_f1": 0.4583,
-            "items_amount_f1": 0.6667,
+            "items_precision": 0.7143,
+            "items_recall": 0.5556,
+            "items_f1": 0.625,
+            "items_amount_f1": 0.7083,
             "consistency": {
-              "match": 3,
-              "mismatch": 3
+              "match": 4,
+              "mismatch": 2
             },
             "status": {
               "ok": 5,
@@ -733,28 +733,28 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 25.3,
-                "median": 22.5,
-                "p90": 26.0,
-                "max": 44.0
+                "mean": 21.3,
+                "median": 20.0,
+                "p90": 24.0,
+                "max": 27.0
               },
               "preprocess": {
-                "mean": 88.3,
-                "median": 84.5,
-                "p90": 98.0,
-                "max": 102.0
+                "mean": 88.0,
+                "median": 86.0,
+                "p90": 92.0,
+                "max": 97.0
               },
               "ocr": {
-                "mean": 931.8,
-                "median": 862.0,
-                "p90": 1249.0,
-                "max": 1447.0
+                "mean": 1080.7,
+                "median": 1110.0,
+                "p90": 1390.0,
+                "max": 1496.0
               },
               "parse": {
-                "mean": 21.3,
-                "median": 17.5,
-                "p90": 21.0,
-                "max": 44.0
+                "mean": 23.5,
+                "median": 21.0,
+                "p90": 26.0,
+                "max": 42.0
               },
               "categorize": {
                 "mean": 0.5,
@@ -775,10 +775,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 1073.7,
-                "median": 1019.5,
-                "p90": 1370.0,
-                "max": 1576.0
+                "mean": 1219.7,
+                "median": 1239.0,
+                "p90": 1521.0,
+                "max": 1643.0
               }
             }
           },
@@ -808,34 +808,34 @@
             "language_detection_accuracy": 0.8333,
             "timing_ms": {
               "load": {
-                "mean": 26.7,
-                "median": 26.5,
-                "p90": 29.0,
-                "max": 31.0
+                "mean": 22.0,
+                "median": 21.0,
+                "p90": 23.0,
+                "max": 27.0
               },
               "preprocess": {
-                "mean": 93.5,
-                "median": 94.5,
+                "mean": 90.8,
+                "median": 89.0,
                 "p90": 95.0,
-                "max": 100.0
+                "max": 98.0
               },
               "ocr": {
-                "mean": 697.8,
-                "median": 462.5,
-                "p90": 1163.0,
-                "max": 1415.0
+                "mean": 699.8,
+                "median": 477.5,
+                "p90": 1159.0,
+                "max": 1413.0
               },
               "parse": {
-                "mean": 15.2,
+                "mean": 16.3,
                 "median": 15.5,
-                "p90": 17.0,
-                "max": 22.0
+                "p90": 18.0,
+                "max": 24.0
               },
               "categorize": {
-                "mean": 0.3,
+                "mean": 0.5,
                 "median": 0.0,
                 "p90": 1.0,
-                "max": 1.0
+                "max": 2.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -850,10 +850,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 835.7,
-                "median": 606.5,
-                "p90": 1309.0,
-                "max": 1547.0
+                "mean": 831.5,
+                "median": 613.0,
+                "p90": 1290.0,
+                "max": 1546.0
               }
             }
           },
@@ -865,8 +865,8 @@
             "currency_accuracy": 0.8333,
             "category_accuracy": 0.5,
             "field_correction_rate": 0.6333,
-            "review_precision": 0.8571,
-            "review_recall": 0.9474,
+            "review_precision": 0.8636,
+            "review_recall": 1.0,
             "review_required_rate": 1.0,
             "items_precision": 0.0,
             "items_recall": 0.0,
@@ -881,34 +881,34 @@
             "language_detection_accuracy": 0.5,
             "timing_ms": {
               "load": {
-                "mean": 28.3,
-                "median": 27.5,
-                "p90": 32.0,
-                "max": 33.0
+                "mean": 28.5,
+                "median": 27.0,
+                "p90": 30.0,
+                "max": 35.0
               },
               "preprocess": {
-                "mean": 93.5,
-                "median": 92.5,
-                "p90": 97.0,
-                "max": 99.0
+                "mean": 94.8,
+                "median": 94.0,
+                "p90": 100.0,
+                "max": 105.0
               },
               "ocr": {
-                "mean": 4763.0,
-                "median": 4173.0,
-                "p90": 6616.0,
-                "max": 7740.0
+                "mean": 4815.5,
+                "median": 4199.0,
+                "p90": 6810.0,
+                "max": 7864.0
               },
               "parse": {
-                "mean": 55.7,
-                "median": 55.0,
-                "p90": 59.0,
-                "max": 78.0
+                "mean": 54.2,
+                "median": 58.0,
+                "p90": 62.0,
+                "max": 82.0
               },
               "categorize": {
-                "mean": 4.2,
+                "mean": 4.5,
                 "median": 2.5,
-                "p90": 8.0,
-                "max": 12.0
+                "p90": 9.0,
+                "max": 13.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -923,10 +923,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 4947.8,
-                "median": 4349.5,
-                "p90": 6802.0,
-                "max": 7964.0
+                "mean": 4999.8,
+                "median": 4386.0,
+                "p90": 6996.0,
+                "max": 8095.0
               }
             }
           }
@@ -937,20 +937,20 @@
           "n": 22,
           "merchant_accuracy": 0.7727,
           "date_accuracy": 0.6364,
-          "total_accuracy": 0.5909,
+          "total_accuracy": 0.6364,
           "currency_accuracy": 0.9545,
           "category_accuracy": 0.8636,
-          "field_correction_rate": 0.2364,
-          "review_precision": 0.6857,
-          "review_recall": 0.9231,
+          "field_correction_rate": 0.2273,
+          "review_precision": 0.6757,
+          "review_recall": 1.0,
           "review_required_rate": 0.6818,
-          "items_precision": 0.3537,
-          "items_recall": 0.3452,
-          "items_f1": 0.3494,
-          "items_amount_f1": 0.5783,
+          "items_precision": 0.4024,
+          "items_recall": 0.3929,
+          "items_f1": 0.3976,
+          "items_amount_f1": 0.5904,
           "consistency": {
-            "match": 11,
-            "mismatch": 11
+            "match": 12,
+            "mismatch": 10
           },
           "status": {
             "ok": 13,
@@ -959,34 +959,34 @@
           "language_detection_accuracy": 0.8182,
           "timing_ms": {
             "load": {
-              "mean": 24.2,
-              "median": 25.0,
-              "p90": 32.0,
-              "max": 44.0
+              "mean": 24.6,
+              "median": 24.0,
+              "p90": 30.0,
+              "max": 35.0
             },
             "preprocess": {
-              "mean": 92.9,
-              "median": 93.5,
-              "p90": 100.0,
-              "max": 104.0
+              "mean": 93.5,
+              "median": 92.0,
+              "p90": 105.0,
+              "max": 117.0
             },
             "ocr": {
-              "mean": 2076.4,
-              "median": 1332.0,
-              "p90": 4209.0,
-              "max": 7740.0
+              "mean": 2129.6,
+              "median": 1401.5,
+              "p90": 4265.0,
+              "max": 7864.0
             },
             "parse": {
-              "mean": 30.4,
-              "median": 21.0,
-              "p90": 55.0,
-              "max": 78.0
+              "mean": 31.0,
+              "median": 23.0,
+              "p90": 60.0,
+              "max": 82.0
             },
             "categorize": {
-              "mean": 1.6,
+              "mean": 1.8,
               "median": 0.5,
               "p90": 5.0,
-              "max": 12.0
+              "max": 13.0
             },
             "consistency": {
               "mean": 0.0,
@@ -1001,10 +1001,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 2229.3,
-              "median": 1458.5,
-              "p90": 4367.0,
-              "max": 7964.0
+              "mean": 2283.9,
+              "median": 1533.5,
+              "p90": 4449.0,
+              "max": 8095.0
             }
           }
         }
@@ -1038,28 +1038,28 @@
           "language_detection_accuracy": 0.25,
           "timing_ms": {
             "load": {
-              "mean": 11.0,
-              "median": 12.0,
-              "p90": 15.0,
-              "max": 15.0
+              "mean": 10.2,
+              "median": 10.5,
+              "p90": 16.0,
+              "max": 16.0
             },
             "preprocess": {
-              "mean": 99.2,
-              "median": 100.5,
-              "p90": 106.0,
-              "max": 106.0
+              "mean": 101.2,
+              "median": 100.0,
+              "p90": 111.0,
+              "max": 111.0
             },
             "ocr": {
-              "mean": 474.0,
+              "mean": 475.8,
               "median": 473.5,
-              "p90": 675.0,
-              "max": 675.0
+              "p90": 678.0,
+              "max": 678.0
             },
             "parse": {
-              "mean": 16.0,
-              "median": 14.5,
-              "p90": 22.0,
-              "max": 22.0
+              "mean": 20.2,
+              "median": 15.5,
+              "p90": 36.0,
+              "max": 36.0
             },
             "categorize": {
               "mean": 1.2,
@@ -1080,10 +1080,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 605.2,
-              "median": 600.5,
-              "p90": 814.0,
-              "max": 814.0
+              "mean": 611.8,
+              "median": 605.0,
+              "p90": 824.0,
+              "max": 824.0
             }
           }
         },
@@ -1112,1015 +1112,28 @@
             "language_detection_accuracy": 0.0,
             "timing_ms": {
               "load": {
-                "mean": 5.0,
-                "median": 5.0,
-                "p90": 5.0,
-                "max": 5.0
-              },
-              "preprocess": {
-                "mean": 106.0,
-                "median": 106.0,
-                "p90": 106.0,
-                "max": 106.0
-              },
-              "ocr": {
-                "mean": 421.0,
-                "median": 421.0,
-                "p90": 421.0,
-                "max": 421.0
-              },
-              "parse": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 13.0,
-                "max": 13.0
-              },
-              "categorize": {
-                "mean": 1.0,
-                "median": 1.0,
-                "p90": 1.0,
-                "max": 1.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 548.0,
-                "median": 548.0,
-                "p90": 548.0,
-                "max": 548.0
-              }
-            }
-          },
-          "en": {
-            "n": 1,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 1.0,
-            "total_accuracy": 1.0,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.0,
-            "review_precision": null,
-            "review_recall": null,
-            "review_required_rate": 0.0,
-            "items_precision": 1.0,
-            "items_recall": 1.0,
-            "items_f1": 1.0,
-            "items_amount_f1": 1.0,
-            "consistency": {
-              "match": 1
-            },
-            "status": {
-              "ok": 1
-            },
-            "language_detection_accuracy": 1.0,
-            "timing_ms": {
-              "load": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 13.0,
-                "max": 13.0
-              },
-              "preprocess": {
-                "mean": 99.0,
-                "median": 99.0,
-                "p90": 99.0,
-                "max": 99.0
-              },
-              "ocr": {
-                "mean": 274.0,
-                "median": 274.0,
-                "p90": 274.0,
-                "max": 274.0
-              },
-              "parse": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 13.0,
-                "max": 13.0
-              },
-              "categorize": {
-                "mean": 2.0,
-                "median": 2.0,
-                "p90": 2.0,
-                "max": 2.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 406.0,
-                "median": 406.0,
-                "p90": 406.0,
-                "max": 406.0
-              }
-            }
-          },
-          "mixed": {
-            "n": 2,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 0.5,
-            "total_accuracy": 1.0,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.1,
-            "review_precision": 0.5,
-            "review_recall": 1.0,
-            "review_required_rate": 0.5,
-            "items_precision": 0.0,
-            "items_recall": 0.0,
-            "items_f1": 0.0,
-            "items_amount_f1": 1.0,
-            "consistency": {
-              "match": 2
-            },
-            "status": {
-              "ok": 1,
-              "partial": 1
-            },
-            "language_detection_accuracy": 0.0,
-            "timing_ms": {
-              "load": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 15.0,
-                "max": 15.0
-              },
-              "preprocess": {
-                "mean": 96.0,
-                "median": 96.0,
-                "p90": 102.0,
-                "max": 102.0
-              },
-              "ocr": {
-                "mean": 600.5,
-                "median": 600.5,
-                "p90": 675.0,
-                "max": 675.0
-              },
-              "parse": {
-                "mean": 19.0,
-                "median": 19.0,
-                "p90": 22.0,
-                "max": 22.0
-              },
-              "categorize": {
-                "mean": 1.0,
-                "median": 1.0,
-                "p90": 1.0,
-                "max": 1.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 733.5,
-                "median": 733.5,
-                "p90": 814.0,
-                "max": 814.0
-              }
-            }
-          }
-        },
-        "by_noise": {
-          "real": {
-            "n": 4,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 0.75,
-            "total_accuracy": 1.0,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.05,
-            "review_precision": 0.25,
-            "review_recall": 1.0,
-            "review_required_rate": 0.5,
-            "items_precision": 0.1333,
-            "items_recall": 0.1176,
-            "items_f1": 0.125,
-            "items_amount_f1": 0.9375,
-            "consistency": {
-              "match": 3,
-              "mismatch": 1
-            },
-            "status": {
-              "ok": 3,
-              "partial": 1
-            },
-            "language_detection_accuracy": 0.25,
-            "timing_ms": {
-              "load": {
-                "mean": 11.0,
-                "median": 12.0,
-                "p90": 15.0,
-                "max": 15.0
-              },
-              "preprocess": {
-                "mean": 99.2,
-                "median": 100.5,
-                "p90": 106.0,
-                "max": 106.0
-              },
-              "ocr": {
-                "mean": 474.0,
-                "median": 473.5,
-                "p90": 675.0,
-                "max": 675.0
-              },
-              "parse": {
-                "mean": 16.0,
-                "median": 14.5,
-                "p90": 22.0,
-                "max": 22.0
-              },
-              "categorize": {
-                "mean": 1.2,
-                "median": 1.0,
-                "p90": 2.0,
-                "max": 2.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 605.2,
-                "median": 600.5,
-                "p90": 814.0,
-                "max": 814.0
-              }
-            }
-          }
-        }
-      },
-      "synthetic": {
-        "overall": {
-          "n": 18,
-          "merchant_accuracy": 0.6667,
-          "date_accuracy": 0.7222,
-          "total_accuracy": 0.5,
-          "currency_accuracy": 0.9444,
-          "category_accuracy": 0.8333,
-          "field_correction_rate": 0.2667,
-          "review_precision": 0.5882,
-          "review_recall": 0.8333,
-          "review_required_rate": 0.5,
-          "items_precision": 0.8387,
-          "items_recall": 0.3881,
-          "items_f1": 0.5306,
-          "items_amount_f1": 0.5714,
-          "consistency": {
-            "match": 7,
-            "no_items": 9,
-            "mismatch": 2
-          },
-          "status": {
-            "ok": 12,
-            "partial": 6
-          },
-          "language_detection_accuracy": 0.3333,
-          "timing_ms": {
-            "load": {
-              "mean": 11.5,
-              "median": 10.5,
-              "p90": 15.0,
-              "max": 17.0
-            },
-            "preprocess": {
-              "mean": 89.7,
-              "median": 88.5,
-              "p90": 95.0,
-              "max": 110.0
-            },
-            "ocr": {
-              "mean": 360.6,
-              "median": 352.0,
-              "p90": 434.0,
-              "max": 642.0
-            },
-            "parse": {
-              "mean": 13.3,
-              "median": 13.0,
-              "p90": 17.0,
-              "max": 17.0
-            },
-            "categorize": {
-              "mean": 1.1,
-              "median": 1.0,
-              "p90": 2.0,
-              "max": 3.0
-            },
-            "consistency": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "duplicates": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "total": {
-              "mean": 478.1,
-              "median": 464.0,
-              "p90": 553.0,
-              "max": 744.0
-            }
-          }
-        },
-        "by_language": {
-          "ar": {
-            "n": 6,
-            "merchant_accuracy": 0.0,
-            "date_accuracy": 0.1667,
-            "total_accuracy": 0.1667,
-            "currency_accuracy": 0.8333,
-            "category_accuracy": 0.5,
-            "field_correction_rate": 0.6667,
-            "review_precision": 0.7037,
-            "review_recall": 0.95,
-            "review_required_rate": 1.0,
-            "items_precision": 0.0,
-            "items_recall": 0.0,
-            "items_f1": 0.0,
-            "items_amount_f1": 0.0,
-            "consistency": {
-              "no_items": 5,
-              "mismatch": 1
-            },
-            "status": {
-              "partial": 6
-            },
-            "language_detection_accuracy": 0.0,
-            "timing_ms": {
-              "load": {
-                "mean": 10.5,
-                "median": 10.0,
-                "p90": 12.0,
-                "max": 13.0
-              },
-              "preprocess": {
-                "mean": 86.0,
-                "median": 85.5,
-                "p90": 88.0,
-                "max": 92.0
-              },
-              "ocr": {
-                "mean": 285.0,
-                "median": 295.5,
-                "p90": 335.0,
-                "max": 341.0
-              },
-              "parse": {
-                "mean": 14.7,
-                "median": 15.0,
-                "p90": 17.0,
-                "max": 17.0
-              },
-              "categorize": {
-                "mean": 2.3,
-                "median": 2.0,
-                "p90": 3.0,
-                "max": 3.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 400.0,
-                "median": 408.0,
-                "p90": 447.0,
-                "max": 452.0
-              }
-            }
-          },
-          "en": {
-            "n": 6,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 1.0,
-            "total_accuracy": 0.8333,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.0333,
-            "review_precision": 0.0,
-            "review_recall": 0.0,
-            "review_required_rate": 0.3333,
-            "items_precision": 1.0,
-            "items_recall": 0.75,
-            "items_f1": 0.8571,
-            "items_amount_f1": 0.8571,
-            "consistency": {
-              "match": 5,
-              "no_items": 1
-            },
-            "status": {
-              "ok": 6
-            },
-            "language_detection_accuracy": 1.0,
-            "timing_ms": {
-              "load": {
-                "mean": 11.8,
-                "median": 10.5,
-                "p90": 16.0,
-                "max": 17.0
-              },
-              "preprocess": {
-                "mean": 90.0,
-                "median": 91.0,
-                "p90": 95.0,
-                "max": 98.0
-              },
-              "ocr": {
-                "mean": 431.3,
-                "median": 396.0,
-                "p90": 434.0,
-                "max": 642.0
-              },
-              "parse": {
-                "mean": 12.8,
-                "median": 12.5,
-                "p90": 14.0,
-                "max": 17.0
-              },
-              "categorize": {
-                "mean": 0.7,
-                "median": 1.0,
-                "p90": 1.0,
-                "max": 1.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 549.0,
-                "median": 520.5,
-                "p90": 553.0,
-                "max": 744.0
-              }
-            }
-          },
-          "mixed": {
-            "n": 6,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 1.0,
-            "total_accuracy": 0.5,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.1,
-            "review_precision": 0.25,
-            "review_recall": 0.3333,
-            "review_required_rate": 0.1667,
-            "items_precision": 0.7273,
-            "items_recall": 0.3636,
-            "items_f1": 0.4848,
-            "items_amount_f1": 0.6061,
-            "consistency": {
-              "no_items": 3,
-              "match": 2,
-              "mismatch": 1
-            },
-            "status": {
-              "ok": 6
-            },
-            "language_detection_accuracy": 0.0,
-            "timing_ms": {
-              "load": {
-                "mean": 12.2,
-                "median": 12.0,
-                "p90": 15.0,
-                "max": 15.0
-              },
-              "preprocess": {
-                "mean": 93.2,
-                "median": 90.5,
-                "p90": 93.0,
-                "max": 110.0
-              },
-              "ocr": {
-                "mean": 365.5,
-                "median": 380.5,
-                "p90": 419.0,
-                "max": 484.0
-              },
-              "parse": {
-                "mean": 12.5,
-                "median": 13.0,
-                "p90": 14.0,
-                "max": 14.0
-              },
-              "categorize": {
-                "mean": 0.2,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 1.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 485.2,
-                "median": 495.0,
-                "p90": 534.0,
-                "max": 623.0
-              }
-            }
-          }
-        },
-        "by_noise": {
-          "clean": {
-            "n": 6,
-            "merchant_accuracy": 0.6667,
-            "date_accuracy": 0.6667,
-            "total_accuracy": 0.6667,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 0.6667,
-            "field_correction_rate": 0.2667,
-            "review_precision": 0.5385,
-            "review_recall": 0.875,
-            "review_required_rate": 0.5,
-            "items_precision": 0.9231,
-            "items_recall": 0.4444,
-            "items_f1": 0.6,
-            "items_amount_f1": 0.65,
-            "consistency": {
-              "match": 3,
-              "no_items": 3
-            },
-            "status": {
-              "ok": 4,
-              "partial": 2
-            },
-            "language_detection_accuracy": 0.3333,
-            "timing_ms": {
-              "load": {
-                "mean": 9.2,
-                "median": 9.5,
-                "p90": 10.0,
-                "max": 10.0
-              },
-              "preprocess": {
-                "mean": 86.0,
-                "median": 87.5,
-                "p90": 89.0,
-                "max": 92.0
-              },
-              "ocr": {
-                "mean": 428.2,
-                "median": 408.5,
-                "p90": 434.0,
-                "max": 642.0
-              },
-              "parse": {
-                "mean": 14.5,
-                "median": 13.5,
-                "p90": 17.0,
-                "max": 17.0
-              },
-              "categorize": {
-                "mean": 1.2,
-                "median": 1.0,
-                "p90": 2.0,
-                "max": 3.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 540.7,
-                "median": 524.0,
-                "p90": 553.0,
-                "max": 744.0
-              }
-            }
-          },
-          "medium": {
-            "n": 6,
-            "merchant_accuracy": 0.6667,
-            "date_accuracy": 0.8333,
-            "total_accuracy": 0.6667,
-            "currency_accuracy": 0.8333,
-            "category_accuracy": 0.8333,
-            "field_correction_rate": 0.2333,
-            "review_precision": 0.75,
-            "review_recall": 0.8571,
-            "review_required_rate": 0.5,
-            "items_precision": 0.6667,
-            "items_recall": 0.2222,
-            "items_f1": 0.3333,
-            "items_amount_f1": 0.3333,
-            "consistency": {
-              "match": 2,
-              "no_items": 3,
-              "mismatch": 1
-            },
-            "status": {
-              "ok": 4,
-              "partial": 2
-            },
-            "language_detection_accuracy": 0.3333,
-            "timing_ms": {
-              "load": {
-                "mean": 10.7,
-                "median": 10.5,
-                "p90": 12.0,
-                "max": 12.0
-              },
-              "preprocess": {
-                "mean": 90.8,
-                "median": 86.5,
-                "p90": 93.0,
-                "max": 110.0
-              },
-              "ocr": {
-                "mean": 361.2,
-                "median": 348.5,
-                "p90": 395.0,
-                "max": 484.0
-              },
-              "parse": {
-                "mean": 13.3,
-                "median": 13.5,
-                "p90": 14.0,
-                "max": 16.0
-              },
-              "categorize": {
-                "mean": 1.2,
-                "median": 1.0,
-                "p90": 2.0,
-                "max": 3.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 478.5,
-                "median": 463.0,
-                "p90": 506.0,
-                "max": 623.0
-              }
-            }
-          },
-          "heavy": {
-            "n": 6,
-            "merchant_accuracy": 0.6667,
-            "date_accuracy": 0.6667,
-            "total_accuracy": 0.1667,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.3,
-            "review_precision": 0.5385,
-            "review_recall": 0.7778,
-            "review_required_rate": 0.5,
-            "items_precision": 0.8333,
-            "items_recall": 0.4545,
-            "items_f1": 0.5882,
-            "items_amount_f1": 0.6471,
-            "consistency": {
-              "no_items": 3,
-              "match": 2,
-              "mismatch": 1
-            },
-            "status": {
-              "ok": 4,
-              "partial": 2
-            },
-            "language_detection_accuracy": 0.3333,
-            "timing_ms": {
-              "load": {
-                "mean": 14.7,
-                "median": 15.0,
-                "p90": 16.0,
-                "max": 17.0
-              },
-              "preprocess": {
-                "mean": 92.3,
-                "median": 92.5,
-                "p90": 95.0,
-                "max": 98.0
-              },
-              "ocr": {
-                "mean": 292.5,
-                "median": 264.5,
-                "p90": 386.0,
-                "max": 397.0
-              },
-              "parse": {
-                "mean": 12.2,
-                "median": 11.5,
-                "p90": 14.0,
-                "max": 17.0
-              },
-              "categorize": {
-                "mean": 0.8,
-                "median": 0.5,
-                "p90": 2.0,
-                "max": 2.0
-              },
-              "consistency": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "duplicates": {
-                "mean": 0.0,
-                "median": 0.0,
-                "p90": 0.0,
-                "max": 0.0
-              },
-              "total": {
-                "mean": 415.0,
-                "median": 382.0,
-                "p90": 520.0,
-                "max": 521.0
-              }
-            }
-          }
-        }
-      },
-      "all": {
-        "overall": {
-          "n": 22,
-          "merchant_accuracy": 0.7273,
-          "date_accuracy": 0.7273,
-          "total_accuracy": 0.5909,
-          "currency_accuracy": 0.9545,
-          "category_accuracy": 0.8636,
-          "field_correction_rate": 0.2273,
-          "review_precision": 0.5526,
-          "review_recall": 0.84,
-          "review_required_rate": 0.5,
-          "items_precision": 0.6087,
-          "items_recall": 0.3333,
-          "items_f1": 0.4308,
-          "items_amount_f1": 0.6615,
-          "consistency": {
-            "match": 10,
-            "no_items": 9,
-            "mismatch": 3
-          },
-          "status": {
-            "ok": 15,
-            "partial": 7
-          },
-          "language_detection_accuracy": 0.3182,
-          "timing_ms": {
-            "load": {
-              "mean": 11.4,
-              "median": 11.0,
-              "p90": 15.0,
-              "max": 17.0
-            },
-            "preprocess": {
-              "mean": 91.5,
-              "median": 89.5,
-              "p90": 102.0,
-              "max": 110.0
-            },
-            "ocr": {
-              "mean": 381.2,
-              "median": 374.5,
-              "p90": 526.0,
-              "max": 675.0
-            },
-            "parse": {
-              "mean": 13.8,
-              "median": 13.0,
-              "p90": 17.0,
-              "max": 22.0
-            },
-            "categorize": {
-              "mean": 1.1,
-              "median": 1.0,
-              "p90": 2.0,
-              "max": 3.0
-            },
-            "consistency": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "duplicates": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "total": {
-              "mean": 501.2,
-              "median": 491.0,
-              "p90": 653.0,
-              "max": 814.0
-            }
-          }
-        }
-      }
-    },
-    "paddleocr+tesseract": {
-      "real": {
-        "overall": {
-          "n": 4,
-          "merchant_accuracy": 1.0,
-          "date_accuracy": 1.0,
-          "total_accuracy": 1.0,
-          "currency_accuracy": 1.0,
-          "category_accuracy": 1.0,
-          "field_correction_rate": 0.0,
-          "review_precision": 0.0,
-          "review_recall": null,
-          "review_required_rate": 0.25,
-          "items_precision": 0.1765,
-          "items_recall": 0.1765,
-          "items_f1": 0.1765,
-          "items_amount_f1": 1.0,
-          "consistency": {
-            "match": 3,
-            "mismatch": 1
-          },
-          "status": {
-            "ok": 4
-          },
-          "language_detection_accuracy": 0.25,
-          "timing_ms": {
-            "load": {
-              "mean": 10.5,
-              "median": 11.0,
-              "p90": 16.0,
-              "max": 16.0
-            },
-            "preprocess": {
-              "mean": 100.0,
-              "median": 100.5,
-              "p90": 107.0,
-              "max": 107.0
-            },
-            "ocr": {
-              "mean": 2396.8,
-              "median": 2853.0,
-              "p90": 3492.0,
-              "max": 3492.0
-            },
-            "parse": {
-              "mean": 16.0,
-              "median": 15.0,
-              "p90": 22.0,
-              "max": 22.0
-            },
-            "categorize": {
-              "mean": 1.2,
-              "median": 1.0,
-              "p90": 2.0,
-              "max": 2.0
-            },
-            "consistency": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "duplicates": {
-              "mean": 0.0,
-              "median": 0.0,
-              "p90": 0.0,
-              "max": 0.0
-            },
-            "total": {
-              "mean": 2527.8,
-              "median": 2981.0,
-              "p90": 3626.0,
-              "max": 3626.0
-            }
-          }
-        },
-        "by_language": {
-          "ar": {
-            "n": 1,
-            "merchant_accuracy": 1.0,
-            "date_accuracy": 1.0,
-            "total_accuracy": 1.0,
-            "currency_accuracy": 1.0,
-            "category_accuracy": 1.0,
-            "field_correction_rate": 0.0,
-            "review_precision": 0.0,
-            "review_recall": null,
-            "review_required_rate": 1.0,
-            "items_precision": 0.6667,
-            "items_recall": 0.6667,
-            "items_f1": 0.6667,
-            "items_amount_f1": 1.0,
-            "consistency": {
-              "mismatch": 1
-            },
-            "status": {
-              "ok": 1
-            },
-            "language_detection_accuracy": 0.0,
-            "timing_ms": {
-              "load": {
                 "mean": 4.0,
                 "median": 4.0,
                 "p90": 4.0,
                 "max": 4.0
               },
               "preprocess": {
-                "mean": 107.0,
-                "median": 107.0,
-                "p90": 107.0,
-                "max": 107.0
+                "mean": 111.0,
+                "median": 111.0,
+                "p90": 111.0,
+                "max": 111.0
               },
               "ocr": {
-                "mean": 2760.0,
-                "median": 2760.0,
-                "p90": 2760.0,
-                "max": 2760.0
+                "mean": 428.0,
+                "median": 428.0,
+                "p90": 428.0,
+                "max": 428.0
               },
               "parse": {
-                "mean": 12.0,
-                "median": 12.0,
-                "p90": 12.0,
-                "max": 12.0
+                "mean": 14.0,
+                "median": 14.0,
+                "p90": 14.0,
+                "max": 14.0
               },
               "categorize": {
                 "mean": 1.0,
@@ -2141,10 +1154,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2886.0,
-                "median": 2886.0,
-                "p90": 2886.0,
-                "max": 2886.0
+                "mean": 559.0,
+                "median": 559.0,
+                "p90": 559.0,
+                "max": 559.0
               }
             }
           },
@@ -2184,16 +1197,16 @@
                 "max": 105.0
               },
               "ocr": {
-                "mean": 389.0,
-                "median": 389.0,
-                "p90": 389.0,
-                "max": 389.0
+                "mean": 278.0,
+                "median": 278.0,
+                "p90": 278.0,
+                "max": 278.0
               },
               "parse": {
-                "mean": 13.0,
-                "median": 13.0,
-                "p90": 13.0,
-                "max": 13.0
+                "mean": 14.0,
+                "median": 14.0,
+                "p90": 14.0,
+                "max": 14.0
               },
               "categorize": {
                 "mean": 2.0,
@@ -2214,10 +1227,997 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 523.0,
-                "median": 523.0,
-                "p90": 523.0,
-                "max": 523.0
+                "mean": 413.0,
+                "median": 413.0,
+                "p90": 413.0,
+                "max": 413.0
+              }
+            }
+          },
+          "mixed": {
+            "n": 2,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 0.5,
+            "total_accuracy": 1.0,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.1,
+            "review_precision": 0.5,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
+            "items_precision": 0.0,
+            "items_recall": 0.0,
+            "items_f1": 0.0,
+            "items_amount_f1": 1.0,
+            "consistency": {
+              "match": 2
+            },
+            "status": {
+              "ok": 1,
+              "partial": 1
+            },
+            "language_detection_accuracy": 0.0,
+            "timing_ms": {
+              "load": {
+                "mean": 13.0,
+                "median": 13.0,
+                "p90": 16.0,
+                "max": 16.0
+              },
+              "preprocess": {
+                "mean": 94.5,
+                "median": 94.5,
+                "p90": 95.0,
+                "max": 95.0
+              },
+              "ocr": {
+                "mean": 598.5,
+                "median": 598.5,
+                "p90": 678.0,
+                "max": 678.0
+              },
+              "parse": {
+                "mean": 26.5,
+                "median": 26.5,
+                "p90": 36.0,
+                "max": 36.0
+              },
+              "categorize": {
+                "mean": 1.0,
+                "median": 1.0,
+                "p90": 1.0,
+                "max": 1.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 737.5,
+                "median": 737.5,
+                "p90": 824.0,
+                "max": 824.0
+              }
+            }
+          }
+        },
+        "by_noise": {
+          "real": {
+            "n": 4,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 0.75,
+            "total_accuracy": 1.0,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.05,
+            "review_precision": 0.25,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
+            "items_precision": 0.1333,
+            "items_recall": 0.1176,
+            "items_f1": 0.125,
+            "items_amount_f1": 0.9375,
+            "consistency": {
+              "match": 3,
+              "mismatch": 1
+            },
+            "status": {
+              "ok": 3,
+              "partial": 1
+            },
+            "language_detection_accuracy": 0.25,
+            "timing_ms": {
+              "load": {
+                "mean": 10.2,
+                "median": 10.5,
+                "p90": 16.0,
+                "max": 16.0
+              },
+              "preprocess": {
+                "mean": 101.2,
+                "median": 100.0,
+                "p90": 111.0,
+                "max": 111.0
+              },
+              "ocr": {
+                "mean": 475.8,
+                "median": 473.5,
+                "p90": 678.0,
+                "max": 678.0
+              },
+              "parse": {
+                "mean": 20.2,
+                "median": 15.5,
+                "p90": 36.0,
+                "max": 36.0
+              },
+              "categorize": {
+                "mean": 1.2,
+                "median": 1.0,
+                "p90": 2.0,
+                "max": 2.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 611.8,
+                "median": 605.0,
+                "p90": 824.0,
+                "max": 824.0
+              }
+            }
+          }
+        }
+      },
+      "synthetic": {
+        "overall": {
+          "n": 18,
+          "merchant_accuracy": 0.6667,
+          "date_accuracy": 0.7222,
+          "total_accuracy": 0.5,
+          "currency_accuracy": 0.9444,
+          "category_accuracy": 0.8333,
+          "field_correction_rate": 0.2667,
+          "review_precision": 0.6111,
+          "review_recall": 0.9167,
+          "review_required_rate": 0.5556,
+          "items_precision": 0.8387,
+          "items_recall": 0.3881,
+          "items_f1": 0.5306,
+          "items_amount_f1": 0.5714,
+          "consistency": {
+            "match": 7,
+            "no_items": 9,
+            "mismatch": 2
+          },
+          "status": {
+            "ok": 12,
+            "partial": 6
+          },
+          "language_detection_accuracy": 0.3333,
+          "timing_ms": {
+            "load": {
+              "mean": 12.1,
+              "median": 11.0,
+              "p90": 16.0,
+              "max": 19.0
+            },
+            "preprocess": {
+              "mean": 92.7,
+              "median": 93.5,
+              "p90": 101.0,
+              "max": 104.0
+            },
+            "ocr": {
+              "mean": 364.9,
+              "median": 361.0,
+              "p90": 432.0,
+              "max": 686.0
+            },
+            "parse": {
+              "mean": 14.2,
+              "median": 14.0,
+              "p90": 16.0,
+              "max": 23.0
+            },
+            "categorize": {
+              "mean": 1.2,
+              "median": 1.0,
+              "p90": 2.0,
+              "max": 4.0
+            },
+            "consistency": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "duplicates": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "total": {
+              "mean": 487.1,
+              "median": 478.0,
+              "p90": 547.0,
+              "max": 794.0
+            }
+          }
+        },
+        "by_language": {
+          "ar": {
+            "n": 6,
+            "merchant_accuracy": 0.0,
+            "date_accuracy": 0.1667,
+            "total_accuracy": 0.1667,
+            "currency_accuracy": 0.8333,
+            "category_accuracy": 0.5,
+            "field_correction_rate": 0.6667,
+            "review_precision": 0.7143,
+            "review_recall": 1.0,
+            "review_required_rate": 1.0,
+            "items_precision": 0.0,
+            "items_recall": 0.0,
+            "items_f1": 0.0,
+            "items_amount_f1": 0.0,
+            "consistency": {
+              "no_items": 5,
+              "mismatch": 1
+            },
+            "status": {
+              "partial": 6
+            },
+            "language_detection_accuracy": 0.0,
+            "timing_ms": {
+              "load": {
+                "mean": 11.8,
+                "median": 10.5,
+                "p90": 12.0,
+                "max": 18.0
+              },
+              "preprocess": {
+                "mean": 91.5,
+                "median": 90.0,
+                "p90": 102.0,
+                "max": 104.0
+              },
+              "ocr": {
+                "mean": 284.8,
+                "median": 297.0,
+                "p90": 317.0,
+                "max": 350.0
+              },
+              "parse": {
+                "mean": 15.0,
+                "median": 15.0,
+                "p90": 16.0,
+                "max": 18.0
+              },
+              "categorize": {
+                "mean": 2.5,
+                "median": 2.0,
+                "p90": 3.0,
+                "max": 4.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 407.3,
+                "median": 409.0,
+                "p90": 446.0,
+                "max": 467.0
+              }
+            }
+          },
+          "en": {
+            "n": 6,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 1.0,
+            "total_accuracy": 0.8333,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.0333,
+            "review_precision": 0.25,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
+            "items_precision": 1.0,
+            "items_recall": 0.75,
+            "items_f1": 0.8571,
+            "items_amount_f1": 0.8571,
+            "consistency": {
+              "match": 5,
+              "no_items": 1
+            },
+            "status": {
+              "ok": 6
+            },
+            "language_detection_accuracy": 1.0,
+            "timing_ms": {
+              "load": {
+                "mean": 12.5,
+                "median": 11.0,
+                "p90": 16.0,
+                "max": 19.0
+              },
+              "preprocess": {
+                "mean": 94.3,
+                "median": 98.0,
+                "p90": 99.0,
+                "max": 101.0
+              },
+              "ocr": {
+                "mean": 440.5,
+                "median": 407.5,
+                "p90": 416.0,
+                "max": 686.0
+              },
+              "parse": {
+                "mean": 13.5,
+                "median": 13.5,
+                "p90": 15.0,
+                "max": 16.0
+              },
+              "categorize": {
+                "mean": 0.7,
+                "median": 1.0,
+                "p90": 1.0,
+                "max": 1.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 563.7,
+                "median": 527.5,
+                "p90": 546.0,
+                "max": 794.0
+              }
+            }
+          },
+          "mixed": {
+            "n": 6,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 1.0,
+            "total_accuracy": 0.5,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.1,
+            "review_precision": 0.25,
+            "review_recall": 0.3333,
+            "review_required_rate": 0.1667,
+            "items_precision": 0.7273,
+            "items_recall": 0.3636,
+            "items_f1": 0.4848,
+            "items_amount_f1": 0.6061,
+            "consistency": {
+              "no_items": 3,
+              "match": 2,
+              "mismatch": 1
+            },
+            "status": {
+              "ok": 6
+            },
+            "language_detection_accuracy": 0.0,
+            "timing_ms": {
+              "load": {
+                "mean": 12.0,
+                "median": 12.0,
+                "p90": 13.0,
+                "max": 15.0
+              },
+              "preprocess": {
+                "mean": 92.3,
+                "median": 92.0,
+                "p90": 97.0,
+                "max": 98.0
+              },
+              "ocr": {
+                "mean": 369.5,
+                "median": 382.5,
+                "p90": 432.0,
+                "max": 484.0
+              },
+              "parse": {
+                "mean": 14.2,
+                "median": 13.0,
+                "p90": 14.0,
+                "max": 23.0
+              },
+              "categorize": {
+                "mean": 0.3,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 2.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 490.3,
+                "median": 495.5,
+                "p90": 547.0,
+                "max": 622.0
+              }
+            }
+          }
+        },
+        "by_noise": {
+          "clean": {
+            "n": 6,
+            "merchant_accuracy": 0.6667,
+            "date_accuracy": 0.6667,
+            "total_accuracy": 0.6667,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 0.6667,
+            "field_correction_rate": 0.2667,
+            "review_precision": 0.5385,
+            "review_recall": 0.875,
+            "review_required_rate": 0.5,
+            "items_precision": 0.9231,
+            "items_recall": 0.4444,
+            "items_f1": 0.6,
+            "items_amount_f1": 0.65,
+            "consistency": {
+              "match": 3,
+              "no_items": 3
+            },
+            "status": {
+              "ok": 4,
+              "partial": 2
+            },
+            "language_detection_accuracy": 0.3333,
+            "timing_ms": {
+              "load": {
+                "mean": 9.7,
+                "median": 10.0,
+                "p90": 10.0,
+                "max": 10.0
+              },
+              "preprocess": {
+                "mean": 87.8,
+                "median": 86.0,
+                "p90": 90.0,
+                "max": 101.0
+              },
+              "ocr": {
+                "mean": 432.3,
+                "median": 404.5,
+                "p90": 432.0,
+                "max": 686.0
+              },
+              "parse": {
+                "mean": 14.3,
+                "median": 14.0,
+                "p90": 16.0,
+                "max": 16.0
+              },
+              "categorize": {
+                "mean": 1.2,
+                "median": 1.0,
+                "p90": 2.0,
+                "max": 3.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 547.0,
+                "median": 524.0,
+                "p90": 547.0,
+                "max": 794.0
+              }
+            }
+          },
+          "medium": {
+            "n": 6,
+            "merchant_accuracy": 0.6667,
+            "date_accuracy": 0.8333,
+            "total_accuracy": 0.6667,
+            "currency_accuracy": 0.8333,
+            "category_accuracy": 0.8333,
+            "field_correction_rate": 0.2333,
+            "review_precision": 0.7778,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
+            "items_precision": 0.6667,
+            "items_recall": 0.2222,
+            "items_f1": 0.3333,
+            "items_amount_f1": 0.3333,
+            "consistency": {
+              "match": 2,
+              "no_items": 3,
+              "mismatch": 1
+            },
+            "status": {
+              "ok": 4,
+              "partial": 2
+            },
+            "language_detection_accuracy": 0.3333,
+            "timing_ms": {
+              "load": {
+                "mean": 11.2,
+                "median": 11.0,
+                "p90": 11.0,
+                "max": 13.0
+              },
+              "preprocess": {
+                "mean": 93.3,
+                "median": 94.0,
+                "p90": 99.0,
+                "max": 104.0
+              },
+              "ocr": {
+                "mean": 366.7,
+                "median": 355.5,
+                "p90": 411.0,
+                "max": 484.0
+              },
+              "parse": {
+                "mean": 15.3,
+                "median": 14.0,
+                "p90": 16.0,
+                "max": 23.0
+              },
+              "categorize": {
+                "mean": 1.5,
+                "median": 1.5,
+                "p90": 2.0,
+                "max": 4.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 489.3,
+                "median": 476.0,
+                "p90": 524.0,
+                "max": 622.0
+              }
+            }
+          },
+          "heavy": {
+            "n": 6,
+            "merchant_accuracy": 0.6667,
+            "date_accuracy": 0.6667,
+            "total_accuracy": 0.1667,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.3,
+            "review_precision": 0.5714,
+            "review_recall": 0.8889,
+            "review_required_rate": 0.6667,
+            "items_precision": 0.8333,
+            "items_recall": 0.4545,
+            "items_f1": 0.5882,
+            "items_amount_f1": 0.6471,
+            "consistency": {
+              "no_items": 3,
+              "match": 2,
+              "mismatch": 1
+            },
+            "status": {
+              "ok": 4,
+              "partial": 2
+            },
+            "language_detection_accuracy": 0.3333,
+            "timing_ms": {
+              "load": {
+                "mean": 15.5,
+                "median": 15.5,
+                "p90": 18.0,
+                "max": 19.0
+              },
+              "preprocess": {
+                "mean": 97.0,
+                "median": 97.0,
+                "p90": 99.0,
+                "max": 102.0
+              },
+              "ocr": {
+                "mean": 295.8,
+                "median": 268.0,
+                "p90": 387.0,
+                "max": 404.0
+              },
+              "parse": {
+                "mean": 13.0,
+                "median": 12.0,
+                "p90": 15.0,
+                "max": 18.0
+              },
+              "categorize": {
+                "mean": 0.8,
+                "median": 0.5,
+                "p90": 2.0,
+                "max": 2.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 425.0,
+                "median": 391.0,
+                "p90": 524.0,
+                "max": 531.0
+              }
+            }
+          }
+        }
+      },
+      "all": {
+        "overall": {
+          "n": 22,
+          "merchant_accuracy": 0.7273,
+          "date_accuracy": 0.7273,
+          "total_accuracy": 0.5909,
+          "currency_accuracy": 0.9545,
+          "category_accuracy": 0.8636,
+          "field_correction_rate": 0.2273,
+          "review_precision": 0.575,
+          "review_recall": 0.92,
+          "review_required_rate": 0.5455,
+          "items_precision": 0.6087,
+          "items_recall": 0.3333,
+          "items_f1": 0.4308,
+          "items_amount_f1": 0.6615,
+          "consistency": {
+            "match": 10,
+            "no_items": 9,
+            "mismatch": 3
+          },
+          "status": {
+            "ok": 15,
+            "partial": 7
+          },
+          "language_detection_accuracy": 0.3182,
+          "timing_ms": {
+            "load": {
+              "mean": 11.8,
+              "median": 11.0,
+              "p90": 16.0,
+              "max": 19.0
+            },
+            "preprocess": {
+              "mean": 94.3,
+              "median": 94.5,
+              "p90": 104.0,
+              "max": 111.0
+            },
+            "ocr": {
+              "mean": 385.1,
+              "median": 379.5,
+              "p90": 519.0,
+              "max": 686.0
+            },
+            "parse": {
+              "mean": 15.3,
+              "median": 14.0,
+              "p90": 18.0,
+              "max": 36.0
+            },
+            "categorize": {
+              "mean": 1.2,
+              "median": 1.0,
+              "p90": 2.0,
+              "max": 4.0
+            },
+            "consistency": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "duplicates": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "total": {
+              "mean": 509.8,
+              "median": 495.5,
+              "p90": 651.0,
+              "max": 824.0
+            }
+          }
+        }
+      }
+    },
+    "paddleocr+tesseract": {
+      "real": {
+        "overall": {
+          "n": 4,
+          "merchant_accuracy": 1.0,
+          "date_accuracy": 1.0,
+          "total_accuracy": 1.0,
+          "currency_accuracy": 1.0,
+          "category_accuracy": 1.0,
+          "field_correction_rate": 0.0,
+          "review_precision": 0.0,
+          "review_recall": null,
+          "review_required_rate": 0.25,
+          "items_precision": 0.1765,
+          "items_recall": 0.1765,
+          "items_f1": 0.1765,
+          "items_amount_f1": 1.0,
+          "consistency": {
+            "match": 3,
+            "mismatch": 1
+          },
+          "status": {
+            "ok": 4
+          },
+          "language_detection_accuracy": 0.25,
+          "timing_ms": {
+            "load": {
+              "mean": 36.8,
+              "median": 37.0,
+              "p90": 57.0,
+              "max": 57.0
+            },
+            "preprocess": {
+              "mean": 281.5,
+              "median": 281.0,
+              "p90": 340.0,
+              "max": 340.0
+            },
+            "ocr": {
+              "mean": 3130.5,
+              "median": 3508.5,
+              "p90": 4693.0,
+              "max": 4693.0
+            },
+            "parse": {
+              "mean": 62.8,
+              "median": 51.0,
+              "p90": 108.0,
+              "max": 108.0
+            },
+            "categorize": {
+              "mean": 5.8,
+              "median": 5.0,
+              "p90": 9.0,
+              "max": 9.0
+            },
+            "consistency": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "duplicates": {
+              "mean": 0.0,
+              "median": 0.0,
+              "p90": 0.0,
+              "max": 0.0
+            },
+            "total": {
+              "mean": 3529.0,
+              "median": 3860.5,
+              "p90": 5139.0,
+              "max": 5139.0
+            }
+          }
+        },
+        "by_language": {
+          "ar": {
+            "n": 1,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 1.0,
+            "total_accuracy": 1.0,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.0,
+            "review_precision": 0.0,
+            "review_recall": null,
+            "review_required_rate": 1.0,
+            "items_precision": 0.6667,
+            "items_recall": 0.6667,
+            "items_f1": 0.6667,
+            "items_amount_f1": 1.0,
+            "consistency": {
+              "mismatch": 1
+            },
+            "status": {
+              "ok": 1
+            },
+            "language_detection_accuracy": 0.0,
+            "timing_ms": {
+              "load": {
+                "mean": 16.0,
+                "median": 16.0,
+                "p90": 16.0,
+                "max": 16.0
+              },
+              "preprocess": {
+                "mean": 277.0,
+                "median": 277.0,
+                "p90": 277.0,
+                "max": 277.0
+              },
+              "ocr": {
+                "mean": 3418.0,
+                "median": 3418.0,
+                "p90": 3418.0,
+                "max": 3418.0
+              },
+              "parse": {
+                "mean": 54.0,
+                "median": 54.0,
+                "p90": 54.0,
+                "max": 54.0
+              },
+              "categorize": {
+                "mean": 4.0,
+                "median": 4.0,
+                "p90": 4.0,
+                "max": 4.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 3773.0,
+                "median": 3773.0,
+                "p90": 3773.0,
+                "max": 3773.0
+              }
+            }
+          },
+          "en": {
+            "n": 1,
+            "merchant_accuracy": 1.0,
+            "date_accuracy": 1.0,
+            "total_accuracy": 1.0,
+            "currency_accuracy": 1.0,
+            "category_accuracy": 1.0,
+            "field_correction_rate": 0.0,
+            "review_precision": null,
+            "review_recall": null,
+            "review_required_rate": 0.0,
+            "items_precision": 1.0,
+            "items_recall": 1.0,
+            "items_f1": 1.0,
+            "items_amount_f1": 1.0,
+            "consistency": {
+              "match": 1
+            },
+            "status": {
+              "ok": 1
+            },
+            "language_detection_accuracy": 1.0,
+            "timing_ms": {
+              "load": {
+                "mean": 36.0,
+                "median": 36.0,
+                "p90": 36.0,
+                "max": 36.0
+              },
+              "preprocess": {
+                "mean": 340.0,
+                "median": 340.0,
+                "p90": 340.0,
+                "max": 340.0
+              },
+              "ocr": {
+                "mean": 812.0,
+                "median": 812.0,
+                "p90": 812.0,
+                "max": 812.0
+              },
+              "parse": {
+                "mean": 48.0,
+                "median": 48.0,
+                "p90": 48.0,
+                "max": 48.0
+              },
+              "categorize": {
+                "mean": 9.0,
+                "median": 9.0,
+                "p90": 9.0,
+                "max": 9.0
+              },
+              "consistency": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "duplicates": {
+                "mean": 0.0,
+                "median": 0.0,
+                "p90": 0.0,
+                "max": 0.0
+              },
+              "total": {
+                "mean": 1256.0,
+                "median": 1256.0,
+                "p90": 1256.0,
+                "max": 1256.0
               }
             }
           },
@@ -2245,34 +2245,34 @@
             "language_detection_accuracy": 0.0,
             "timing_ms": {
               "load": {
-                "mean": 13.5,
-                "median": 13.5,
-                "p90": 16.0,
-                "max": 16.0
+                "mean": 47.5,
+                "median": 47.5,
+                "p90": 57.0,
+                "max": 57.0
               },
               "preprocess": {
-                "mean": 94.0,
-                "median": 94.0,
-                "p90": 96.0,
-                "max": 96.0
+                "mean": 254.5,
+                "median": 254.5,
+                "p90": 285.0,
+                "max": 285.0
               },
               "ocr": {
-                "mean": 3219.0,
-                "median": 3219.0,
-                "p90": 3492.0,
-                "max": 3492.0
+                "mean": 4146.0,
+                "median": 4146.0,
+                "p90": 4693.0,
+                "max": 4693.0
               },
               "parse": {
-                "mean": 19.5,
-                "median": 19.5,
-                "p90": 22.0,
-                "max": 22.0
+                "mean": 74.5,
+                "median": 74.5,
+                "p90": 108.0,
+                "max": 108.0
               },
               "categorize": {
-                "mean": 1.0,
-                "median": 1.0,
-                "p90": 1.0,
-                "max": 1.0
+                "mean": 5.0,
+                "median": 5.0,
+                "p90": 5.0,
+                "max": 5.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2287,10 +2287,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 3351.0,
-                "median": 3351.0,
-                "p90": 3626.0,
-                "max": 3626.0
+                "mean": 4543.5,
+                "median": 4543.5,
+                "p90": 5139.0,
+                "max": 5139.0
               }
             }
           }
@@ -2321,34 +2321,34 @@
             "language_detection_accuracy": 0.25,
             "timing_ms": {
               "load": {
-                "mean": 10.5,
-                "median": 11.0,
-                "p90": 16.0,
-                "max": 16.0
+                "mean": 36.8,
+                "median": 37.0,
+                "p90": 57.0,
+                "max": 57.0
               },
               "preprocess": {
-                "mean": 100.0,
-                "median": 100.5,
-                "p90": 107.0,
-                "max": 107.0
+                "mean": 281.5,
+                "median": 281.0,
+                "p90": 340.0,
+                "max": 340.0
               },
               "ocr": {
-                "mean": 2396.8,
-                "median": 2853.0,
-                "p90": 3492.0,
-                "max": 3492.0
+                "mean": 3130.5,
+                "median": 3508.5,
+                "p90": 4693.0,
+                "max": 4693.0
               },
               "parse": {
-                "mean": 16.0,
-                "median": 15.0,
-                "p90": 22.0,
-                "max": 22.0
+                "mean": 62.8,
+                "median": 51.0,
+                "p90": 108.0,
+                "max": 108.0
               },
               "categorize": {
-                "mean": 1.2,
-                "median": 1.0,
-                "p90": 2.0,
-                "max": 2.0
+                "mean": 5.8,
+                "median": 5.0,
+                "p90": 9.0,
+                "max": 9.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2363,10 +2363,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2527.8,
-                "median": 2981.0,
-                "p90": 3626.0,
-                "max": 3626.0
+                "mean": 3529.0,
+                "median": 3860.5,
+                "p90": 5139.0,
+                "max": 5139.0
               }
             }
           }
@@ -2381,17 +2381,17 @@
           "currency_accuracy": 0.8889,
           "category_accuracy": 1.0,
           "field_correction_rate": 0.1889,
-          "review_precision": 0.4737,
-          "review_recall": 0.5294,
-          "review_required_rate": 0.5,
-          "items_precision": 0.5172,
+          "review_precision": 0.6296,
+          "review_recall": 1.0,
+          "review_required_rate": 0.6667,
+          "items_precision": 0.4839,
           "items_recall": 0.4478,
-          "items_f1": 0.48,
-          "items_amount_f1": 0.592,
+          "items_f1": 0.4651,
+          "items_amount_f1": 0.5736,
           "consistency": {
-            "match": 9,
-            "mismatch": 5,
-            "no_items": 4
+            "match": 7,
+            "mismatch": 8,
+            "no_items": 3
           },
           "status": {
             "ok": 14,
@@ -2400,33 +2400,33 @@
           "language_detection_accuracy": 0.3333,
           "timing_ms": {
             "load": {
-              "mean": 11.2,
-              "median": 10.0,
-              "p90": 14.0,
+              "mean": 12.1,
+              "median": 12.0,
+              "p90": 17.0,
               "max": 18.0
             },
             "preprocess": {
-              "mean": 88.8,
-              "median": 88.5,
-              "p90": 95.0,
-              "max": 99.0
+              "mean": 101.9,
+              "median": 95.0,
+              "p90": 107.0,
+              "max": 197.0
             },
             "ocr": {
-              "mean": 1482.7,
-              "median": 795.5,
-              "p90": 3277.0,
-              "max": 4671.0
+              "mean": 2022.1,
+              "median": 1646.0,
+              "p90": 4761.0,
+              "max": 7394.0
             },
             "parse": {
-              "mean": 13.5,
-              "median": 14.0,
-              "p90": 16.0,
-              "max": 17.0
+              "mean": 15.1,
+              "median": 15.0,
+              "p90": 18.0,
+              "max": 21.0
             },
             "categorize": {
-              "mean": 0.8,
+              "mean": 0.9,
               "median": 0.0,
-              "p90": 1.0,
+              "p90": 2.0,
               "max": 7.0
             },
             "consistency": {
@@ -2442,10 +2442,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 1600.2,
-              "median": 907.5,
-              "p90": 3397.0,
-              "max": 4789.0
+              "mean": 2155.6,
+              "median": 1771.5,
+              "p90": 4893.0,
+              "max": 7526.0
             }
           }
         },
@@ -2458,16 +2458,16 @@
             "currency_accuracy": 0.8333,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.4,
-            "review_precision": 0.5833,
-            "review_recall": 0.5833,
-            "review_required_rate": 0.8333,
+            "review_precision": 0.7059,
+            "review_recall": 1.0,
+            "review_required_rate": 1.0,
             "items_precision": 0.1379,
             "items_recall": 0.1905,
             "items_f1": 0.16,
             "items_amount_f1": 0.36,
             "consistency": {
-              "mismatch": 4,
-              "match": 2
+              "mismatch": 5,
+              "match": 1
             },
             "status": {
               "partial": 4,
@@ -2476,28 +2476,28 @@
             "language_detection_accuracy": 0.0,
             "timing_ms": {
               "load": {
-                "mean": 10.7,
-                "median": 10.0,
-                "p90": 12.0,
-                "max": 14.0
+                "mean": 11.7,
+                "median": 12.0,
+                "p90": 13.0,
+                "max": 13.0
               },
               "preprocess": {
-                "mean": 85.8,
-                "median": 84.0,
-                "p90": 91.0,
-                "max": 92.0
+                "mean": 98.0,
+                "median": 93.0,
+                "p90": 97.0,
+                "max": 129.0
               },
               "ocr": {
-                "mean": 2362.5,
-                "median": 1753.5,
-                "p90": 3277.0,
-                "max": 4338.0
+                "mean": 2521.5,
+                "median": 1827.5,
+                "p90": 3421.0,
+                "max": 4761.0
               },
               "parse": {
-                "mean": 14.8,
-                "median": 15.0,
-                "p90": 17.0,
-                "max": 17.0
+                "mean": 16.7,
+                "median": 17.5,
+                "p90": 18.0,
+                "max": 20.0
               },
               "categorize": {
                 "mean": 1.5,
@@ -2518,10 +2518,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2477.0,
-                "median": 1862.0,
-                "p90": 3397.0,
-                "max": 4469.0
+                "mean": 2650.7,
+                "median": 1960.5,
+                "p90": 3547.0,
+                "max": 4893.0
               }
             }
           },
@@ -2533,16 +2533,16 @@
             "currency_accuracy": 1.0,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.0333,
-            "review_precision": 0.0,
-            "review_recall": 0.0,
-            "review_required_rate": 0.3333,
-            "items_precision": 1.0,
+            "review_precision": 0.25,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
+            "items_precision": 0.8182,
             "items_recall": 0.75,
-            "items_f1": 0.8571,
-            "items_amount_f1": 0.8571,
+            "items_f1": 0.7826,
+            "items_amount_f1": 0.7826,
             "consistency": {
               "match": 5,
-              "no_items": 1
+              "mismatch": 1
             },
             "status": {
               "ok": 6
@@ -2550,34 +2550,34 @@
             "language_detection_accuracy": 1.0,
             "timing_ms": {
               "load": {
-                "mean": 11.5,
-                "median": 9.5,
-                "p90": 15.0,
+                "mean": 12.5,
+                "median": 11.5,
+                "p90": 17.0,
                 "max": 18.0
               },
               "preprocess": {
-                "mean": 90.8,
-                "median": 91.0,
-                "p90": 95.0,
-                "max": 99.0
+                "mean": 112.8,
+                "median": 101.5,
+                "p90": 107.0,
+                "max": 197.0
               },
               "ocr": {
-                "mean": 400.8,
-                "median": 365.5,
-                "p90": 404.0,
-                "max": 622.0
+                "mean": 1600.3,
+                "median": 400.0,
+                "p90": 714.0,
+                "max": 7394.0
               },
               "parse": {
-                "mean": 13.2,
-                "median": 13.0,
-                "p90": 15.0,
-                "max": 16.0
+                "mean": 14.2,
+                "median": 14.5,
+                "p90": 16.0,
+                "max": 17.0
               },
               "categorize": {
-                "mean": 0.7,
+                "mean": 1.0,
                 "median": 1.0,
-                "p90": 1.0,
-                "max": 1.0
+                "p90": 2.0,
+                "max": 2.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2592,10 +2592,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 523.5,
-                "median": 483.5,
-                "p90": 539.0,
-                "max": 738.0
+                "mean": 1747.7,
+                "median": 536.5,
+                "p90": 943.0,
+                "max": 7526.0
               }
             }
           },
@@ -2607,17 +2607,17 @@
             "currency_accuracy": 0.8333,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.1333,
-            "review_precision": 0.5,
-            "review_recall": 0.5,
-            "review_required_rate": 0.3333,
+            "review_precision": 0.6667,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
             "items_precision": 0.7273,
             "items_recall": 0.3636,
             "items_f1": 0.4848,
             "items_amount_f1": 0.6061,
             "consistency": {
               "no_items": 3,
-              "match": 2,
-              "mismatch": 1
+              "match": 1,
+              "mismatch": 2
             },
             "status": {
               "ok": 6
@@ -2625,34 +2625,34 @@
             "language_detection_accuracy": 0.0,
             "timing_ms": {
               "load": {
-                "mean": 11.3,
+                "mean": 12.2,
                 "median": 11.5,
-                "p90": 13.0,
-                "max": 13.0
+                "p90": 14.0,
+                "max": 17.0
               },
               "preprocess": {
-                "mean": 89.7,
-                "median": 89.0,
-                "p90": 92.0,
-                "max": 95.0
+                "mean": 95.0,
+                "median": 94.5,
+                "p90": 99.0,
+                "max": 100.0
               },
               "ocr": {
-                "mean": 1684.7,
-                "median": 735.5,
-                "p90": 3231.0,
-                "max": 4671.0
+                "mean": 1944.5,
+                "median": 1213.0,
+                "p90": 3399.0,
+                "max": 5078.0
               },
               "parse": {
-                "mean": 12.5,
-                "median": 12.5,
-                "p90": 14.0,
-                "max": 14.0
+                "mean": 14.5,
+                "median": 14.0,
+                "p90": 15.0,
+                "max": 21.0
               },
               "categorize": {
-                "mean": 0.2,
+                "mean": 0.3,
                 "median": 0.0,
                 "p90": 0.0,
-                "max": 1.0
+                "max": 2.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2667,10 +2667,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 1800.2,
-                "median": 852.0,
-                "p90": 3344.0,
-                "max": 4789.0
+                "mean": 2068.3,
+                "median": 1338.5,
+                "p90": 3528.0,
+                "max": 5205.0
               }
             }
           }
@@ -2684,16 +2684,16 @@
             "currency_accuracy": 1.0,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.1,
-            "review_precision": 0.1667,
-            "review_recall": 0.3333,
-            "review_required_rate": 0.5,
+            "review_precision": 0.375,
+            "review_recall": 1.0,
+            "review_required_rate": 0.6667,
             "items_precision": 0.7895,
             "items_recall": 0.5556,
             "items_f1": 0.6522,
             "items_amount_f1": 0.7826,
             "consistency": {
-              "match": 4,
-              "mismatch": 1,
+              "match": 3,
+              "mismatch": 2,
               "no_items": 1
             },
             "status": {
@@ -2703,34 +2703,34 @@
             "language_detection_accuracy": 0.3333,
             "timing_ms": {
               "load": {
-                "mean": 9.0,
-                "median": 9.0,
-                "p90": 9.0,
-                "max": 10.0
+                "mean": 9.7,
+                "median": 9.5,
+                "p90": 11.0,
+                "max": 12.0
               },
               "preprocess": {
-                "mean": 84.5,
-                "median": 83.5,
-                "p90": 88.0,
-                "max": 89.0
+                "mean": 113.0,
+                "median": 91.0,
+                "p90": 129.0,
+                "max": 197.0
               },
               "ocr": {
-                "mean": 947.3,
-                "median": 795.5,
-                "p90": 1577.0,
-                "max": 1805.0
+                "mean": 1171.8,
+                "median": 1259.0,
+                "p90": 1825.0,
+                "max": 1943.0
               },
               "parse": {
-                "mean": 14.5,
-                "median": 14.0,
-                "p90": 16.0,
-                "max": 17.0
+                "mean": 16.2,
+                "median": 16.0,
+                "p90": 17.0,
+                "max": 20.0
               },
               "categorize": {
-                "mean": 0.3,
+                "mean": 0.5,
                 "median": 0.0,
                 "p90": 1.0,
-                "max": 1.0
+                "max": 2.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2745,10 +2745,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 1061.8,
-                "median": 907.5,
-                "p90": 1684.0,
-                "max": 1914.0
+                "mean": 1317.7,
+                "median": 1440.0,
+                "p90": 1966.0,
+                "max": 2059.0
               }
             }
           },
@@ -2760,17 +2760,17 @@
             "currency_accuracy": 0.8333,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.1333,
-            "review_precision": 0.3333,
-            "review_recall": 0.25,
-            "review_required_rate": 0.3333,
+            "review_precision": 0.6667,
+            "review_recall": 1.0,
+            "review_required_rate": 0.5,
             "items_precision": 0.5556,
             "items_recall": 0.2778,
             "items_f1": 0.3704,
             "items_amount_f1": 0.5185,
             "consistency": {
-              "match": 3,
-              "no_items": 2,
-              "mismatch": 1
+              "match": 2,
+              "mismatch": 2,
+              "no_items": 2
             },
             "status": {
               "ok": 5,
@@ -2779,34 +2779,34 @@
             "language_detection_accuracy": 0.3333,
             "timing_ms": {
               "load": {
-                "mean": 10.3,
-                "median": 10.0,
-                "p90": 11.0,
+                "mean": 11.3,
+                "median": 11.5,
+                "p90": 12.0,
                 "max": 12.0
               },
               "preprocess": {
-                "mean": 89.0,
-                "median": 88.5,
-                "p90": 94.0,
-                "max": 95.0
+                "mean": 94.5,
+                "median": 92.5,
+                "p90": 99.0,
+                "max": 107.0
               },
               "ocr": {
-                "mean": 786.3,
-                "median": 434.0,
-                "p90": 1476.0,
-                "max": 1702.0
+                "mean": 821.3,
+                "median": 448.5,
+                "p90": 1488.0,
+                "max": 1830.0
               },
               "parse": {
-                "mean": 13.5,
-                "median": 13.5,
-                "p90": 14.0,
-                "max": 16.0
+                "mean": 15.7,
+                "median": 14.5,
+                "p90": 18.0,
+                "max": 21.0
               },
               "categorize": {
-                "mean": 0.3,
+                "mean": 0.7,
                 "median": 0.0,
-                "p90": 1.0,
-                "max": 1.0
+                "p90": 2.0,
+                "max": 2.0
               },
               "consistency": {
                 "mean": 0.0,
@@ -2821,10 +2821,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 901.2,
-                "median": 553.0,
-                "p90": 1588.0,
-                "max": 1810.0
+                "mean": 944.8,
+                "median": 582.5,
+                "p90": 1606.0,
+                "max": 1955.0
               }
             }
           },
@@ -2836,16 +2836,15 @@
             "currency_accuracy": 0.8333,
             "category_accuracy": 1.0,
             "field_correction_rate": 0.3333,
-            "review_precision": 0.7,
-            "review_recall": 0.7,
-            "review_required_rate": 0.6667,
-            "items_precision": 0.3333,
+            "review_precision": 0.7692,
+            "review_recall": 1.0,
+            "review_required_rate": 0.8333,
+            "items_precision": 0.2941,
             "items_recall": 0.4545,
-            "items_f1": 0.3846,
-            "items_amount_f1": 0.4615,
+            "items_f1": 0.3571,
+            "items_amount_f1": 0.4286,
             "consistency": {
-              "no_items": 1,
-              "mismatch": 3,
+              "mismatch": 4,
               "match": 2
             },
             "status": {
@@ -2855,28 +2854,28 @@
             "language_detection_accuracy": 0.3333,
             "timing_ms": {
               "load": {
-                "mean": 14.2,
-                "median": 13.5,
-                "p90": 15.0,
+                "mean": 15.3,
+                "median": 15.5,
+                "p90": 17.0,
                 "max": 18.0
               },
               "preprocess": {
-                "mean": 92.8,
-                "median": 92.0,
-                "p90": 95.0,
-                "max": 99.0
+                "mean": 98.3,
+                "median": 98.5,
+                "p90": 101.0,
+                "max": 102.0
               },
               "ocr": {
-                "mean": 2714.3,
-                "median": 3254.0,
-                "p90": 4338.0,
-                "max": 4671.0
+                "mean": 4073.2,
+                "median": 4091.0,
+                "p90": 5078.0,
+                "max": 7394.0
               },
               "parse": {
-                "mean": 12.5,
-                "median": 11.5,
-                "p90": 15.0,
-                "max": 17.0
+                "mean": 13.5,
+                "median": 13.0,
+                "p90": 16.0,
+                "max": 18.0
               },
               "categorize": {
                 "mean": 1.7,
@@ -2897,10 +2896,10 @@
                 "max": 0.0
               },
               "total": {
-                "mean": 2837.7,
-                "median": 3370.5,
-                "p90": 4469.0,
-                "max": 4789.0
+                "mean": 4204.2,
+                "median": 4220.0,
+                "p90": 5205.0,
+                "max": 7526.0
               }
             }
           }
@@ -2915,17 +2914,17 @@
           "currency_accuracy": 0.9091,
           "category_accuracy": 1.0,
           "field_correction_rate": 0.1545,
-          "review_precision": 0.45,
-          "review_recall": 0.5294,
-          "review_required_rate": 0.4545,
-          "items_precision": 0.44,
+          "review_precision": 0.6071,
+          "review_recall": 1.0,
+          "review_required_rate": 0.5909,
+          "items_precision": 0.4177,
           "items_recall": 0.3929,
-          "items_f1": 0.4151,
-          "items_amount_f1": 0.6792,
+          "items_f1": 0.4049,
+          "items_amount_f1": 0.6626,
           "consistency": {
-            "match": 12,
-            "mismatch": 6,
-            "no_items": 4
+            "match": 10,
+            "mismatch": 9,
+            "no_items": 3
           },
           "status": {
             "ok": 18,
@@ -2934,34 +2933,34 @@
           "language_detection_accuracy": 0.3182,
           "timing_ms": {
             "load": {
-              "mean": 11.0,
-              "median": 10.5,
-              "p90": 15.0,
-              "max": 18.0
+              "mean": 16.6,
+              "median": 12.0,
+              "p90": 36.0,
+              "max": 57.0
             },
             "preprocess": {
-              "mean": 90.8,
-              "median": 90.0,
-              "p90": 99.0,
-              "max": 107.0
+              "mean": 134.6,
+              "median": 98.0,
+              "p90": 277.0,
+              "max": 340.0
             },
             "ocr": {
-              "mean": 1648.9,
-              "median": 1222.5,
-              "p90": 3492.0,
-              "max": 4671.0
+              "mean": 2223.6,
+              "median": 1814.5,
+              "p90": 4761.0,
+              "max": 7394.0
             },
             "parse": {
-              "mean": 14.0,
-              "median": 14.0,
-              "p90": 17.0,
-              "max": 22.0
+              "mean": 23.8,
+              "median": 15.5,
+              "p90": 48.0,
+              "max": 108.0
             },
             "categorize": {
-              "mean": 0.9,
+              "mean": 1.8,
               "median": 0.5,
-              "p90": 2.0,
-              "max": 7.0
+              "p90": 5.0,
+              "max": 9.0
             },
             "consistency": {
               "mean": 0.0,
@@ -2976,10 +2975,10 @@
               "max": 0.0
             },
             "total": {
-              "mean": 1768.9,
-              "median": 1332.5,
-              "p90": 3626.0,
-              "max": 4789.0
+              "mean": 2405.3,
+              "median": 1946.0,
+              "p90": 5139.0,
+              "max": 7526.0
             }
           }
         }
@@ -2988,8 +2987,8 @@
   },
   "ocr_lines": {},
   "recommendation": [
-    "- Most accurate: **paddleocr+tesseract** (77.3% mean merchant/date/total accuracy on all 22 receipts, 1.8 s per receipt).",
-    "- Best offline option (no internet, nothing sent to Google): **paddleocr+tesseract** (77.3%, 1.8 s).",
+    "- Most accurate: **paddleocr+tesseract** (77.3% mean merchant/date/total accuracy on all 22 receipts, 2.4 s per receipt).",
+    "- Best offline option (no internet, nothing sent to Google): **paddleocr+tesseract** (77.3%, 2.4 s).",
     "- Fastest: **paddleocr** (0.5 s per receipt, 68.2%).",
     "- Fewer than 10 labelled real receipts, so this ranking leans on synthetic receipts. Label 30+ real receipts (samples/real/labels.csv) before making a final choice."
   ]

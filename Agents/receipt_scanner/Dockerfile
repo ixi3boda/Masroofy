@@ -1,4 +1,7 @@
 # Receipt scanner API (PaddleOCR + Tesseract) - CPU image.
+# For a GPU image: start FROM an NVIDIA CUDA 12.6 runtime image with Python, replace
+# "paddlepaddle" in requirements-ocr.txt by paddlepaddle-gpu (README "Run on a GPU"),
+# and run with: docker run --gpus all ...
 #
 #   docker build -t masroofy-receipts .
 #   docker run -p 8000:8000 -v receipts-data:/app/outputs masroofy-receipts

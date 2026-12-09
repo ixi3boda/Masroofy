@@ -180,15 +180,42 @@ def check_cloud_keys() -> None:
 
 
 def check_gpu() -> None:
+    """Is there an NVIDIA GPU, and can PaddleOCR (main engine) and EasyOCR use it?"""
+    import shutil
+    import subprocess
+
+    name = None
+    if shutil.which("nvidia-smi"):
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
+                                 capture_output=True, text=True, timeout=10)
+            name = out.stdout.strip().splitlines()[0] if out.returncode == 0 and out.stdout.strip() else None
+        except Exception:
+            name = None
+    if name is None:
+        report(WARN, "GPU", "no NVIDIA GPU found: everything runs on CPU (fine, just slower). "
+               "Colab: Runtime > Change runtime type > T4 GPU")
+        return
+    report(OK, "GPU", f"{name} (name, driver)")
+    try:
+        from receipt_pipeline.ocr.paddle_engine import paddle_gpu_available
+
+        import paddle  # type: ignore[import-not-found]  # noqa: F401
+        if paddle_gpu_available():
+            report(OK, "PaddleOCR on GPU", "yes (paddlepaddle-gpu sees the GPU)")
+        else:
+            report(WARN, "PaddleOCR on GPU", "no: the CPU build of paddlepaddle is installed",
+                   'pip uninstall -y paddlepaddle && pip install paddlepaddle-gpu==3.2.0 '
+                   '-i https://www.paddlepaddle.org.cn/packages/stable/cu126/')
+    except ImportError:
+        report(WARN, "PaddleOCR on GPU", "paddlepaddle not installed")
     try:
         import torch  # type: ignore[import-not-found]
 
-        if torch.cuda.is_available():
-            report(OK, "GPU", torch.cuda.get_device_name(0))
-        else:
-            report(WARN, "GPU", "torch installed but no CUDA GPU: EasyOCR will run on CPU (slower)")
+        report(OK if torch.cuda.is_available() else WARN, "EasyOCR on GPU",
+               "yes" if torch.cuda.is_available() else "no (torch without CUDA)")
     except Exception:
-        report(WARN, "GPU", "torch not installed (only needed for EasyOCR)")
+        pass  # EasyOCR is optional
 
 
 def check_font() -> None:

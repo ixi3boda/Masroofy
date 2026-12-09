@@ -115,3 +115,15 @@ def test_paddle_rebuilds_without_onednn_after_crash(monkeypatch):
     assert result.error is None
     assert [line.text for line in result.lines] == ["Total 25.00"]
     assert created[-1]["enable_mkldnn"] is False and engine.mkldnn_enabled is False
+
+
+def test_paddle_gpu_is_decided_by_paddle_not_torch(monkeypatch):
+    cuda = types.SimpleNamespace(device_count=lambda: 1)
+    gpu_build = types.SimpleNamespace(device=types.SimpleNamespace(is_compiled_with_cuda=lambda: True, cuda=cuda))
+    cpu_build = types.SimpleNamespace(device=types.SimpleNamespace(is_compiled_with_cuda=lambda: False, cuda=cuda))
+    monkeypatch.setitem(sys.modules, "paddle", cpu_build)
+    assert paddle_engine.resolve_paddle_gpu("auto") is False
+    assert paddle_engine.resolve_paddle_gpu("true") is False  # CPU build: never ask for device="gpu"
+    monkeypatch.setitem(sys.modules, "paddle", gpu_build)
+    assert paddle_engine.resolve_paddle_gpu("auto") is True
+    assert paddle_engine.resolve_paddle_gpu("false") is False

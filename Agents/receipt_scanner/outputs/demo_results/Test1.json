@@ -1,0 +1,374 @@
+{
+  "receipt_id": "6ae7617e1a77",
+  "status": "ok",
+  "language": "en",
+  "fields": {
+    "merchant": {
+      "value": "KH GOMLA MARKET",
+      "confidence": 0.95,
+      "source": "header_line",
+      "needs_review": false
+    },
+    "date": {
+      "value": "2026-03-19",
+      "time": "11:53",
+      "confidence": 0.968,
+      "source": "numeric_dmy+tesseract_agrees",
+      "needs_review": false
+    },
+    "total": {
+      "value": 247.0,
+      "confidence": 0.95,
+      "source": "items_sum_matches_line+tesseract_agrees",
+      "needs_review": false
+    },
+    "currency": {
+      "value": "EGP",
+      "confidence": 0.9,
+      "source": "detected",
+      "needs_review": false
+    },
+    "category": {
+      "value": "Groceries",
+      "value_ar": "بقالة وسوبر ماركت",
+      "confidence": 0.75,
+      "matched_keywords": [
+        "merchant_type:market"
+      ],
+      "needs_review": false
+    },
+    "subtotal": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "tax": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "service": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "discount": {
+      "value": null,
+      "confidence": 0.0
+    }
+  },
+  "items": [
+    {
+      "name": "WABOOR 2",
+      "quantity": 2.0,
+      "unit_price": 35.0,
+      "line_total": 70.0,
+      "confidence": 0.92,
+      "raw_line": "WABOOR 2 | 70.00 35.00 2 6223001366041"
+    },
+    {
+      "name": "NET2 2.45",
+      "quantity": 1.0,
+      "unit_price": 39.5,
+      "line_total": 39.5,
+      "confidence": 0.75,
+      "raw_line": "NET2 2.45 | 39.50 39.50 5449000298201"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 1.0,
+      "unit_price": 32.5,
+      "line_total": 32.5,
+      "confidence": 0.782,
+      "raw_line": "32.50 32.50 1 6223000082058"
+    },
+    {
+      "name": "EP 9",
+      "quantity": 7.0,
+      "unit_price": 11.0,
+      "line_total": 77.0,
+      "confidence": 0.92,
+      "raw_line": "EP 9 | 77.00 11.00 7 2078110003172"
+    },
+    {
+      "name": "(unnamed item)",
+      "quantity": 8.0,
+      "unit_price": 3.5,
+      "line_total": 28.0,
+      "confidence": 0.782,
+      "raw_line": "28.00 3.50 8 2089010000017"
+    }
+  ],
+  "consistency": {
+    "status": "match",
+    "items_sum": 247.0,
+    "expected_total": 247.0,
+    "difference": 0.0,
+    "explanation": "items + tax + service - discount = 247.00, total is 247.00 (OK)."
+  },
+  "duplicate_check": {
+    "is_possible_duplicate": false,
+    "matches": []
+  },
+  "review_required": false,
+  "review_reasons": [],
+  "ocr": {
+    "engine": "paddleocr+tesseract",
+    "engines_tried": [
+      {
+        "name": "gemini",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "google_vision",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "paddleocr",
+        "available": true,
+        "reason": "PaddleOCR ready (API 3.x, lang=ar, gpu=True, oneDNN=off)"
+      }
+    ],
+    "variant": "gray_clahe",
+    "mean_confidence": 0.781,
+    "lines": [
+      {
+        "text": "9% 010TSS01",
+        "confidence": 0.481,
+        "bbox": [
+          449,
+          16,
+          879,
+          61
+        ]
+      },
+      {
+        "text": "KH GOMLA MARKET",
+        "confidence": 0.998,
+        "bbox": [
+          334,
+          121,
+          693,
+          164
+        ]
+      },
+      {
+        "text": "WABOOR 2",
+        "confidence": 0.991,
+        "bbox": [
+          419,
+          159,
+          621,
+          204
+        ]
+      },
+      {
+        "text": "2",
+        "confidence": 0.168,
+        "bbox": [
+          297,
+          240,
+          985,
+          289
+        ]
+      },
+      {
+        "text": "2.43",
+        "confidence": 0.499,
+        "bbox": [
+          612,
+          339,
+          974,
+          388
+        ]
+      },
+      {
+        "text": "70.00 35.00 2 6223001366041",
+        "confidence": 0.999,
+        "bbox": [
+          68,
+          389,
+          972,
+          439
+        ]
+      },
+      {
+        "text": "NET2 2.45",
+        "confidence": 0.832,
+        "bbox": [
+          519,
+          440,
+          973,
+          489
+        ]
+      },
+      {
+        "text": "39.50 39.50 5449000298201",
+        "confidence": 1.0,
+        "bbox": [
+          74,
+          489,
+          972,
+          532
+        ]
+      },
+      {
+        "text": "1.5",
+        "confidence": 0.728,
+        "bbox": [
+          499,
+          541,
+          975,
+          588
+        ]
+      },
+      {
+        "text": "32.50 32.50 1 6223000082058",
+        "confidence": 1.0,
+        "bbox": [
+          74,
+          588,
+          971,
+          631
+        ]
+      },
+      {
+        "text": "EP 9",
+        "confidence": 0.367,
+        "bbox": [
+          46,
+          637,
+          980,
+          688
+        ]
+      },
+      {
+        "text": "77.00 11.00 7 2078110003172",
+        "confidence": 1.0,
+        "bbox": [
+          80,
+          686,
+          969,
+          725
+        ]
+      },
+      {
+        "text": "10",
+        "confidence": 0.747,
+        "bbox": [
+          424,
+          728,
+          953,
+          778
+        ]
+      },
+      {
+        "text": "28.00 3.50 8 2089010000017",
+        "confidence": 1.0,
+        "bbox": [
+          84,
+          775,
+          963,
+          820
+        ]
+      },
+      {
+        "text": "247.00",
+        "confidence": 0.5,
+        "bbox": [
+          87,
+          869,
+          765,
+          921
+        ]
+      },
+      {
+        "text": "300.00",
+        "confidence": 0.5,
+        "bbox": [
+          85,
+          915,
+          494,
+          970
+        ]
+      },
+      {
+        "text": "53.00 2",
+        "confidence": 0.675,
+        "bbox": [
+          84,
+          1006,
+          520,
+          1051
+        ]
+      },
+      {
+        "text": "9.50 EGP",
+        "confidence": 0.986,
+        "bbox": [
+          75,
+          1143,
+          256,
+          1183
+        ]
+      },
+      {
+        "text": "Store:446 Trans:45 Pos:5 Date:19/03/2026 11:53:59 User:33507",
+        "confidence": 0.994,
+        "bbox": [
+          67,
+          1279,
+          966,
+          1379
+        ]
+      },
+      {
+        "text": "Thank You For Shopping From Us",
+        "confidence": 0.995,
+        "bbox": [
+          122,
+          1426,
+          794,
+          1487
+        ]
+      },
+      {
+        "text": "01022477783 そ 2",
+        "confidence": 0.748,
+        "bbox": [
+          180,
+          1466,
+          731,
+          1529
+        ]
+      },
+      {
+        "text": "45/5/446/190326",
+        "confidence": 0.984,
+        "bbox": [
+          265,
+          1545,
+          605,
+          1597
+        ]
+      }
+    ]
+  },
+  "timings_ms": {
+    "load": 50,
+    "preprocess": 91,
+    "ocr": 3118,
+    "parse": 53,
+    "categorize": 1,
+    "consistency": 0,
+    "duplicates": 2,
+    "total": 10387
+  },
+  "warnings": [
+    "Receipt edges not detected clearly; using the whole photo.",
+    "No 'Total' keyword found; using the largest amount on the receipt.",
+    "No readable 'Total' line; the items add up to 247.00, which is printed on the receipt.",
+    "A second engine (tesseract) also read this receipt and the two readings were merged."
+  ],
+  "errors": [],
+  "pipeline_version": "1.1.0"
+}

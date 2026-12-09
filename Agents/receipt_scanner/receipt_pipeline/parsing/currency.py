@@ -29,6 +29,11 @@ CURRENCY_PATTERNS: dict[str, list[str]] = {
     "SAR": [r"(?<![a-z])sar(?![a-z])", r"ر\s?\.\s?س", r"ريال"],
     "AED": [r"(?<![a-z])aed(?![a-z])", rf"د\s?\.\s?ا(?![{_AR}])", r"درهم"],
 }
+# A lone "$" or "€" is weak evidence: OCR sometimes reads "S", "5" or an
+# Arabic letter as "$". A foreign currency seen ONLY through its symbol is
+# kept but flagged for review (confidence below the 0.60 threshold).
+SYMBOL_PATTERNS = {r"\$", r"€"}
+SYMBOL_ONLY_CONFIDENCE = 0.55
 _COMPILED = {code: [re.compile(p) for p in patterns] for code, patterns in CURRENCY_PATTERNS.items()}
 
 
@@ -40,11 +45,15 @@ def detect_currency(lines: Sequence[str], default_currency: str = "EGP") -> Curr
     (``source="default"``) when nothing is printed.
     """
     counts: Counter[str] = Counter()
+    word_counts: Counter[str] = Counter()  # matches that are not a bare symbol
     for line in lines:
         text = normalize_for_matching(line)
         for code, patterns in _COMPILED.items():
             for pattern in patterns:
-                counts[code] += len(pattern.findall(text))
+                found = len(pattern.findall(text))
+                counts[code] += found
+                if pattern.pattern not in SYMBOL_PATTERNS:
+                    word_counts[code] += found
     counts = Counter({code: n for code, n in counts.items() if n > 0})
     if not counts:
         return CurrencyField(value=default_currency, confidence=0.5, source="default", needs_review=True)
@@ -55,4 +64,6 @@ def detect_currency(lines: Sequence[str], default_currency: str = "EGP") -> Curr
     else:
         share = best_count / float(sum(counts.values()))
         confidence = 0.5 + 0.4 * share
+    if best_code != default_currency and word_counts[best_code] == 0:
+        confidence = min(confidence, SYMBOL_ONLY_CONFIDENCE)
     return CurrencyField(value=best_code, confidence=confidence, source="detected", needs_review=False)

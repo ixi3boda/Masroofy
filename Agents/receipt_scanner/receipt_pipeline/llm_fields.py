@@ -31,7 +31,7 @@ from .metrics import text_similarity
 
 AGREE_CONFIDENCE = 0.95
 MODEL_ONLY_CONFIDENCE = 0.85
-DISAGREE_CONFIDENCE = 0.70  # below the review thresholds on purpose
+DISAGREE_CONFIDENCE = 0.65  # below every review threshold on purpose (merchant/date: 0.70, total: 0.75)
 KNOWN_CURRENCIES = {"EGP", "USD", "EUR", "SAR", "AED", "GBP", "KWD", "QAR"}
 
 
@@ -101,11 +101,16 @@ class MergePolicy:
             confidence drops below the review threshold.
         other_total_verified: The second reading's total passed its own
             arithmetic check (subtotal + tax = total, or cash - change).
+        recheck_arithmetic: Also redo that check here from the reading's
+            subtotal/tax/total. True for Gemini (it sends no verdict); False
+            for OCR engines, whose parser already checked it with more
+            information (decimal digits, tax lines) and said no.
     """
 
     source: str = "gemini"
     prefer_other: bool = True
     other_total_verified: bool = False
+    recheck_arithmetic: bool = True
 
 
 def _merge_total(result: ScanResult, value: Optional[float], policy: MergePolicy) -> None:
@@ -114,7 +119,9 @@ def _merge_total(result: ScanResult, value: Optional[float], policy: MergePolicy
     if value is None:
         return
     if rule.value is None:
-        confidence = 0.9 if policy.other_total_verified else MODEL_ONLY_CONFIDENCE
+        # Only the second engine found a total. Without arithmetic behind it,
+        # it is one engine's guess: show it, but ask the user to check it.
+        confidence = 0.9 if policy.other_total_verified else DISAGREE_CONFIDENCE
         result.fields.total = TotalField(value=value, confidence=confidence,
                                          source=name + ("+crosscheck" if policy.other_total_verified else ""))
     elif abs(rule.value - value) <= 0.01:
@@ -142,7 +149,9 @@ def _merge_merchant(result: ScanResult, name: Optional[str], policy: MergePolicy
     category = known[0].category if known else None
     rule = result.fields.merchant
     if rule.value is None:
-        result.fields.merchant = MerchantField(value=value, confidence=MODEL_ONLY_CONFIDENCE,
+        # Filled by the second engine alone: trust a dictionary match, but an
+        # unknown name (possibly OCR noise from a logo) goes to review.
+        result.fields.merchant = MerchantField(value=value, confidence=MODEL_ONLY_CONFIDENCE if known else DISAGREE_CONFIDENCE,
                                                source="dictionary" if known else "header_line", category_hint=category)
     elif text_similarity(rule.value, value) >= 0.8 or text_similarity(rule.value, name) >= 0.8:
         rule.confidence = max(rule.confidence, AGREE_CONFIDENCE)
@@ -209,11 +218,12 @@ def apply_structured_fields(
     other_amounts = {name: _as_number(data.get(name)) for name in ("subtotal", "tax", "service", "discount")}
     other_total = _as_number(data.get("total"))
     other_arithmetic_ok = policy.other_total_verified or (
-        other_total is not None and other_amounts["subtotal"] is not None
+        policy.recheck_arithmetic
+        and other_total is not None and other_amounts["subtotal"] is not None
         and abs(other_amounts["subtotal"] + (other_amounts["tax"] or 0) + (other_amounts["service"] or 0)
                 - (other_amounts["discount"] or 0) - other_total) <= tolerance(other_total)
     )
-    policy = MergePolicy(policy.source, policy.prefer_other, other_arithmetic_ok)
+    policy = MergePolicy(policy.source, policy.prefer_other, other_arithmetic_ok, policy.recheck_arithmetic)
     rule_verified = "crosscheck" in fields.total.source
     for name, value in other_amounts.items():
         current: AmountField = getattr(fields, name)
@@ -228,10 +238,16 @@ def apply_structured_fields(
 
     currency = str(data.get("currency") or "").strip().upper()
     if currency in KNOWN_CURRENCIES:
-        if fields.currency.source == "default" or fields.currency.value == currency:
-            fields.currency.value = currency
+        if fields.currency.value == currency:
             fields.currency.source = "detected"
             fields.currency.confidence = max(fields.currency.confidence, 0.9)
+        elif fields.currency.source == "default":
+            # The second engine saw a currency the first did not. Keep that
+            # engine's own confidence: a lone "$" stays below the review line.
+            other_confidence = data.get("_currency_confidence")
+            fields.currency.value = currency
+            fields.currency.source = "detected"
+            fields.currency.confidence = min(0.9, float(other_confidence)) if isinstance(other_confidence, (int, float)) else 0.9
 
     other_items = _as_items(data.get("items"), policy.source)
     if other_items:

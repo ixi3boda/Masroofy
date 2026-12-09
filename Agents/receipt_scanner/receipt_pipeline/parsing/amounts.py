@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Optional, Sequence
+from typing import Any, Optional, Sequence
 
 from ..schemas import AmountField, TotalField
 from ..text_normalize import fix_numeric_ocr_confusions, has_arabic, letter_count, normalize_text, parse_number
@@ -99,9 +99,26 @@ class AmountsResult:
     warnings: list[str] = field(default_factory=list)
 
 
+# Receipts are printed by machines: their arithmetic is exact to the piastre.
+# A few piastres are allowed for tax rounding. (Version 1.0 allowed 1%, so a
+# total that lost its decimals, 690.00 instead of 690.84, still "added up".)
+AMOUNT_TOLERANCE = 0.10
+
+
+def _has_decimal_amounts(lines: Sequence[str], classes: Sequence[Any], skip_index: int) -> bool:
+    """True if any other line has an amount with non-zero piastres (e.g. 12.75)."""
+    for index, line in enumerate(lines):
+        if index == skip_index or classes[index].kind in (KIND_HEADER_NOISE, KIND_FOOTER, KIND_ITEM_COUNT):
+            continue
+        for token in find_money_tokens(line, allow_space_grouping=False):
+            if token.has_decimals and abs(token.value - round(token.value)) > 0.001:
+                return True
+    return False
+
+
 def amount_tolerance(reference: float) -> float:
-    """Tolerance used for "these two amounts are equal": max(0.5 EGP, 1%)."""
-    return max(0.5, abs(reference) * 0.01)
+    """Tolerance used for "these two amounts are equal" (in currency units)."""
+    return AMOUNT_TOLERANCE
 
 
 def mask_non_money(text: str) -> str:
@@ -297,6 +314,84 @@ def _expected_is_confirmed(lines: Sequence[str], classes: list, expected: float)
 def extract_amounts(lines: Sequence[str], line_confidences: Optional[Sequence[float]] = None) -> AmountsResult:
     """Extract total, subtotal, tax, service and discount from OCR lines.
 
+    After the main search (``_extract_amounts_core``), two safety checks run
+    on the chosen total: a VAT line the keywords missed, and a total printed
+    with one decimal digit where the receipt uses two.
+    """
+    result = _extract_amounts_core(lines, line_confidences)
+    if result.total.value is not None:
+        _check_unrecognized_tax_line(lines, result)
+        _check_short_decimals(lines, result)
+    return result
+
+
+# "14%", "14 %", "%14" (right-to-left printing)
+_PERCENT_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s*%|%\s*(\d{1,2}(?:[.,]\d{1,2})?)(?![\d.,])")
+
+
+def _check_unrecognized_tax_line(lines: Sequence[str], result: "AmountsResult") -> None:
+    """Catch a total that is really the amount BEFORE tax.
+
+    When the OCR garbles the Arabic words of the VAT and total lines
+    ("ضريبة القيمة المضافة 14% 114.87", "الإجمالي 935.37"), the subtotal
+    "المجموع 820.50" can win as the total, and it even matches the items. A
+    line with "14%" whose amount is exactly 14% of that "total" gives it away.
+    If "total + tax" is printed somewhere, that is the real total; otherwise
+    the total is sent to review.
+    """
+    if "crosscheck" in result.total.source or result.service.value:
+        return
+    total = result.total.value
+    for index, line in enumerate(lines):
+        for match in _PERCENT_RE.finditer(line):
+            rate = float((match.group(1) or match.group(2)).replace(",", "."))
+            if not 1 <= rate <= 30:
+                continue
+            expected_tax = round(total * rate / 100.0, 2)
+            outside = line[: match.start()] + " " * (match.end() - match.start()) + line[match.end():]
+            tokens = find_money_tokens(outside, allow_space_grouping=False)
+            tax = next((t.value for t in tokens if t.has_decimals and abs(t.value - expected_tax) <= 0.02), None)
+            if tax is None:
+                continue
+            if result.tax.value and abs(result.tax.value - tax) > 0.02:
+                continue  # a different tax was already found and used
+            target = round(total + tax, 2)
+            for other_index, other_line in enumerate(lines):
+                if other_index == index:
+                    continue
+                if any(abs(t.value - target) <= 0.01 for t in find_money_tokens(other_line, allow_space_grouping=True)):
+                    if result.subtotal.value is None:
+                        result.subtotal = AmountField(value=total, confidence=0.8, line_index=result.total.line_index)
+                    result.tax = AmountField(value=tax, confidence=0.8, line_index=index)
+                    result.total = TotalField(value=target, confidence=0.85, source="tax_line+crosscheck", line_index=other_index)
+                    result.warnings.append(f"Added the {rate:g}% tax line ({tax:.2f}) that the OCR did not label: total {target:.2f}.")
+                    return
+            result.total.confidence = min(result.total.confidence, 0.6)
+            result.warnings.append(f"A {rate:g}% tax line ({tax:.2f}) may not be included in the total {total:.2f}; please check it.")
+            return
+
+
+def _check_short_decimals(lines: Sequence[str], result: "AmountsResult") -> None:
+    """Flag a total like "3244.4" (one decimal digit) when prices use two: a digit was probably lost."""
+    index = result.total.line_index
+    if index is None or not 0 <= index < len(lines):
+        return
+    tokens = find_money_tokens(lines[index], allow_space_grouping=True)
+    total_token = next((t for t in tokens if abs(t.value - result.total.value) <= 0.001), None)
+    if total_token is None or not re.search(r"[.,]\d$", total_token.text.strip()):
+        return
+    two_digit = sum(
+        1 for i, line in enumerate(lines) if i != index
+        for t in find_money_tokens(line, allow_space_grouping=False) if re.search(r"[.,]\d\d$", t.text.strip())
+    )
+    if two_digit >= 2:
+        result.total.confidence = min(result.total.confidence, 0.6)
+        result.warnings.append(f"The total {result.total.value:.2f} has only one decimal digit; a digit may be missing.")
+
+
+def _extract_amounts_core(lines: Sequence[str], line_confidences: Optional[Sequence[float]] = None) -> AmountsResult:
+    """Main search for total, subtotal, tax, service and discount.
+
     Total selection algorithm:
       1. Collect lines whose strongest keyword is a total keyword (and that
          are not payment lines). Take the amount on the same line, or on the
@@ -443,6 +538,12 @@ def extract_amounts(lines: Sequence[str], line_confidences: Optional[Sequence[fl
             result.warnings.append(
                 f"Total {value:.2f} does not equal subtotal+tax+service-discount ({expected:.2f})."
             )
+        if not total_has_decimals and _has_decimal_amounts(lines, classes, line_index):
+            # "Total 526" on a receipt whose other prices have piastres
+            # (526.59): the decimals were probably lost by the OCR. Keep the
+            # value but ask the user to check it.
+            confidence = min(confidence, 0.7)
+            result.warnings.append(f"The total {value:.2f} was read without decimals while other amounts have them; please check it.")
         result.total = TotalField(value=round(value, 2), confidence=min(confidence, 0.99), source=source, line_index=line_index)
         return result
 

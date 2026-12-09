@@ -14,8 +14,9 @@ from .schemas import AmountField, Consistency, Item, TotalField
 
 
 def tolerance(reference: float) -> float:
-    """Allowed difference: max(0.5 EGP, 1% of the reference amount)."""
-    return max(0.5, abs(reference) * 0.01)
+    """Allowed difference: 0.10 (tax rounding). Printed receipts add up exactly;
+    a 1% tolerance let totals that lost their decimals (690.00 vs 690.84) pass."""
+    return 0.10
 
 
 def check_consistency(

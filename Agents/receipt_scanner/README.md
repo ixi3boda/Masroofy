@@ -46,6 +46,15 @@ What changed in 1.1 (from the last benchmark and the new real receipts):
 * **Faster PaddleOCR**: oneDNN is switched on automatically for paddlepaddle < 3.3 (and switched off by
   itself if it crashes), all CPU cores and batched recognition are used, the mobile detection model is
   the default, and unknown options are dropped one by one instead of all at once.
+* **Runs on a GPU**: PaddleOCR now asks Paddle itself whether it can use the GPU (it used to ask PyTorch,
+  which could make PaddleOCR fail on GPU machines with the CPU build). PaddleOCR on a GPU: ~0.5 s per receipt.
+* **Safer review flags** (from a benchmark where 14 wrong fields were not flagged): sums must match to
+  0.10 instead of 1%, a total without piastres on a receipt that has them is flagged, a value only the
+  second engine found is flagged unless it is a known shop or adds up, and a lone "$" no longer makes an
+  Egyptian receipt USD without review. A second round of fixes catches a total that is really the amount
+  before VAT (a "14%" line the OCR did not label: the real total is used when it is printed, otherwise the
+  total is flagged), a total with one decimal digit ("3,244.4"), and a second engine's total or currency that
+  its own checks did not trust. See `tests/test_review_safety.py`.
 * **Server-ready**: models load at API start-up (`/health` shows when), one scan at a time per model set
   (thread lock), engine names validated, `pyproject.toml` (`pip install -e ".[ocr,api]"`), `Dockerfile`.
 
@@ -97,7 +106,28 @@ to the `arabic_PP-OCRv5_mobile_rec` model by name) and the old 2.x API.
 not support"), so on 3.3 the slow path must be used, which is why the last benchmark measured ~51 s per
 receipt. With paddlepaddle 3.0–3.2 the adapter turns oneDNN on (`RECEIPT_PADDLE_ENABLE_MKLDNN=auto`), which
 is typically several times faster on CPU. If you already have 3.3: `pip install "paddlepaddle<3.3"`.
-A GPU (Colab: Runtime → Change runtime type → GPU, then `pip install paddlepaddle-gpu`) is faster still.
+A GPU is faster still: see "Run on a GPU" below.
+
+### Run on a GPU
+
+Only **PaddleOCR** (the main engine) and EasyOCR can use a GPU; Tesseract always runs on the CPU but is
+fast anyway. You need an NVIDIA GPU and the **GPU build** of PaddlePaddle instead of the CPU one:
+
+```
+pip uninstall -y paddlepaddle
+pip install paddlepaddle-gpu==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
+python check_setup.py      # must show "PaddleOCR on GPU: yes"
+```
+
+`cu126` needs an NVIDIA driver 550 or newer (`nvidia-smi` shows it); for older drivers use `cu118`
+instead (driver 450+). Use one GPU wheel for the CPU/GPU you have, and never install both
+`paddlepaddle` and `paddlepaddle-gpu` at the same time. Nothing else changes: `use_gpu=auto` (the
+default) asks Paddle itself whether it can use the GPU, so the same code runs on a laptop and a GPU
+server. Force CPU with `RECEIPT_USE_GPU=false`. Windows with an RTX 50-series card needs a special
+wheel (see the PaddleOCR install page).
+
+On **Colab**: Runtime → Change runtime type → T4 GPU, then run the two `pip` lines above in a cell
+(with `!` in front) and restart the session.
 
 ### Google engines: Gemini and Cloud Vision (optional, cloud)
 
@@ -386,9 +416,12 @@ Tesseract mostly cannot read in our fonts; Western digits on Arabic receipts are
 
 ## 9. Known limitations and what to expect
 
-* **Arabic is harder than English** for Tesseract, especially Arabic-Indic digits, bold/double-size total
-  lines on right-to-left receipts and long Arabic item names. Gemini, Cloud Vision or EasyOCR may do better
-  on Arabic; compare them with `python benchmark.py` on *real* receipts before choosing.
+* **Arabic-Indic digits (٠١٢٣…)**: PaddleOCR's Arabic model reads them as look-alike Latin letters
+  ("٧٫٥٧" → "Y,oY"), so synthetic Arabic receipts printed with them score low on totals (~17%). Most
+  Egyptian printed receipts, including all four real ones here, use Western digits (265.18) and are not
+  affected. Wrong totals on such receipts are flagged for review, not saved silently.
+* **Arabic is harder than English** for Tesseract, especially bold/double-size total lines on
+  right-to-left receipts and long Arabic item names.
 * **Very faded thermal paper, crumpled or strongly curved receipts and motion blur** lose digits. The
   arithmetic checks (subtotal + tax = total, cash − change = total) catch many of these and send them to
   review, but they cannot invent a missing digit.
@@ -469,5 +502,5 @@ receipt_scanner/
 ├── samples/real/                4 real labelled receipts (+ where to put yours)
 ├── INTEGRATION.md               how the rest of the app calls this module
 ├── pyproject.toml, Dockerfile   install as a package / run as a container
-└── tests/                       168 offline tests (pytest; tests/fixtures = typed text of the real receipts)
+└── tests/                       182 offline tests (pytest; tests/fixtures = typed text of the real receipts)
 ```

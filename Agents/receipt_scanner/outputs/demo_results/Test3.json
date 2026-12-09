@@ -1,0 +1,383 @@
+{
+  "receipt_id": "f00d620ff2c2",
+  "status": "ok",
+  "language": "en",
+  "fields": {
+    "merchant": {
+      "value": "Raphy Elkess Bichoy",
+      "confidence": 0.48,
+      "source": "header_line",
+      "needs_review": true
+    },
+    "date": {
+      "value": "2026-10-31",
+      "time": "19:39",
+      "confidence": 0.95,
+      "source": "numeric_ymd+tesseract_agrees",
+      "needs_review": false
+    },
+    "total": {
+      "value": 526.0,
+      "confidence": 0.95,
+      "source": "fallback:largest_amount+tesseract_agrees",
+      "needs_review": true
+    },
+    "currency": {
+      "value": "EGP",
+      "confidence": 0.5,
+      "source": "default",
+      "needs_review": true
+    },
+    "category": {
+      "value": "Dining & Cafes",
+      "value_ar": "مطاعم وكافيهات",
+      "confidence": 0.67,
+      "matched_keywords": [
+        "sauce",
+        "cheddar"
+      ],
+      "needs_review": false
+    },
+    "subtotal": {
+      "value": 495.0,
+      "confidence": 0.85
+    },
+    "tax": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "service": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "discount": {
+      "value": null,
+      "confidence": 0.0
+    }
+  },
+  "items": [
+    {
+      "name": "Cheddar Sauce 0",
+      "quantity": 1.0,
+      "unit_price": 40.0,
+      "line_total": 40.0,
+      "confidence": 0.689,
+      "raw_line": "Cheddar Sauce 1 0 40.00"
+    },
+    {
+      "name": "وحبة البركه ( نصف",
+      "quantity": 1.0,
+      "unit_price": 240.0,
+      "line_total": 240.0,
+      "confidence": 0.889,
+      "raw_line": "1 وحبة البركه ( نصف 240.0 240.0"
+    },
+    {
+      "name": "وحبه استريس 5قطع 0",
+      "quantity": 1.0,
+      "unit_price": 215.0,
+      "line_total": 215.0,
+      "confidence": 0.694,
+      "raw_line": "1 وحبه استريس 5قطع 0 215.0"
+    }
+  ],
+  "consistency": {
+    "status": "mismatch",
+    "items_sum": 495.0,
+    "expected_total": 495.0,
+    "difference": 31.0,
+    "explanation": "Items add up to 495.00, subtotal is 495.00 (OK). subtotal + tax + service - discount = 495.00, total is 526.00 (off by +31.00)."
+  },
+  "duplicate_check": {
+    "is_possible_duplicate": false,
+    "matches": []
+  },
+  "review_required": true,
+  "review_reasons": [
+    {
+      "field": "merchant",
+      "en": "The store name may be wrong; please check it.",
+      "ar": "قد يكون اسم المتجر غير صحيح، برجاء التأكد منه."
+    },
+    {
+      "field": "total",
+      "en": "Total could not be matched to a 'Total' line; please confirm.",
+      "ar": "لم يتم العثور على سطر الإجمالي بوضوح، برجاء التأكد من المبلغ."
+    },
+    {
+      "field": "currency",
+      "en": "No currency was printed; assuming Egyptian pounds (EGP).",
+      "ar": "لم تظهر العملة على الفاتورة، تم افتراض الجنيه المصري."
+    }
+  ],
+  "ocr": {
+    "engine": "paddleocr+tesseract",
+    "engines_tried": [
+      {
+        "name": "gemini",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "google_vision",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "paddleocr",
+        "available": true,
+        "reason": "PaddleOCR ready (API 3.x, lang=ar, gpu=True, oneDNN=off)"
+      }
+    ],
+    "variant": "gray_clahe",
+    "mean_confidence": 0.665,
+    "lines": [
+      {
+        "text": "8 [60] [50]",
+        "confidence": 0.422,
+        "bbox": [
+          122,
+          542,
+          1036,
+          657
+        ]
+      },
+      {
+        "text": "...I",
+        "confidence": 0.628,
+        "bbox": [
+          972,
+          656,
+          1023,
+          683
+        ]
+      },
+      {
+        "text": "11 :",
+        "confidence": 0.608,
+        "bbox": [
+          602,
+          759,
+          1009,
+          813
+        ]
+      },
+      {
+        "text": "07:39 PM: 2026/10/31 :",
+        "confidence": 0.876,
+        "bbox": [
+          319,
+          807,
+          1008,
+          867
+        ]
+      },
+      {
+        "text": "Raphy Elkess Bichoy",
+        "confidence": 0.5,
+        "bbox": [
+          491,
+          895,
+          1007,
+          948
+        ]
+      },
+      {
+        "text": "4264211 01210700775 01282919777",
+        "confidence": 0.996,
+        "bbox": [
+          271,
+          939,
+          1007,
+          995
+        ]
+      },
+      {
+        "text": ":",
+        "confidence": 0.377,
+        "bbox": [
+          699,
+          1000,
+          999,
+          1046
+        ]
+      },
+      {
+        "text": "aill 2",
+        "confidence": 0.371,
+        "bbox": [
+          461,
+          1159,
+          965,
+          1203
+        ]
+      },
+      {
+        "text": "3 いん",
+        "confidence": 0.6,
+        "bbox": [
+          813,
+          1212,
+          991,
+          1254
+        ]
+      },
+      {
+        "text": "302 :",
+        "confidence": 0.908,
+        "bbox": [
+          777,
+          1259,
+          981,
+          1300
+        ]
+      },
+      {
+        "text": "aJl 55",
+        "confidence": 0.199,
+        "bbox": [
+          106,
+          1332,
+          955,
+          1378
+        ]
+      },
+      {
+        "text": "40.00 40.00 Cheddar Sauce 1",
+        "confidence": 1.0,
+        "bbox": [
+          98,
+          1413,
+          959,
+          1455
+        ]
+      },
+      {
+        "text": "240.0 240.0 1",
+        "confidence": 0.934,
+        "bbox": [
+          97,
+          1470,
+          954,
+          1518
+        ]
+      },
+      {
+        "text": "0 0 (a>",
+        "confidence": 0.948,
+        "bbox": [
+          126,
+          1509,
+          871,
+          1557
+        ]
+      },
+      {
+        "text": "215.0 215.0 a9 1",
+        "confidence": 0.751,
+        "bbox": [
+          92,
+          1571,
+          948,
+          1616
+        ]
+      },
+      {
+        "text": "0 0",
+        "confidence": 0.667,
+        "bbox": [
+          121,
+          1610,
+          864,
+          1657
+        ]
+      },
+      {
+        "text": "3.00",
+        "confidence": 0.5,
+        "bbox": [
+          537,
+          1661,
+          944,
+          1707
+        ]
+      },
+      {
+        "text": "495.00 :",
+        "confidence": 0.614,
+        "bbox": [
+          499,
+          1713,
+          941,
+          1761
+        ]
+      },
+      {
+        "text": "0.00",
+        "confidence": 0.787,
+        "bbox": [
+          530,
+          1765,
+          940,
+          1814
+        ]
+      },
+      {
+        "text": "495.00 :",
+        "confidence": 0.626,
+        "bbox": [
+          494,
+          1819,
+          936,
+          1870
+        ]
+      },
+      {
+        "text": "31.00",
+        "confidence": 0.5,
+        "bbox": [
+          507,
+          1866,
+          936,
+          1921
+        ]
+      },
+      {
+        "text": "526.00",
+        "confidence": 0.783,
+        "bbox": [
+          486,
+          1920,
+          935,
+          1978
+        ]
+      },
+      {
+        "text": "46000 Lanillaoss",
+        "confidence": 0.709,
+        "bbox": [
+          282,
+          1984,
+          680,
+          2031
+        ]
+      }
+    ]
+  },
+  "timings_ms": {
+    "load": 93,
+    "preprocess": 116,
+    "ocr": 3704,
+    "parse": 49,
+    "categorize": 9,
+    "consistency": 0,
+    "duplicates": 1,
+    "total": 10881
+  },
+  "warnings": [
+    "No 'Total' keyword found; using the largest amount on the receipt.",
+    "A second engine (tesseract) also read this receipt and the two readings were merged."
+  ],
+  "errors": [],
+  "pipeline_version": "1.1.0"
+}

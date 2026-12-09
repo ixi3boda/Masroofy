@@ -51,7 +51,7 @@ REQUIRED_FILES = [
     "tests/test_consistency.py", "tests/test_duplicates.py", "tests/test_preprocessing.py",
     "tests/test_generator.py", "tests/test_engine_fallback.py", "tests/test_pipeline_end_to_end.py",
     "tests/test_cloud_engines.py", "tests/test_benchmark.py", "tests/test_local_engines.py",
-    "tests/test_console.py", "tests/test_real_fixtures.py",
+    "tests/test_console.py", "tests/test_real_fixtures.py", "tests/test_review_safety.py",
     "tests/fixtures/kh_gomla_market_b.txt", "tests/fixtures/al_baraka_delivery.txt", "tests/fixtures/konafa_app.txt",
 ]
 

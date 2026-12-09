@@ -1,5 +1,5 @@
 {
-  "receipt_id": "dcf51bb7eeb0",
+  "receipt_id": "8b63113e9478",
   "status": "ok",
   "language": "en",
   "fields": {
@@ -56,12 +56,12 @@
   },
   "items": [
     {
-      "name": "1 in231",
+      "name": "5 i in211",
       "quantity": 1.0,
       "unit_price": 24.5,
       "line_total": 24.5,
       "confidence": 0.92,
-      "raw_line": "1 in231 | 24.50 24.50 1 6223001366690"
+      "raw_line": "5 i in211 | 24.50 24.50 1 6223001366690"
     },
     {
       "name": "(unnamed item)",
@@ -153,15 +153,15 @@
       }
     ],
     "variant": "gray_clahe",
-    "mean_confidence": 0.727,
+    "mean_confidence": 0.73,
     "lines": [
       {
         "text": "KHGOMLA MARKET",
-        "confidence": 0.999,
+        "confidence": 0.988,
         "bbox": [
           297,
           33,
-          652,
+          653,
           71
         ]
       },
@@ -176,21 +176,21 @@
         ]
       },
       {
-        "text": "1 in231",
-        "confidence": 0.336,
+        "text": "5 i in211",
+        "confidence": 0.322,
         "bbox": [
-          115,
+          114,
           147,
           933,
           192
         ]
       },
       {
-        "text": "二1.47",
-        "confidence": 0.312,
+        "text": "二1.47 11",
+        "confidence": 0.471,
         "bbox": [
-          363,
-          247,
+          362,
+          246,
           929,
           294
         ]
@@ -200,17 +200,17 @@
         "confidence": 1.0,
         "bbox": [
           29,
-          293,
+          292,
           927,
           336
         ]
       },
       {
-        "text": "2.430 1",
-        "confidence": 0.495,
+        "text": "2.430",
+        "confidence": 0.333,
         "bbox": [
           364,
-          345,
+          344,
           932,
           389
         ]
@@ -226,8 +226,8 @@
         ]
       },
       {
-        "text": "24 × a. 2 10 1×2",
-        "confidence": 0.803,
+        "text": "24 × . 2 10 1×2",
+        "confidence": 0.82,
         "bbox": [
           165,
           441,
@@ -242,12 +242,12 @@
           41,
           485,
           934,
-          527
+          528
         ]
       },
       {
         "text": "2 +",
-        "confidence": 0.82,
+        "confidence": 0.822,
         "bbox": [
           471,
           533,
@@ -267,9 +267,9 @@
       },
       {
         "text": "50",
-        "confidence": 0.209,
+        "confidence": 0.247,
         "bbox": [
-          220,
+          221,
           629,
           940,
           673
@@ -281,13 +281,13 @@
         "bbox": [
           38,
           673,
-          933,
+          934,
           716
         ]
       },
       {
         "text": "[0",
-        "confidence": 0.288,
+        "confidence": 0.29,
         "bbox": [
           255,
           723,
@@ -299,7 +299,7 @@
         "text": "11.00 11.00 1 2078110003172",
         "confidence": 1.0,
         "bbox": [
-          40,
+          39,
           767,
           933,
           809
@@ -307,10 +307,10 @@
       },
       {
         "text": "5 25 山",
-        "confidence": 0.348,
+        "confidence": 0.389,
         "bbox": [
           145,
-          815,
+          816,
           923,
           861
         ]
@@ -327,7 +327,7 @@
       },
       {
         "text": "1 5",
-        "confidence": 0.507,
+        "confidence": 0.538,
         "bbox": [
           501,
           909,
@@ -347,9 +347,9 @@
       },
       {
         "text": "485.50 10",
-        "confidence": 0.5,
+        "confidence": 0.636,
         "bbox": [
-          31,
+          30,
           1050,
           732,
           1101
@@ -360,9 +360,9 @@
         "confidence": 0.5,
         "bbox": [
           32,
-          1099,
+          1098,
           452,
-          1152
+          1153
         ]
       },
       {
@@ -377,7 +377,7 @@
       },
       {
         "text": "Store:446 Pos:1 User:26631",
-        "confidence": 0.988,
+        "confidence": 0.981,
         "bbox": [
           33,
           1337,
@@ -397,7 +397,7 @@
       },
       {
         "text": ",",
-        "confidence": 0.2,
+        "confidence": 0.096,
         "bbox": [
           146,
           1452,
@@ -407,7 +407,7 @@
       },
       {
         "text": "Thank You For Shopping From Us",
-        "confidence": 0.999,
+        "confidence": 1.0,
         "bbox": [
           99,
           1492,
@@ -417,7 +417,7 @@
       },
       {
         "text": "01022477787 2",
-        "confidence": 0.539,
+        "confidence": 0.492,
         "bbox": [
           162,
           1531,
@@ -438,14 +438,14 @@
     ]
   },
   "timings_ms": {
-    "load": 37,
-    "preprocess": 91,
-    "ocr": 4194,
-    "parse": 52,
+    "load": 68,
+    "preprocess": 98,
+    "ocr": 3466,
+    "parse": 56,
     "categorize": 1,
     "consistency": 0,
-    "duplicates": 1,
-    "total": 11805
+    "duplicates": 0,
+    "total": 10615
   },
   "warnings": [
     "Receipt edges not detected clearly; using the whole photo.",

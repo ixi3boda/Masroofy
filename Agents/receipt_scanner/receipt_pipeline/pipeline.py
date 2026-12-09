@@ -114,7 +114,9 @@ def parse_reading(texts: list[str], confidences: list[float], config: PipelineCo
              "line_total": item.line_total, "confidence": item.confidence, "raw_line": item.raw_line}
             for item in items
         ],
-        "_total_verified": "crosscheck" in amounts.total.source,
+        # Verified = the arithmetic checks out AND no safety check lowered it.
+        "_total_verified": "crosscheck" in amounts.total.source and amounts.total.confidence >= 0.75,
+        "_currency_confidence": currency.confidence,
     }
 
 
@@ -485,6 +487,7 @@ class ReceiptPipeline:
             source=name,
             prefer_other=result.language in preferred or other_language in preferred,
             other_total_verified=reading.pop("_total_verified"),
+            recheck_arithmetic=False,
         )
         if other_language == "ar" and result.language != "ar" and "ar" in preferred:
             # Engines trusted on Arabic (EasyOCR, PaddleOCR) do not turn English

@@ -187,7 +187,7 @@ Every option in `receipt_pipeline/config.py` can be set as `RECEIPT_<NAME>`:
 | `RECEIPT_PADDLE_ENABLE_MKLDNN` | `auto` | oneDNN speed-up; auto-off on paddlepaddle 3.3 (crash bug) |
 | `RECEIPT_PADDLE_CPU_THREADS` | `0` | 0 = all cores (max 8) |
 | `RECEIPT_PADDLE_DET_MODEL` | `PP-OCRv5_mobile_det` | `PP-OCRv5_server_det` = slower, sometimes more accurate |
-| `RECEIPT_USE_GPU` | `auto` | use a GPU when one is present |
+| `RECEIPT_USE_GPU` | `auto` | PaddleOCR uses the GPU when `paddlepaddle-gpu` is installed and sees one (README "Run on a GPU") |
 | `RECEIPT_DUPLICATE_DB_PATH` | `outputs/history.sqlite` | where scans and confirmed transactions are stored |
 | `RECEIPT_MAX_FILE_MB` | `15` | upload size limit |
 | `RECEIPT_API_WARMUP` | `1` | `0` = do not preload models at server start |
