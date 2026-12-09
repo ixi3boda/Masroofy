@@ -73,6 +73,51 @@ python sms_model.py train sms_dataset.jsonl sms_txn_model.joblib       # in the 
 python evaluate.py sms_dataset.jsonl manifest.csv --jobs 8              # writes eval_results.json; see eval_report.txt
 ```
 
+## Results (v3)
+
+The current model is **v3** (the v3 model plus the leading-zero rule), retrained on the rebuilt dataset of 3,707
+messages from 122 senders (`sms_txn_model.joblib`). Scores from `eval_report.txt`. Four tests, from easiest to
+hardest:
+
+- **random**: 5-fold random split. Optimistic: the same templates are in training and test.
+- **unseen wording**: 5-fold grouped by template, so the test wordings are never seen in training.
+- **unseen sender**: leave one sender out, so the test sender's whole format is never seen in training.
+- **real formats**: train on the fictional senders only, test on the 2,462 messages in real (`verified` and
+  `approximate`) formats. The closest to real use.
+
+| Metric | random | unseen wording | unseen sender | real formats |
+|---|---|---|---|---|
+| Transaction precision | 0.999 | 0.983 | 0.976 | 0.953 |
+| Transaction recall | 1.000 | 0.985 | 0.959 | 0.924 |
+| Transaction F1 | 0.999 | 0.984 | 0.968 | 0.938 |
+| Non-transactions rejected | 0.998 | 0.973 | 0.962 | 0.930 |
+| **Full record correct** | 0.961 | 0.763 | 0.644 | **0.394** |
+| Type | 0.995 | 0.943 | 0.935 | 0.867 |
+| Amount | 1.000 | 0.993 | 1.000 | 0.999 |
+| Currency | 1.000 | 0.993 | 1.000 | 0.999 |
+| Fee | 0.993 | 0.991 | 0.989 | 0.988 |
+| Balance after | 0.997 | 0.947 | 0.930 | 0.858 |
+| Merchant | 0.976 | 0.902 | 0.867 | 0.691 |
+| Channel | 0.998 | 0.945 | 0.931 | 0.883 |
+| Date/time | 0.999 | 0.999 | 0.999 | 0.999 |
+| Card last 4 | 1.000 | 0.979 | 0.920 | 0.877 |
+
+Full record correct by provenance:
+
+| Provenance | random | unseen wording | unseen sender | real formats |
+|---|---|---|---|---|
+| `verified` (NBE, Banque Misr, CIB, HSBC, Vodafone Cash, Orange Cash) | 0.95 | 0.52 | 0.22 | 0.18 |
+| `approximate` (guessed formats) | 0.98 | 0.94 | 0.94 | 0.58 |
+| `fictional` | 0.95 | 0.80 | 0.72 | (training only) |
+
+Compared with v3 on the old 2,200-message dataset, real-formats test: transaction F1 0.912 → 0.938,
+non-transactions rejected 79% → 93%, merchant 50.5% → 69.1%, full record 25.5% → 39.4%.
+
+How to read these: amount, currency and date are reliable on every test. Detecting transactions is good (F1 0.94
+on formats never trained on). Merchant, type and balance are the weak fields on new formats, so the app should
+let the user check them. **All messages are AI-written**, and the `approximate` senders' wording is guessed, so
+these numbers are optimistic; real SMS are needed for a true measure. Per-sender scores are in `eval_report.txt`.
+
 ## Phone export (offline)
 
 `mobile/` holds the same model for running on the phone without the server, written by

@@ -93,3 +93,19 @@ Compared on the 700 real transactions both v1 and v3 accept:
 - **channel:** 0.901 vs 0.923. v3 is worse on 15 messages. 10 are Vodafone Cash cash-outs, which v3 now correctly types as `atm_withdrawal` and so labels channel `atm`; the gold label says `wallet`. 3 are Banque Misr transfers written `التحويل اللحظي`. Catching that wording fixed them but lowered rejection of non-transactions on unseen wording, so it was left out. 13 more channel errors are on NBE incoming transfers that v1 rejected entirely.
 
 Per-sender breakdowns are in each version's `eval_report.txt`.
+
+## v3 retrained on the rebuilt dataset (current model)
+
+The model in `sms_eval_final/` is v3 plus one rule (a number written with a leading zero is never an amount),
+retrained on the rebuilt dataset: 3,707 messages from 122 senders (`sms_dataset.jsonl`, made by
+`augment_dataset.py`). The test sets differ from the 2,200-message ones above, so the numbers are not a strict
+comparison. Full table in `sms_eval_final/README.md` ("Results (v3)") and `sms_eval_final/eval_report.txt`.
+
+| real_formats | v3 (2,200 messages) | v3 retrained (3,707 messages) |
+|---|---|---|
+| tx_f1 | 0.912 | 0.938 |
+| non_tx_rejected | 0.793 | 0.930 |
+| full_record_exact | 0.255 | 0.394 |
+| merchant | 0.505 | 0.691 |
+
+The new real-formats test includes the `approximate` senders, whose wording is guessed, so it is optimistic.
