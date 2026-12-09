@@ -24,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from . import fuzzy
+from . import fuzzy, phonetic
 from .config import DATA_DIR
 from .normalize import PREPOSITION_PREFIXES, Token, fold_phrase, prefix_variants
 
@@ -62,10 +62,35 @@ GENERIC_PLACES = {
     "محل", "المحل", "السوق", "سوق", "البيت", "بيت", "الشغل", "شغل", "المكتب", "مكتب", "الجامعه",
     "الكليه", "الشارع", "شارع", "المول", "مول", "الكشك", "مكان", "حته", "الحته", "البلد", "وسط",
     "store", "shop", "home", "work", "office", "market", "mall", "place", "street", "kiosk",
-    "restaurant", "cafe", "supermarket", "town", "downtown", "city", "online", "app", "website",
+    "restaurant", "cafe", "supermarket", "clinic", "hospital", "lab", "doctor", "doctors", "town", "downtown", "city", "online", "app", "website",
     "ma7al", "elma7al", "beit", "elbeit", "sho3'l", "shoghl", "friend", "friends", "mom", "dad",
     "mother", "father", "brother", "sister", "family", "kids", "wife", "husband", "colleague",
     "اصحابي", "صحابي", "ماما", "بابا", "اخويا", "اختي", "مراتي", "جوزي", "العيال", "الولاد",
+}
+
+
+# A venue word followed by a name: "مطعم أبو شقرة", "صيدلية سيف", "مول مصر". The venue word also
+# tells us the category of an unknown shop. Folded forms (ة->ه, alef unified).
+VENUE_WORDS: dict[tuple[str, ...], Optional[str]] = {
+    ("مطعم",): "food_dining", ("كافيه",): "food_dining", ("كافيتريا",): "food_dining",
+    ("كوفي", "شوب"): "food_dining", ("صيدليه",): "health", ("عياده",): "health",
+    ("مستشفي",): "health", ("معمل",): "health", ("مول",): "shopping", ("سوبر", "ماركت"): "groceries",
+    ("سوبرماركت",): "groceries", ("ماركت",): "groceries", ("هايبر",): "groceries", ("محل",): None,
+    ("جيم",): "personal_care", ("صالون",): "personal_care", ("مكتبه",): "education", ("سنتر",): "education",
+    ("restaurant",): "food_dining", ("cafe",): "food_dining", ("pharmacy",): "health",
+    ("mat3am",): "food_dining", ("saydalia",): "health",
+}
+# "اسمه X" / "a place called X": the name follows; the category is unknown.
+NAME_MARKERS = {"اسمه", "اسمها", "اسمهم", "called", "named", "esmo", "esmaha"}
+# Words that describe a venue rather than name it ("مطعم كبير", "محل جديد").
+VENUE_DESCRIPTORS = {
+    "كبير", "صغير", "جديد", "جديده", "قديم", "قريب", "قريبه", "حلو", "حلوه", "شعبي", "غالي", "رخيص",
+    "جنب", "قصاد", "تحت", "فوق", "ورا", "اسمه", "اسمها", "بتاعنا", "بتاع", "مشهور", "هناك",
+    "big", "small", "nice", "local", "near", "nearby", "new", "old", "cheap", "expensive", "fancy",
+    # Medical specialties name the kind of clinic, not the clinic: "عيادة الأسنان" is not a shop called "الأسنان".
+    "اسنان", "الاسنان", "عيون", "العيون", "اطفال", "الاطفال", "باطنه", "الباطنه", "جلديه", "الجلديه",
+    "عظام", "العظام", "نسا", "النسا", "قلب", "القلب", "تحاليل", "التحاليل", "اشعه", "الاشعه", "علاج",
+    "طبيعي", "الطبيعي", "التامين", "تامين", "dental", "dentist", "eye", "kids", "children", "vet",
 }
 
 
@@ -131,6 +156,21 @@ class Gazetteer:
         self.fuzzy_aliases: list[tuple[str, Merchant]] = [
             (" ".join(k), mm) for k, (mm, amb) in self.index.items() if not amb and len(" ".join(k)) >= 4
         ]
+        # Non-ambiguous aliases with spaces and punctuation removed: "mc donalds" -> "mcdonalds".
+        self.joined_aliases: dict[str, Merchant] = {}
+        # Consonant skeletons of every non-ambiguous alias (see phonetic.py).
+        self.skeletons: list[tuple[str, Merchant]] = []
+        seen_sk: set[tuple[str, str]] = set()
+        for k, (mm, amb) in self.index.items():
+            if amb:
+                continue
+            joined = _join_key("".join(k))
+            if len(joined) >= 4:
+                self.joined_aliases.setdefault(joined, mm)
+            sk = phonetic.skeleton("".join(k))
+            if len(sk) >= phonetic.MIN_EXACT_LEN and (sk, mm.name) not in seen_sk:
+                seen_sk.add((sk, mm.name))
+                self.skeletons.append((sk, mm))
 
     def __len__(self) -> int:
         return len(self.merchants)
@@ -247,6 +287,50 @@ class Gazetteer:
                     if score >= threshold and score > best_score:
                         best_score = score
                         best = MerchantMatch(m.name, m.category, tok.index, tok.index + 1, 0.7, "fuzzy", tok.text)
+        if best is None:
+            best = self._find_joined(tokens, skip)
+        return best
+
+    def _find_joined(self, tokens: list[Token], skip: set[int]) -> Optional[MerchantMatch]:
+        """Two Latin words that form one alias when glued: "Mc Donalds" -> McDonald's."""
+        for a, b in zip(tokens, tokens[1:]):
+            if a.index in skip or b.index in skip or not (a.is_latin and b.is_latin):
+                continue
+            m = self.joined_aliases.get(_join_key(a.fold + b.fold))
+            if m is not None:
+                return MerchantMatch(m.name, m.category, a.index, b.index + 1, 0.8, "fuzzy", f"{a.text} {b.text}")
+        return None
+
+    # ------------------------------------------------------------------ phonetic
+    def find_phonetic(self, tokens: list[Token], skip: Optional[set[int]] = None,
+                      blocked: Optional[set[str]] = None) -> Optional[MerchantMatch]:
+        """A brand written in Arabic letters that is not in the alias list ("سلوانترا" -> Cilantro).
+
+        Only Arabic-script words are tried: Whisper spells Latin brands correctly or not at all, and
+        Latin skeletons of ordinary English words collide with brands ("breakfast" ~ "Breadfast").
+        Confidence is low on purpose, so the merchant is flagged for review.
+        """
+        skip = skip or set()
+        blocked = blocked or set()
+        best: Optional[MerchantMatch] = None
+        best_key = (99, 0)
+        for tok in tokens:
+            if tok.index in skip or tok.is_number or not tok.is_arabic:
+                continue
+            variants = [w for _, w in prefix_variants(tok.fold)]
+            if any(w in blocked or w in STOPWORDS or w in GENERIC_PLACES for w in variants):
+                continue
+            for word in variants:
+                sk = phonetic.arabic_skeleton(word)
+                if len(sk) < phonetic.MIN_EXACT_LEN:
+                    continue
+                for alias_sk, m in self.skeletons:
+                    if phonetic.skeleton_match(sk, alias_sk):
+                        key = (phonetic.edit_distance(sk, alias_sk), -len(sk))
+                        if key < best_key:
+                            best_key = key
+                            best = MerchantMatch(m.name, m.category, tok.index, tok.index + 1, 0.55, "phonetic",
+                                                 tok.text)
         return best
 
     # ------------------------------------------------------------------- pattern
@@ -274,6 +358,43 @@ class Gazetteer:
                     return False
             return True
 
+        def name_after(start: int) -> int:
+            """End index of a 1-3 word name starting at `start` (== start when there is none)."""
+            end = start
+            while end < n and end - start < 3 and usable(end, start) and tokens[end].fold not in VENUE_DESCRIPTORS:
+                end += 1
+                if tokens[end - 1].is_number:
+                    break
+            return end
+
+        # 1. A venue word or "اسمه/called" right before the name: "مطعم أبو شقرة", "a place called Zooba".
+        for i in range(n):
+            if i in skip:
+                continue
+            category: Optional[str] = None
+            start = None
+            for venue, cat in VENUE_WORDS.items():
+                k = len(venue)
+                if tuple(t.fold for t in tokens[i : i + k]) == venue or (
+                    k == 1 and any(v == venue[0] for _, v in prefix_variants(tokens[i].fold))
+                ):
+                    category, start = cat, i + k
+                    break
+            if start is None and tokens[i].fold in NAME_MARKERS:
+                start = i + 1
+            if start is None:
+                continue
+            if start < n and tokens[start].fold in NAME_MARKERS:  # "مطعم اسمه X", "a cafe called X"
+                start += 1
+            while start < n and tokens[start].fold in ("the", "a", "el"):
+                start += 1
+            end = name_after(start)
+            if end == start:
+                continue
+            text = " ".join(t.text for t in tokens[start:end])
+            return MerchantMatch(_restore_case(text, original_text), category, start, end, 0.6, "pattern", text)
+
+        # 2. A name right after a preposition ("at Cilantro", "عند عم حسن").
         for i, tok in enumerate(tokens):
             if i in skip:
                 continue
@@ -284,11 +405,9 @@ class Gazetteer:
                     start += 1
             if start is None or not usable(start):
                 continue
-            end = start
-            while end < n and end - start < 3 and usable(end, start):
-                end += 1
-                if tokens[end - 1].is_number:
-                    break
+            end = name_after(start)
+            if end == start:  # "at the dental clinic": a description, not a name
+                continue
             span_tokens = tokens[start:end]
             # Arabic words after "في" are usually common nouns; require that a Latin proper
             # noun is present, or that the preposition is "عند"/"من" (people/shops).
@@ -298,6 +417,10 @@ class Gazetteer:
             display = _restore_case(text, original_text)
             return MerchantMatch(display, None, start, end, 0.5, "pattern", text)
         return None
+
+
+def _join_key(s: str) -> str:
+    return re.sub(r"[\s'’.\-&+]", "", s.lower())
 
 
 def _midsentence_capitalized(text: str) -> set[str]:

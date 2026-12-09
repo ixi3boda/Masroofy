@@ -1,0 +1,83 @@
+training data: train_strict.tsv, 2988 sentences; 5-fold CV on it: 0.924 (same generator, so expect it to be high)
+
+FRESH TEST (n=166)
+  rules              0.313
+  classifier         0.494
+  hybrid tau=0.0     0.554
+  hybrid tau=0.3     0.506
+  hybrid tau=0.4     0.476
+  hybrid tau=0.5     0.458
+  hybrid tau=0.6     0.440
+  rules confident on 61: rules right 48
+  rules unsure on 105: classifier right 44
+
+  classifier mistakes on the sentences the rules were unsure about:
+    food_dining      -> transport        p=0.44  جبت كبدة وسجق من العربية اللي على الناصية بخمسين
+    food_dining      -> housing          p=0.42  grabbed a quick bite near the office for 120
+    food_dining      -> entertainment    p=0.48  had sushi with friends 900 pounds
+    food_dining      -> personal_care    p=0.13  ordered biryani 260 EGP
+    food_dining      -> shopping         p=0.16  كوباية سحلب وبسبوسة ب٧٠ جنيه
+    groceries        -> personal_care    p=0.24  جبت كيلو موز وكيلو برتقال ب٦٠
+    groceries        -> transport        p=0.34  اشتريت مسحوق غسيل وصابون للبيت ب٢٢٠
+    groceries        -> gifts_donations  p=0.14  دفعت ١٥٠ جنيه في الفكهاني
+    groceries        -> food_dining      p=0.19  picked up some tuna cans and pasta for 300
+    groceries        -> gifts_donations  p=0.79  جبت كرتونة مية معدنية ب١٢٠
+    groceries        -> personal_care    p=0.28  جبت زبادي وزبدة ب٧٥
+    groceries        -> food_dining      p=0.42  جبت سمك من السوق ب٣٥٠
+    transport        -> gifts_donations  p=0.16  the driver charged me 80 to Nasr City
+    transport        -> groceries        p=0.18  ادفعت ١٥ جنيه للسرفيس
+    transport        -> bills_utilities  p=0.45  رسوم الكوبري ١٥ جنيه
+    transport        -> personal_care    p=0.12  took the ferry 10 pounds
+    transport        -> health           p=0.20  ركبت المعدية بخمسة جنيه
+    fuel             -> groceries        p=0.20  حطيت ٢٠ لتر ٩٢ بالف ومية
+    shopping         -> personal_care    p=0.17  اشتريت بلوفر شتوي ب٧٥٠
+    shopping         -> personal_care    p=0.19  جبت شبشب ب١٢٠
+    shopping         -> personal_care    p=0.50  اشتريت نضارة شمس ب١٢٠٠
+    shopping         -> food_dining      p=0.16  دفعت ٤٠٠ في طقم سرير
+    shopping         -> electronics      p=0.70  جبت ساعة يد ب٢٠٠٠
+    shopping         -> electronics      p=0.13  got a pair of socks and a scarf for 250
+    electronics      -> housing          p=0.22  اشتريت ريموت للتكييف ب١٥٠
+    electronics      -> shopping         p=0.57  bought a smartwatch 3500
+    electronics      -> personal_care    p=0.14  جبت مروحة ب١٢٠٠
+    electronics      -> transport        p=0.18  اشتريت ميكروويف ب٤٥٠٠
+    bills_utilities  -> groceries        p=0.19  دفعت الزبالة ٣٠ جنيه
+    bills_utilities  -> housing          p=0.19  دفعت النور ٤٥٠
+    mobile_internet  -> housing          p=0.15  دفعت الادسل ٤٠٠
+    health           -> food_dining      p=0.19  جبت بنادول ومضاد حيوي ب١٨٠
+    health           -> groceries        p=0.12  اشتريت نضارة نظر ب١٥٠٠
+    health           -> housing          p=0.13  دفعت تطعيم الأنفلونزا ٢٥٠
+    education        -> personal_care    p=0.14  جبت ملازم الترم ب٣٠٠
+    education        -> housing          p=0.52  دفعت مصاريف الحضانة ٢٥٠٠
+    education        -> housing          p=0.19  دفعت تمن امتحان التوفل ٥٠٠٠
+    education        -> bills_utilities  p=0.60  دفعت رسوم الكلية ٨٠٠٠
+    education        -> electronics      p=0.26  دفعت ٢٠٠ مجموعة تقوية
+    entertainment    -> groceries        p=0.21  لعبنا بلياردو ب١٢٠
+    entertainment    -> travel           p=0.64  دفعت تذكرة حديقة الحيوان ٢٠
+    entertainment    -> housing          p=0.27  دخلنا السيرك ب٣٠٠
+    entertainment    -> electronics      p=0.57  حجزت ملعب كورة ساعة ب٣٠٠
+    subscriptions    -> groceries        p=0.22  iCloud storage 50 pounds
+    subscriptions    -> housing          p=0.13  renewed Canva pro 300
+    subscriptions    -> entertainment    p=0.18  Apple Music 75
+    housing          -> food_dining      p=0.16  ركبت سيراميك المطبخ ب٤٠٠٠
+    housing          -> bills_utilities  p=0.39  fixed the water heater 400
+    personal_care    -> electronics      p=0.14  اشتريت مزيل عرق ب٩٠
+    personal_care    -> income           p=0.36  got my eyebrows done 150
+    personal_care    -> food_dining      p=0.19  دفعت ٣٠٠ ساونا وجاكوزي
+    personal_care    -> shopping         p=0.15  bought sunscreen 400
+    gifts_donations  -> groceries        p=0.20  اديت البواب عيدية ١٠٠
+    gifts_donations  -> transport        p=0.25  gave 200 to the mosque
+    gifts_donations  -> mobile_internet  p=0.13  اديت شحات ٢٠ جنيه
+    gifts_donations  -> transport        p=0.26  sent 500 to the orphanage
+    travel           -> housing          p=0.22  حجزت شاليه في العين السخنة ب٦٠٠٠
+    travel           -> housing          p=0.22  دفعت فيزا السفارة ٣٠٠٠
+    other            -> shopping         p=0.18  دفعت غرامة مرور ٥٠٠
+    other            -> groceries        p=0.20  سلفت صاحبي ١٠٠٠
+    other            -> education        p=0.48  مصاريف متفرقة ٢٠٠
+
+OLD TEST SETS (regression check; the rules were tuned on these)
+  challenge_unseen.jsonl                   n= 30  rules 1.000  classifier 0.833  hybrid(tau=0.5) 1.000
+  holdout_v2.jsonl                         n= 90  rules 0.967  classifier 0.756  hybrid(tau=0.5) 0.967
+  phrases.jsonl                            n=100  rules 1.000  classifier 0.810  hybrid(tau=0.5) 1.000
+  recognizer_style/challenge_unseen.jsonl  n= 30  rules 1.000  classifier 0.833  hybrid(tau=0.5) 1.000
+  recognizer_style/holdout_v2.jsonl        n= 90  rules 0.978  classifier 0.733  hybrid(tau=0.5) 0.978
+  recognizer_style/phrases.jsonl           n= 90  rules 1.000  classifier 0.822  hybrid(tau=0.5) 1.000

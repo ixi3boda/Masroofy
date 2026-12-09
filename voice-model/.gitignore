@@ -8,13 +8,7 @@ results/
 *.db
 .env
 voice-expense-pipeline.zip
-eval/audio/synthetic/
-eval/audio/real/
-eval/audio/collected/
-eval/dataset/real_labels.csv
-eval/dataset/real.jsonl
-eval/dataset/real_manifest.csv
-tests/fixtures/*.wav
-tests/fixtures/*.txt
-.gradio/
+eval/dataset/recognizer_style/
 flagged/
+# Users' confirmed sentences (training/category_classifier/export_confirmed.py): personal data
+training/category_classifier/confirmed_*.tsv

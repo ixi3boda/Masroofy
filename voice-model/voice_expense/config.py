@@ -1,7 +1,7 @@
 """Settings for the whole pipeline.
 
 WHY this module exists:
-    Every tunable value (which ASR backend, which LLM, thresholds, file paths)
+    Every tunable value (extraction mode, which LLM, thresholds, file paths)
     lives in one place so teammates change behaviour through a `.env` file
     instead of editing code.
 
@@ -28,11 +28,6 @@ logger = logging.getLogger("voice_expense")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = Path(__file__).resolve().parent
 DATA_DIR = PACKAGE_DIR / "data"
-
-DEFAULT_INITIAL_PROMPT = (
-    "دفعت 150 جنيه في Uber امبارح. صرفت 250 على groceries. "
-    "اشتريت من Carrefour بـ 320 جنيه."
-)
 
 _dotenv_loaded = False
 
@@ -84,18 +79,14 @@ def _get_bool(name: str, default: bool) -> bool:
 class Settings:
     """All runtime settings with safe defaults. Create with `get_settings()`."""
 
-    asr_backend: str = "auto"
-    whisper_model: str = "small"
-    whisper_device: str = "cpu"
-    asr_language: str = "ar"
-    asr_initial_prompt: str = DEFAULT_INITIAL_PROMPT
-    asr_max_duration_s: float = 60.0
-    max_upload_mb: float = 10.0
-    openai_asr_model: str = "whisper-1"
-
     extractor_mode: str = "hybrid"
     hybrid_confidence_threshold: float = 0.6
     review_confidence_threshold: float = 0.6
+    # Phone speech recognizer confidence (0..1) below this flags the amount for review.
+    speech_review_confidence: float = 0.5
+    multi_expense: bool = True  # split "200 at Carrefour and 50 on Uber" into two drafts
+    # Trained category model (category_model.py), used only when no keyword or merchant gives the category.
+    category_model: bool = True
 
     llm_provider: str = "none"
     llm_model: str = ""
@@ -110,6 +101,9 @@ class Settings:
     timezone_name: str = "Africa/Cairo"
     default_currency: str = "EGP"
     log_level: str = "WARNING"
+    # Comma-separated browser origins for the REST API. "*" = any; empty = CORS off
+    # (right when only the backend calls this service, server to server).
+    cors_allowed_origins: str = "*"
 
     warnings: list[str] = field(default_factory=list)
 
@@ -133,17 +127,12 @@ def get_settings() -> Settings:
     """Read settings from the environment (and `.env`). Never raises."""
     _load_dotenv_once()
     s = Settings(
-        asr_backend=_get_str("ASR_BACKEND", "auto").lower(),
-        whisper_model=_get_str("WHISPER_MODEL", "small"),
-        whisper_device=_get_str("WHISPER_DEVICE", "cpu").lower(),
-        asr_language=_get_str("ASR_LANGUAGE", "ar").lower(),
-        asr_initial_prompt=_get_str("ASR_INITIAL_PROMPT", DEFAULT_INITIAL_PROMPT),
-        asr_max_duration_s=_get_float("ASR_MAX_DURATION_S", 60.0),
-        max_upload_mb=_get_float("MAX_UPLOAD_MB", 10.0),
-        openai_asr_model=_get_str("OPENAI_ASR_MODEL", "whisper-1"),
         extractor_mode=_get_str("EXTRACTOR_MODE", "hybrid").lower(),
         hybrid_confidence_threshold=_get_float("HYBRID_CONFIDENCE_THRESHOLD", 0.6),
         review_confidence_threshold=_get_float("REVIEW_CONFIDENCE_THRESHOLD", 0.6),
+        speech_review_confidence=_get_float("SPEECH_REVIEW_CONFIDENCE", 0.5),
+        multi_expense=_get_bool("MULTI_EXPENSE", True),
+        category_model=_get_bool("CATEGORY_MODEL", True),
         llm_provider=_get_str("LLM_PROVIDER", "none").lower(),
         llm_model=_get_str("LLM_MODEL", ""),
         anthropic_api_key=_get_str("ANTHROPIC_API_KEY", ""),
@@ -156,6 +145,7 @@ def get_settings() -> Settings:
         timezone_name=_get_str("TIMEZONE", "Africa/Cairo"),
         default_currency=_get_str("DEFAULT_CURRENCY", "EGP").upper(),
         log_level=_get_str("LOG_LEVEL", "WARNING").upper(),
+        cors_allowed_origins=os.environ.get("CORS_ALLOWED_ORIGINS", "*").strip(),
     )
     if s.extractor_mode not in {"rules", "llm", "hybrid"}:
         s.warnings.append(f"Unknown EXTRACTOR_MODE={s.extractor_mode!r}; using 'hybrid'.")
@@ -163,9 +153,6 @@ def get_settings() -> Settings:
     if s.llm_provider not in {"none", "anthropic", "openai_compatible"}:
         s.warnings.append(f"Unknown LLM_PROVIDER={s.llm_provider!r}; using 'none'.")
         s.llm_provider = "none"
-    if s.asr_language not in {"auto", "ar", "en"}:
-        s.warnings.append(f"Unknown ASR_LANGUAGE={s.asr_language!r}; using 'ar'.")
-        s.asr_language = "ar"
     for w in s.warnings:
         logger.warning(w)
     try:

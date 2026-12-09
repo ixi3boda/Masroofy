@@ -250,7 +250,7 @@ Return JSON ONLY (no prose, no code fences) with exactly these keys:
 Rules:
 - amount is the money paid or received, always positive. null if no amount is said. Ignore quantities (2 كيلو), times (الساعة 3) and dates.
 - Egyptian number words: مية=100, ميتين=200, خمسمية=500, ألف=1000, ألف ونص=1500, مية ونص=150, ربع=0.25.
-- Default currency is EGP when none is said. جنيه/pounds/LE = EGP. استرليني/£ = GBP.
+- Default currency is EGP when none is said. جنيه/pounds/LE/£/lbs = EGP. استرليني/sterling = GBP.
 - merchant: the shop/brand/app name in its usual Latin spelling (أوبر -> Uber, كارفور -> Carrefour); null if none.
 - category must be one of these ids:
 {cats}

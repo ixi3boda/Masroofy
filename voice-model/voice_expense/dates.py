@@ -31,10 +31,14 @@ from .normalize import Token, prefix_variants
 TODAY_WORDS = {"النهارده", "انهارده", "النهاردا", "اليوم", "today", "tonight", "ennaharda", "elnaharda",
                "nharda", "innaharda", "naharda", "enaharda"}
 YESTERDAY_WORDS = {"امبارح", "مبارح", "امس", "البارحه", "yesterday", "embare7", "mbare7", "embareh",
-                   "imbarih", "mbarh", "embar7", "imbare7"}
+                   "imbarih", "mbarh", "embar7", "imbare7",
+                   "بارح",  # Whisper often hears "امبارح" as "من بارح"
+                   "امبار"}  # ... or cuts its last letter: "صرفت 150 على groceries. امبار"
 TOMORROW_WORDS = {"بكره", "بكرا", "tomorrow", "bokra", "bukra"}
 LAST_WORDS_AFTER = [("اللي", "فات"), ("الي", "فات"), ("اللي", "فاتت"), ("الماضي",), ("الفايت",), ("اللي", "فاته"),
-                    ("elly", "fat"), ("eli", "fat"), ("ely", "fat")]
+                    ("elly", "fat"), ("eli", "fat"), ("ely", "fat"),
+                    # Whisper glues "اللي فات" into one word: "الليفاته", "اليفات".
+                    ("الليفات",), ("الليفاته",), ("اليفات",), ("اليفاته",), ("الليفاتت",)]
 NEXT_WORDS_AFTER = [("اللي", "جاي"), ("الجاي",), ("القادم",)]
 
 TIME_OF_DAY: dict[str, str] = {
@@ -44,12 +48,13 @@ TIME_OF_DAY: dict[str, str] = {
     "dohr": "13:00", "eldohr": "13:00", "lunchtime": "13:00", "midday": "13:00",
     "العصر": "16:00", "عصر": "16:00", "afternoon": "16:00", "3asr": "16:00", "el3asr": "16:00",
     "المغرب": "18:00", "maghrib": "18:00", "sunset": "18:00",
-    "المسا": "19:00", "مساء": "19:00", "evening": "19:00", "masa": "19:00", "elmasa": "19:00",
+    # Lookups use folded words, so "مساء" is also listed as "مسا".
+    "المسا": "19:00", "مساء": "19:00", "مسا": "19:00", "evening": "19:00", "masa": "19:00", "elmasa": "19:00",
     "بالليل": "21:00", "الليل": "21:00", "ليلا": "21:00", "بليل": "21:00", "ليل": "21:00",
     "night": "21:00", "tonight": "21:00", "bellel": "21:00", "belleil": "21:00", "bel-leil": "21:00", "leil": "21:00",
 }
 # Words that, after an hour, mean PM / AM.
-PM_WORDS = {"بالليل", "الليل", "بليل", "ليلا", "مساء", "المسا", "م", "pm", "p.m", "evening", "night",
+PM_WORDS = {"بالليل", "الليل", "بليل", "ليلا", "مساء", "مسا", "المسا", "م", "pm", "p.m", "evening", "night",
             "العصر", "المغرب", "bellel", "belleil", "leil"}
 NIGHT_WORDS = {"بالليل", "الليل", "بليل", "ليلا", "night", "bellel", "belleil", "leil"}
 AM_WORDS = {"الصبح", "صباحا", "الصباح", "ص", "am", "a.m", "morning", "sob7", "elsob7"}
@@ -77,6 +82,65 @@ _MONTH_NEEDS_NUMBER = {"may", "mar", "jun", "dec", "sat", "sun", "wed"}
 DAY_UNITS = {"يوم": 1, "ايام": 1, "يومين": 2, "day": 1, "days": 1, "ayam": 1,
              "اسبوع": 7, "اسابيع": 7, "اسبوعين": 14, "week": 7, "weeks": 7}
 _ORDINAL_RE = re.compile(r"^(\d{1,2})(st|nd|rd|th)$")
+ORDINAL_WORDS: dict[str, int] = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+    "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "fifteenth": 15, "twentieth": 20, "thirtieth": 30,
+}
+# MSA ordinals (folded), which Whisper writes for spoken numbers: "الساعة الثالثة" (3 o'clock),
+# "الخامس من نوفمبر" (5 November). Only read in hour and day-of-month positions.
+AR_ORDINALS: dict[str, int] = {
+    "الاول": 1, "الاولي": 1, "الحادي": 1, "الحاديه": 1, "الثاني": 2, "الثانيه": 2, "التاني": 2, "التانيه": 2,
+    "الثالث": 3, "الثالثه": 3, "التالت": 3, "التالته": 3, "الرابع": 4, "الرابعه": 4, "الخامس": 5, "الخامسه": 5,
+    "السادس": 6, "السادسه": 6, "السابع": 7, "السابعه": 7, "الثامن": 8, "الثامنه": 8, "التامن": 8, "التامنه": 8,
+    "التاسع": 9, "التاسعه": 9, "العاشر": 10, "العاشره": 10,
+}
+AR_ORDINAL_TENS: dict[str, int] = {"العشرين": 20, "العشرون": 20, "الثلاثين": 30, "الثلاثون": 30, "التلاتين": 30}
+_ORDINAL_TEEN = {"عشر", "عشره"}
+
+
+def _ar_ordinal_at(tokens: list[Token], i: int) -> Optional[tuple[int, int]]:
+    """An MSA ordinal at tokens[i] ("الخامس", "الحادي عشر", "الخامس والعشرين"): (value, end) or None."""
+    n = len(tokens)
+    if i >= n:
+        return None
+    f = tokens[i].fold
+    if f in AR_ORDINAL_TENS:
+        return AR_ORDINAL_TENS[f], i + 1
+    if f not in AR_ORDINALS:
+        return None
+    v, end = AR_ORDINALS[f], i + 1
+    if end < n and tokens[end].fold in _ORDINAL_TEEN:
+        return v + 10, end + 1
+    if end < n:
+        nxt = tokens[end].fold
+        tens = nxt[1:] if nxt.startswith("و") else None
+        if tens in AR_ORDINAL_TENS:
+            return v + AR_ORDINAL_TENS[tens], end + 1
+        if nxt == "و" and end + 1 < n and tokens[end + 1].fold in AR_ORDINAL_TENS:
+            return v + AR_ORDINAL_TENS[tokens[end + 1].fold], end + 2
+    return v, end
+
+
+def _fuzzy_weekday(tok: Token) -> Optional[str]:
+    """An Arabic weekday with one letter misheard ("الخنيس" -> "الخميس"), same length, 6+ letters."""
+    for v in _variants(tok):
+        if len(v) < 6 or not v.startswith("ال"):
+            continue
+        for key in WEEKDAYS:
+            if len(key) == len(v) and key.startswith("ال") and sum(a != b for a, b in zip(key, v)) == 1:
+                return key
+    return None
+
+
+_MONTH_START_WORDS = {"اول", "بدايه", "awel", "awal"}
+_THIS_MONTH = {"الشهر", "el shahr", "elshahr"}
+
+
+def _ordinal_day(tok: Token) -> Optional[int]:
+    m = _ORDINAL_RE.match(tok.fold)
+    if m:
+        return int(m.group(1))
+    return ORDINAL_WORDS.get(tok.fold)
 _DMY_RE = re.compile(r"^(\d{1,2})[/\-.](\d{1,2})(?:[/\-.](\d{2,4}))?$")
 _YMD_RE = re.compile(r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$")
 _HM_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
@@ -245,6 +309,8 @@ def parse_datetime(tokens: list[Token], now: datetime, skip: Optional[set[int]] 
                 continue
         # ---- weekdays -------------------------------------------------------------
         wd_key = _match_any(tok, WEEKDAYS)
+        if wd_key is None and ((i > 0 and tokens[i - 1].fold == "يوم") or is_last_after(i + 1)):
+            wd_key = _fuzzy_weekday(tok)  # "يوم الخنيس اللي فات": a weekday Whisper misheard
         if wd_key is not None and not (wd_key in _MONTH_NEEDS_NUMBER):
             start = i
             if i > 0 and tokens[i - 1].fold in ("يوم", "on", "el", "youm", "yom") and (i - 1) not in skip:
@@ -343,12 +409,19 @@ def parse_datetime(tokens: list[Token], now: datetime, skip: Optional[set[int]] 
             num = _number_at(tokens, j) if j < n else None
             before = None
             k = i - 1
-            if k >= 0 and tokens[k].fold in ("of",):
+            if k >= 0 and tokens[k].fold in ("of", "من"):
                 k -= 1
             if k >= 0 and (k not in skip):
                 before = _number_at(tokens, k)
-                if before and before[1] not in (i, i - 1 if tokens[i - 1].fold == "of" else -99):
+                if before and before[1] not in (i, i - 1 if tokens[i - 1].fold in ("of", "من") else -99):
                     before = None
+                if before is None:
+                    # "الخامس من نوفمبر", "الحادي عشر من نوفمبر": an ordinal ending right before (من) the month
+                    for k0 in (k, k - 1, k - 2):
+                        ordv = _ar_ordinal_at(tokens, k0) if k0 >= 0 and k0 not in skip else None
+                        if ordv and ordv[1] == k + 1:
+                            before, k = (float(ordv[0]), ordv[1]), k0
+                            break
             day_num: Optional[int] = None
             used = {i}
             if before and 1 <= before[0] <= 31 and before[0] == int(before[0]):
@@ -402,19 +475,44 @@ def parse_datetime(tokens: list[Token], now: datetime, skip: Optional[set[int]] 
                     consumed.update(range(i, num[1]))
                     i = num[1]
                     continue
-        if f == "the" and i + 1 < n and _ORDINAL_RE.match(tokens[i + 1].fold):
-            day_num = int(_ORDINAL_RE.match(tokens[i + 1].fold).group(1))  # type: ignore[union-attr]
+        if f == "the" and i + 1 < n and _ordinal_day(tokens[i + 1]) is not None:
+            day_num = _ordinal_day(tokens[i + 1])  # type: ignore[assignment]
+            end = i + 2
+            # "the first of the month" / "the 3rd of this month"
+            for tail in (("of", "the", "month"), ("of", "this", "month")):
+                if _seq_at(tokens, end, tail):
+                    end += len(tail)
+                    break
+            # A spelled-out ordinal is a date only in a date phrase: not "the first coffee".
+            if (not _ORDINAL_RE.match(tokens[i + 1].fold) and end == i + 2
+                    and not (i > 0 and tokens[i - 1].fold == "on")):
+                i += 1
+                continue
             d = _safe_date(today.year, today.month, day_num)
             if d is None or d > today:
                 prev_month = (today.replace(day=1) - timedelta(days=1))
                 d = _safe_date(prev_month.year, prev_month.month, day_num)
             if d:
-                cands.append(_Cand(d, 0.7, False, "explicit", 4))
-                consumed.update({i, i + 1})
+                cands.append(_Cand(d, 0.7 if end == i + 2 else 0.85, False, "explicit", 4))
+                consumed.update(range(i, end))
                 if i > 0 and tokens[i - 1].fold == "on":
                     consumed.add(i - 1)
-                i += 2
+                i = end
                 continue
+        # ---- "اول الشهر" (start of this month), "اول الشهر اللي فات" (of last month) -------------
+        if _match_any(tok, _MONTH_START_WORDS) and i + 1 < n and tokens[i + 1].fold in _THIS_MONTH:
+            end = i + 2
+            back = is_last_after(end)
+            first = today.replace(day=1)
+            if back:
+                first = (first - timedelta(days=1)).replace(day=1)
+                end += back
+            elif end < n and tokens[end].fold in ("ده", "دا", "da"):
+                end += 1
+            cands.append(_Cand(first, 0.85, False, "explicit", 4))
+            consumed.update(range(i, end))
+            i = end
+            continue
 
         # ---- explicit times ---------------------------------------------------------
         hour_hit = None  # (hour_float, minute, end_index, start_index)
@@ -424,6 +522,9 @@ def parse_datetime(tokens: list[Token], now: datetime, skip: Optional[set[int]] 
                 hour_hit = (int(hm.group(1)), int(hm.group(2)), i + 2, i)
             else:
                 num = _number_at(tokens, i + 1)
+                if num is None:
+                    ordv = _ar_ordinal_at(tokens, i + 1)  # "الساعة الثالثة"
+                    num = (float(ordv[0]), ordv[1]) if ordv else None
                 if num and 0 <= num[0] <= 24:
                     hv = num[0]
                     hour_hit = (int(hv), int(round((hv - int(hv)) * 60)), num[1], i)

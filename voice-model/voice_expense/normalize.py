@@ -168,11 +168,18 @@ _AR_PREFIXES = ("وبال", "وال", "بال", "فال", "كال", "لل", "ا�
 PREPOSITION_PREFIXES = {"ف", "ب", "ل", "بال", "فال", "لل", "وب", "ول", "وف", "وبال"}
 
 
+# Whisper is trained mostly on Modern Standard Arabic and often adds a case or nisba ending to an
+# Egyptian word: "للشغلي" (للشغل), "الصبحي" (الصبح), "للجيمي" (للجيم), "دولارا" / "دولاراً" (دولار).
+_WHISPER_ENDINGS = ("ي", "ا")
+_MIN_LEN_FOR_ENDING = 4
+
+
 def prefix_variants(folded: str) -> list[tuple[str, str]]:
     """All (prefix, rest) splits of an Arabic word, starting with ("", word).
 
     Example: "بالفيزا" -> [("", "بالفيزا"), ("بال", "فيزا"), ("بال", "الفيزا"), ("ب", "الفيزا")]
-    The caller tries each `rest` against its dictionary.
+    The caller tries each `rest` against its dictionary, in order. Versions without a final ي/ا
+    (see _WHISPER_ENDINGS) come LAST, so a word that is in a dictionary as written always wins.
     """
     out: list[tuple[str, str]] = [("", folded)]
     if not folded or not _ARABIC_CHAR.match(folded):
@@ -188,7 +195,14 @@ def prefix_variants(folded: str) -> list[tuple[str, str]]:
                 if c not in seen:
                     seen.add(c)
                     out.append((p, c))
-    return out
+    extra: list[tuple[str, str]] = []
+    for p, rest in out:
+        if len(rest) >= _MIN_LEN_FOR_ENDING and rest.endswith(_WHISPER_ENDINGS):
+            stem = rest[:-1]
+            if stem not in seen:
+                seen.add(stem)
+                extra.append((p, stem))
+    return out + extra
 
 
 def detect_language(text: str) -> str:

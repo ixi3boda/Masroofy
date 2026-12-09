@@ -69,6 +69,15 @@ HUNDRED_FIXED: dict[str, int] = {
     "تمنميه": 800, "تمانميه": 800, "ثمانمايه": 800, "ثمنمايه": 800, "تسعميه": 900, "تسعمايه": 900,
     "metein": 200, "mitin": 200, "teltemeya": 300, "rob3omeya": 400, "khomsomeya": 500, "5omsomeya": 500,
 }
+HUNDRED_MULT.update({"ماءه": 100})
+# MSA spellings that Whisper writes for Egyptian speech: "مائتان"/"ماءتان" (200), "ثلاثمئة" (300)...
+HUNDRED_FIXED.update({"مايتان": 200, "ماءتان": 200, "ماءتين": 200, "ماتين": 200, "ماتان": 200, "مئتي": 200})
+for _stem, _v in (("تلت", 300), ("تلات", 300), ("ثلاث", 300), ("ثلث", 300), ("ربع", 400), ("اربع", 400),
+                  ("خمس", 500), ("ست", 600), ("سبع", 700), ("تمن", 800), ("تمان", 800), ("ثمان", 800),
+                  ("ثمن", 800), ("تسع", 900)):
+    for _tail in ("ميه", "مايه", "مئه", "ماءه"):
+        HUNDRED_FIXED.setdefault(_stem + _tail, _v)
+
 THOUSAND_MULT: dict[str, int] = {
     "الف": 1000, "الاف": 1000, "تلاف": 1000, "الوف": 1000,
     "thousand": 1000, "thousands": 1000, "k": 1000, "grand": 1000, "alf": 1000, "talaf": 1000, "alaf": 1000,
@@ -85,7 +94,13 @@ FRACTIONS: dict[str, Decimal] = {
 }
 CONNECTORS = {"و", "and", "w", "we"}
 # Words that are numbers ONLY before a scale word: "تمن تلاف" = 8000, but "تمن البنزين" = "the price of petrol".
-CONSTRUCT_ONLY: dict[str, int] = {"تمن": 8, "ثمن": 8}
+# "تلت" is "a third" on its own but "three" in "تلت تلاف" (3000) and "تلت مية" (Whisper's split of "تلتمية" = 300).
+CONSTRUCT_ONLY: dict[str, int] = {"تمن": 8, "ثمن": 8, "تلت": 3, "ثلث": 3}
+# Scale words that only follow a COUNT (3-10), never a fraction: "تلاف"/"آلاف" are plurals, and
+# "ربع مية" is Whisper's split of "ربعمية" (400), while nobody says "a quarter of a hundred".
+COUNT_ONLY_SCALES = {"تلاف", "الاف", "ميه", "مايه", "مئه"}
+# A fraction word that STARTS a number before a scale: "نص مليون" = 500,000, "ربع مليون" = 250,000.
+LEADING_FRACTION_SCALES = ("hundred", "thousand", "million")
 
 # Words after a number that make it a quantity/duration, not money.
 QUANTITY_UNITS = {
@@ -231,6 +246,11 @@ def lookup_number_word(folded: str) -> Optional[tuple[str, Decimal, bool]]:
             hit = _classify(folded[len(p):])
             if hit:
                 return hit[0], hit[1], p.startswith("و")
+    # Whisper writes the Egyptian "wi-" (and) before a consonant cluster as "وا": "خمسة واتلاتين" = 35.
+    if folded.startswith("وا") and len(folded) >= 5:
+        hit = _classify(folded[2:])
+        if hit and hit[0] == "unit":
+            return hit[0], hit[1], True
     return None
 
 
@@ -270,7 +290,10 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
                     continue
                 if tokens[j + 1].is_number and last_scale >= 100:
                     v = parse_digit_token(tokens[j + 1].text)
-                    if v is not None and v < last_scale:
+                    # After a DIGIT scale ("1000 و 250") only a round thousand joins a multiple of ten, so
+                    # "100 و 3 علب" (100 and 3 boxes) stays two numbers.
+                    digit_ok = not last_was_digit or (last_scale >= 1000 and v is not None and v % 10 == 0)
+                    if v is not None and v < last_scale and digit_ok:
                         pending_connector = True
                         j += 1
                         continue
@@ -298,6 +321,10 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
                 current += v
             else:
                 current = v
+                # Whisper writes "ألف وربع" as "1000 وربع" and "ألف ومتين" as "1000 و 200": a round
+                # digit number acts as a scale for the fraction or number that follows (= 1250, 1200).
+                if v >= 100 and v == v.to_integral_value():
+                    last_scale = 1000 if v % 1000 == 0 else (100 if v % 100 == 0 else 1)
             have_any = True
             last_was_digit = True
             pending_connector = False
@@ -310,6 +337,16 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
                 hit = ("unit", D(CONSTRUCT_ONLY[f]), False)
         if hit is None:
             break
+        # A fraction at the very start of a number: "نص مليون", "ربع مليون", "half a million".
+        if hit[0] == "fraction" and not have_any:
+            lead = _leading_fraction(tokens, j, skip)
+            if lead is None:
+                break
+            current, j = lead
+            have_any = True
+            has_words = True
+            last_was_digit = False
+            continue
         kind, value, had_conn = hit
         if f in ("m", "k") and not last_was_digit:
             break  # a lone "m"/"k" is a letter, not a multiplier
@@ -385,6 +422,33 @@ def _parse_at(tokens: list[Token], i: int, skip: set[int]) -> Optional[NumberSpa
     return NumberSpan(value=value, start=i, end=j, text=text, has_words=has_words, last_scale=last_scale)
 
 
+def _leading_fraction(tokens: list[Token], j: int, skip: set[int]) -> Optional[tuple[Decimal, int]]:
+    """A fraction word followed by a scale word: returns (value before the scale, index of the scale).
+
+    "نص مليون" -> (0.5, idx of مليون); "half a million" skips the "a"; "ربع تلاف" / "ربع مية" -> (4, ...)
+    because those scales only follow a count (see COUNT_ONLY_SCALES). Returns None for "نص كيلو".
+    """
+    n = len(tokens)
+    hit = lookup_number_word(tokens[j].fold)
+    if hit is None or hit[0] != "fraction":
+        return None
+    k = j + 1
+    if k < n and tokens[k].fold == "a" and hit[1] == D("0.5"):
+        k += 1  # "half a million"
+    if k >= n or k in skip:
+        return None
+    nxt = lookup_number_word(tokens[k].fold)
+    if nxt is None or nxt[0] not in LEADING_FRACTION_SCALES:
+        return None
+    scale_word = tokens[k].fold
+    if scale_word in COUNT_ONLY_SCALES:
+        if hit[1] == D("0.25"):
+            return D(4), k  # "ربع تلاف" = 4000, "ربع مية" = 400
+        if scale_word != "ميه" and scale_word != "مايه":
+            return None  # "نص تلاف" is not a phrase
+    return hit[1], k
+
+
 def find_numbers(tokens: list[Token], skip: Optional[Iterable[int]] = None) -> list[NumberSpan]:
     """Find all number spans, ignoring token indices in `skip` (merchant names, dates...)."""
     skip_set = set(skip or ())
@@ -397,7 +461,10 @@ def find_numbers(tokens: list[Token], skip: Optional[Iterable[int]] = None) -> l
         f = tokens[i].fold
         # A lone "a"/"and"/"و" never starts a number unless "a hundred"; a lone fraction word
         # ("نص كيلو") is not an amount either.
-        if f in CONNECTORS or (lookup_number_word(f) or ("", 0, False))[0] == "fraction":
+        if f in CONNECTORS:
+            i += 1
+            continue
+        if (lookup_number_word(f) or ("", 0, False))[0] == "fraction" and _leading_fraction(tokens, i, skip_set) is None:
             i += 1
             continue
         span = _parse_at(tokens, i, skip_set)
@@ -470,6 +537,7 @@ def select_amount(
     cur_by_end = {e: (s, e, c) for (s, e, c) in currency_spans}
     scored: list[tuple[float, float, NumberSpan, Optional[int], str]] = []
     excluded_reasons: list[str] = []
+    piaster_spans: list[NumberSpan] = []
     for sp in spans:
         prev_f = tokens[sp.start - 1].fold if sp.start > 0 else ""
         prev2_f = tokens[sp.start - 2].fold if sp.start > 1 else ""
@@ -482,6 +550,7 @@ def select_amount(
             continue
         if next_f in PIASTER_WORDS:
             excluded_reasons.append(f"{sp.text}: piasters")
+            piaster_spans.append(sp)
             continue
         if prev_f in TIME_PREFIX_WORDS or prev_f in ID_PREFIX_WORDS:
             excluded_reasons.append(f"{sp.text}: time or id")
@@ -522,6 +591,11 @@ def select_amount(
         scored.append((score, conf, sp, cur_idx, reason))
 
     if not scored:
+        # Only piasters were said ("دفعت 50 قرش"): the amount is a fraction of a pound.
+        if len(piaster_spans) == 1 and piaster_spans[0].value < 100:
+            sp = piaster_spans[0]
+            return AmountResult(value=sp.value / 100, confidence=0.7, span=sp, reason="piasters only",
+                                candidates=[(sp.value / 100, 0.5)], consumed=set(range(sp.start, sp.end + 1)))
         return AmountResult(value=None, confidence=0.0, reason="no amount found; " + "; ".join(excluded_reasons))
 
     scored.sort(key=lambda x: (-x[0], x[2].start))

@@ -1,7 +1,7 @@
 """Relative/absolute dates and times against the fixed reference Friday 2026-11-20 14:00 (Cairo)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -77,3 +77,36 @@ def test_yesterday_night(now) -> None:
     assert r.date == date(2026, 11, 19) and r.time == "21:00"
     r = _dt("last night", now)
     assert r.date == date(2026, 11, 19) and r.time == "21:00"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("paid rent on the first of the month", "2026-11-01"), ("on the third", "2026-11-03"),
+    ("the 5th of this month", "2026-11-05"), ("دفعت الايجار اول الشهر", "2026-11-01"),
+    ("أول الشهر اللي فات", "2026-10-01"),
+])
+def test_start_of_month_and_ordinal_words(text: str, expected: str, now) -> None:
+    assert _dt(text, now).date.isoformat() == expected
+
+
+def test_spelled_ordinal_without_date_context_is_ignored(now) -> None:
+    assert _dt("the first coffee of the day", now).date.isoformat() == "2026-11-20"
+
+
+def test_msa_hours_and_ordinal_days():
+    """Whisper writes Egyptian speech in MSA: ordinal hours, "مساء", ordinal day + month."""
+    from voice_expense.normalize import normalize_text, tokenize
+
+    now = datetime(2026, 11, 20, 14, 0, tzinfo=timezone(timedelta(hours=2)))
+
+    def p(text):
+        return parse_datetime(tokenize(normalize_text(text)), now)
+
+    assert p("الساعة 11 مساء").time == "23:00"
+    assert p("الساعة السابعة بالليل").time == "19:00"
+    assert p("الساعة الثامنة صباحا").time == "08:00"
+    assert p("الساعة الحادية عشرة مساء").time == "23:00"
+    assert p("يوم الخامس من نوفمبر").date.isoformat() == "2026-11-05"
+    assert p("الحادي والعشرين من اكتوبر").date.isoformat() == "2026-10-21"
+    assert p("يوم الخميس الليفاتة").date.isoformat() == "2026-11-19"
+    assert p("يوم الخنيس اللي فات").date.isoformat() == "2026-11-19"  # misheard weekday in a date phrase
+    assert p("اشتريت بالجمله").date.isoformat() == "2026-11-20"  # "الجمله" is not "الجمعه"

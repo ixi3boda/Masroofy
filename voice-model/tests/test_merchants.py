@@ -72,3 +72,75 @@ def test_canonical() -> None:
     g = get_gazetteer()
     assert g.canonical("أوبر") == "Uber"
     assert g.canonical("unknown shop") is None
+
+
+# Shops that are not in the gazetteer but are named after a venue word or "اسمه/called".
+@pytest.mark.parametrize("text,merchant,category", [
+    ("دفعت حساب العشا في مطعم أبو شقرة ٦٥٠ جنيه", "ابو شقره", "food_dining"),
+    ("اتغديت في مطعم الشبراوي ب 120 جنيه", "الشبراوي", "food_dining"),
+    ("paid 90 at a cafe called Beanos", "Beanos", "food_dining"),
+    ("اشتريت هدوم من محل اسمه السلطان ب 800", "السلطان", "shopping"),
+])
+def test_venue_word_pattern(text: str, merchant: str, category: str, now) -> None:
+    r = extract_rules(text, now)
+    assert r.fields["merchant"] is not None
+    assert r.fields["merchant"].replace("أ", "ا").replace("ة", "ه") == merchant
+    assert r.fields["category"] == category
+    assert "merchant" in r.needs_review  # unknown shops are always shown to the user
+
+
+def test_venue_descriptor_is_not_a_name(now) -> None:
+    assert extract_rules("اكلت في مطعم كبير ب 300 جنيه", now).fields["merchant"] is None
+
+
+@pytest.mark.parametrize("text,merchant", [
+    ("دفعت 60 جنيه parking في City Stars", "City Stars"), ("دفعت 200 في مول مصر", "Mall of Egypt"),
+    ("paid 450 at Mall of Arabia", "Mall of Arabia"), ("من سان ستيفانو", "San Stefano Grand Plaza"),
+])
+def test_malls(text: str, merchant: str, now) -> None:
+    assert extract_rules(text, now).fields["merchant"] == merchant
+
+
+@pytest.mark.parametrize("text", ["دفعت 300 في عيادة الأسنان", "كشف في عيادة العيون ب 500", "paid 400 at the dental clinic"])
+def test_clinic_specialty_is_not_a_name(text: str, now) -> None:
+    r = extract_rules(text, now)
+    assert r.fields["merchant"] is None and r.fields["category"] == "health"
+
+
+@pytest.mark.parametrize("text,merchant,category", [
+    ("اشتريت كتب من ديوان بـ 400", "Diwan", "education"),
+    ("اشتريت طلبات البيت من كازيون ب 350", "Kazyon", "groceries"),
+    ("bought sneakers from Nike for 3500", "Nike", "shopping"),
+    ("اكلت في بوبايز ب 280", "Popeyes", "food_dining"),
+    ("حللت في معامل البرج ب 600", "Al Borg Lab", "health"),
+    ("اشتراك ChatGPT ب 1000 جنيه", "ChatGPT", "subscriptions"),
+])
+def test_new_merchants(text: str, merchant: str, category: str, now) -> None:
+    r = extract_rules(text, now)
+    assert r.fields["merchant"] == merchant and r.fields["category"] == category
+
+
+@pytest.mark.parametrize("text,merchant", [
+    # Brands Whisper wrote in Arabic letters with a spelling that is not in the alias list.
+    ("دفعت 80 جنيه كوفي في سلوانترا", "Cilantro"),
+    ("دفعت 45 جنيه في استرقس", "Starbucks"),
+    ("طلبت من تلبات بـ 75 جنيه", "Talabat"),
+    # A Latin brand split in two.
+    ("اتعشيت في Mc Donalds بـ 320 جنيه", "McDonald's"),
+])
+def test_whisper_spellings(text: str, merchant: str, now) -> None:
+    assert extract_rules(text, now).fields["merchant"] == merchant
+
+
+@pytest.mark.parametrize("text", [
+    "Breakfast for 70 pounds",          # "breakfast" sounds like Breadfast: Latin words are never matched by sound
+    "طلبت أكل بـ 200 جنيه",            # "طلبت" (I ordered) has Talabat's consonants: verbs are blocked
+    "اشتريت كريم للشعر بـ 90 جنيه",     # short skeletons (كريم ~ Careem) are not matched by sound
+])
+def test_sound_matching_does_not_invent_merchants(text: str, now) -> None:
+    assert extract_rules(text, now).fields["merchant"] is None
+
+
+def test_sound_match_is_flagged_for_review(now) -> None:
+    r = extract_rules("دفعت 45 جنيه في استرقس", now)
+    assert r.fields["merchant"] == "Starbucks" and "merchant" in r.needs_review

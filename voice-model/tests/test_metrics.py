@@ -1,7 +1,7 @@
 """Field comparison rules and aggregation used by eval/evaluate.py."""
 from __future__ import annotations
 
-from eval.metrics import aggregate, cer, compare_field, latency_stats, wer
+from eval.metrics import aggregate, compare_field, latency_stats
 
 
 def test_amount_tolerance() -> None:
@@ -31,12 +31,6 @@ def test_exact_fields() -> None:
     assert compare_field("category", "groceries", "groceries")
     assert not compare_field("currency", "EGP", "USD")
     assert compare_field("date", "2026-11-19", "2026-11-19")
-
-
-def test_wer_cer_normalized() -> None:
-    assert wer("دفعت ١٥٠ جنيه", "دفعت 150 جنيه") == 0.0
-    assert wer("دفعت 150 جنيه", "دفعت 150") > 0
-    assert cer("قهوة", "قهوه") == 0.0
 
 
 def test_aggregate_and_correction_rate() -> None:

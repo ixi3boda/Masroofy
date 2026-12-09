@@ -109,7 +109,7 @@ def save_confirmed(req: ConfirmRequest, db_path: Optional[str] = None) -> Confir
                     now.isoformat(), final.transaction_type, _to_text(final.amount), final.currency, final.merchant,
                     final.category, final.date.isoformat(), final.time, final.payment_method, final.note,
                     final.language, final.transcript, final.extraction_method, json.dumps(edited),
-                    req.draft.model_dump_json(),
+                    req.draft.model_dump_json(exclude={"items"}),
                 ),
             )
             tx_id = int(cur.lastrowid or 0)
@@ -121,8 +121,8 @@ def save_confirmed(req: ConfirmRequest, db_path: Optional[str] = None) -> Confir
             conn.commit()
         finally:
             conn.close()
-    data = final.model_dump()
-    data.update({"id": tx_id, "created_at": now, "user_edited_fields": edited})
+    data = final.model_dump(exclude={"items"})
+    data.update({"id": tx_id, "created_at": now, "user_edited_fields": edited, "expense_count": 1})
     return ConfirmedTransaction.model_validate(data)
 
 

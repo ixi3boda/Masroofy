@@ -2,7 +2,6 @@
 
 Examples:
     python -m voice_expense.cli text "صرفت 250 على groceries امبارح" --now 2026-11-20T14:00
-    python -m voice_expense.cli audio path/to/file.wav --asr-backend faster_whisper
     python -m voice_expense.cli interactive
     python -m voice_expense.cli list
 
@@ -16,10 +15,9 @@ import json
 import sys
 from typing import Any, Optional
 
-from .asr import AudioValidationError
 from .categories import category_labels
 from .config import get_settings
-from .pipeline import process_audio, process_text
+from .pipeline import process_text
 from .schemas import EDITABLE_FIELDS, ConfirmRequest, ExpenseDraft
 from .storage import list_transactions, save_confirmed
 
@@ -50,8 +48,7 @@ def _summary(d: ExpenseDraft) -> str:
     for w in d.warnings:
         lines.append(f"Warning: {w}")
     t = d.timings_ms
-    lines.append(f"Timings (ms): asr={t.asr} normalize={t.normalize} extract={t.extract} total={t.total}"
-                 + (f" model_load={t.model_load}" if t.model_load else ""))
+    lines.append(f"Timings (ms): normalize={t.normalize} extract={t.extract} total={t.total}")
     return "\n".join(lines)
 
 
@@ -64,8 +61,6 @@ def _print_draft(d: ExpenseDraft) -> None:
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--now", help="reference time, e.g. 2026-11-20T14:00 (Africa/Cairo if no offset)")
     p.add_argument("--extractor", choices=["rules", "llm", "hybrid"], help="extraction mode")
-    p.add_argument("--asr-backend", choices=["auto", "faster_whisper", "openai_api", "mock"])
-    p.add_argument("--language", choices=["ar", "en", "auto"], help="ASR language")
     p.add_argument("--db", help="SQLite file (default from DB_PATH)")
 
 
@@ -79,7 +74,7 @@ def _parse_value(field: str, raw: str) -> Any:
 
 
 def _interactive(args: argparse.Namespace) -> int:
-    print("Type an expense sentence, or the path of an audio file. Empty line or 'q' to quit.")
+    print("Type an expense sentence. Empty line or 'q' to quit.")
     print("After the draft: press Enter to save, type field=value to edit (e.g. amount=200), or 'x' to discard.")
     while True:
         try:
@@ -89,15 +84,7 @@ def _interactive(args: argparse.Namespace) -> int:
             return 0
         if line in ("", "q", "quit", "exit"):
             return 0
-        try:
-            if line.lower().endswith((".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac")):
-                draft = process_audio(line, now=args.now, language=args.language, extractor=args.extractor,
-                                      asr_backend=args.asr_backend)
-            else:
-                draft = process_text(line, now=args.now, extractor=args.extractor)
-        except AudioValidationError as exc:
-            print(f"Error: {exc.message}")
-            continue
+        draft = process_text(line, now=args.now, extractor=args.extractor)
         _print_draft(draft)
         corrections: dict[str, Any] = {}
         while True:
@@ -144,10 +131,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_text = sub.add_parser("text", help="parse a typed sentence")
     p_text.add_argument("sentence")
     _common(p_text)
-    p_audio = sub.add_parser("audio", help="transcribe and parse an audio file")
-    p_audio.add_argument("path")
-    _common(p_audio)
-    p_int = sub.add_parser("interactive", help="type/record, review, edit and save in a loop")
+    p_int = sub.add_parser("interactive", help="type, review, edit and save in a loop")
     _common(p_int)
     p_list = sub.add_parser("list", help="show saved transactions")
     p_list.add_argument("--limit", type=int, default=20)
@@ -160,15 +144,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     get_settings()
     if args.command == "text":
         _print_draft(process_text(args.sentence, now=args.now, extractor=args.extractor))
-        return 0
-    if args.command == "audio":
-        try:
-            draft = process_audio(args.path, now=args.now, language=args.language, extractor=args.extractor,
-                                  asr_backend=args.asr_backend)
-        except AudioValidationError as exc:
-            print(f"Error ({exc.error_code}): {exc.message}", file=sys.stderr)
-            return 2
-        _print_draft(draft)
         return 0
     if args.command == "interactive":
         return _interactive(args)
