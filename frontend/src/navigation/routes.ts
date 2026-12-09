@@ -45,7 +45,9 @@ export const ROUTES = {
     capture: '/(app)/voice/capture',
     processing: '/(app)/voice/processing',
     review: '/(app)/voice/review',
+    reviewAll: '/(app)/voice/review-all',
     match: '/(app)/voice/match',
+    saved: '/(app)/voice/saved',
     error: '/(app)/voice/error',
   },
   salary: {
@@ -66,6 +68,27 @@ export const ROUTES = {
     goals: '/(app)/savings/goals',
     goal: '/(app)/savings/goal',
     form: '/(app)/savings/form',
+  },
+  receipts: {
+    scan: '/(app)/receipts/scan',
+    upload: '/(app)/receipts/upload',
+    processing: '/(app)/receipts/processing',
+    review: '/(app)/receipts/review',
+    reviewNew: '/(app)/receipts/review-new',
+    attached: '/(app)/receipts/attached',
+    attachFailed: '/(app)/receipts/attach-failed',
+    saved: '/(app)/receipts/saved',
+    unreadable: '/(app)/receipts/unreadable',
+  },
+  insights: {
+    overview: '/(app)/insights/overview',
+    compare: '/(app)/insights/compare',
+  },
+  markets: {
+    overview: '/(app)/markets/overview',
+    stock: '/(app)/markets/stock',
+    gold: '/(app)/markets/gold',
+    unavailable: '/(app)/markets/unavailable',
   },
 } as const;
 

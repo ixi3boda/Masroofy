@@ -2,7 +2,7 @@ import { mockTrackingAccounts } from '@/mocks/data/smsMessages';
 import { MOCK_FAILING_TITLE, MOCK_TODAY, mockRecentSearches, mockTransactions } from '@/mocks/data/transactions';
 import { TransactionService } from '@/services/types';
 import { strings } from '@/strings';
-import { Transaction } from '@/types/transaction';
+import { Transaction, TransactionReceipt } from '@/types/transaction';
 import { AppError } from '@/utils/errors';
 
 /**
@@ -29,6 +29,18 @@ const simulateFailure = (title: string) => {
   if (title.toLowerCase() !== MOCK_FAILING_TITLE.toLowerCase()) return;
   failedLastAttempt = !failedLastAttempt;
   if (failedLastAttempt) throw new AppError(strings.common.genericError);
+};
+
+/**
+ * Keeps `receipt` with record `id` as its evidence; the record itself is unchanged. Mock-only: the receipt
+ * mock attaches through this, the way a backend would store the receipt with the transaction.
+ */
+export const attachMockReceipt = (id: string, receipt: TransactionReceipt): Transaction => {
+  const existing = findTransaction(id);
+  if (!existing) throw new AppError(strings.common.genericError);
+  const updated = { ...existing, receipt };
+  transactions = transactions.map((transaction) => (transaction.id === id ? updated : transaction));
+  return updated;
 };
 
 export const mockTransactionService: TransactionService = {

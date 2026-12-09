@@ -4,53 +4,22 @@ import { ROUTES } from '@/navigation/routes';
 import { smsService } from '@/services/smsService';
 import { transactionService } from '@/services/transactionService';
 import { BankMessage } from '@/types/sms';
-import { useSessionStore } from '@/store/sessionStore';
 import { strings } from '@/strings';
 import { ApiError } from '@/utils/errors';
-
-const APP_DIR = './src/app';
-
-/** `/(app)/transactions/list` → `/transactions/list`: groups never show in the URL. */
-const toUrl = (route: string) => route.replace(/\/\([^)]+\)/g, '');
-
-/**
- * `renderRouter` runs on Jest's fake timers, so the clock only moves when a test moves it. Moving it
- * past the router's 400 ms double-tap guard (`navigation/router.ts`) also finishes the mock services' delays.
- */
-const NAVIGATION_COOLDOWN_MS = 450;
-const pause = () =>
-  act(async () => {
-    jest.advanceTimersByTime(NAVIGATION_COOLDOWN_MS);
-  });
-
-/** Presses, letting an async handler (a mock save, then a navigation) finish before the next step. */
-const press = async (target: Parameters<typeof fireEvent.press>[0]) => {
-  await pause();
-  const pressing = fireEvent.press(target);
-  await jest.advanceTimersByTimeAsync(NAVIGATION_COOLDOWN_MS);
-  await pressing;
-  await pause();
-};
-
-/** Buttons may end in an arrow, e.g. "Review message →". */
-const startsWith = (text: string) => new RegExp(`^${text}`);
-
-const signIn = () =>
-  useSessionStore.setState({ user: { fullName: 'Demo User', email: 'demo@masroofy.app' }, sessionChecked: true });
-const signOut = () => useSessionStore.setState({ user: null, sessionChecked: true });
-
-const open = async (route: string, params = '') => {
-  await renderRouter(APP_DIR, { initialUrl: `${toUrl(route)}${params}` });
-};
-
-const tap = async (text: string | RegExp) => press((await screen.findAllByText(text))[0]);
-
-const tapLabel = async (label: string) => press(await screen.findByLabelText(label));
-
-const expectScreen = async (route: string, title: string | RegExp) => {
-  expect((await screen.findAllByText(title)).length).toBeGreaterThan(0);
-  expect(screen).toHavePathname(toUrl(route));
-};
+import {
+  APP_DIR,
+  expectScreen,
+  open,
+  pause,
+  press,
+  signIn,
+  signOut,
+  startsWith,
+  tap,
+  tapLabel,
+  toUrl,
+  wait,
+} from './support/router';
 
 const auth = strings.auth;
 const tx = strings.transactions;
@@ -60,12 +29,6 @@ const voice = strings.voice;
 const salary = strings.planning.salary;
 const budgets = strings.planning.budgets;
 const savings = strings.planning.savings;
-
-/** Lets the mock recording, interpretation and saves run for `ms` of fake time. */
-const wait = (ms: number) =>
-  act(async () => {
-    await jest.advanceTimersByTimeAsync(ms);
-  });
 
 /** Every screen of the app, the params it needs and a line of copy that proves it rendered. */
 const AUTH_SCREENS: [route: string, params: string, title: string][] = [

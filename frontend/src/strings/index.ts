@@ -3,7 +3,10 @@ import { categoryStrings } from './categories';
 import { commonStrings } from './common';
 import { dashboardStrings } from './dashboard';
 import { errorStrings } from './errors';
+import { insightsStrings } from './insights';
+import { marketsStrings } from './markets';
 import { planningStrings } from './planning';
+import { receiptStrings } from './receipts';
 import { smsStrings } from './sms';
 import { transactionStrings } from './transactions';
 import { validationStrings } from './validation';
@@ -24,5 +27,8 @@ export const strings = {
   transactions: transactionStrings,
   voice: voiceStrings,
   planning: planningStrings,
+  receipts: receiptStrings,
+  insights: insightsStrings,
+  markets: marketsStrings,
   errors: errorStrings,
 };

@@ -38,14 +38,14 @@ const VoiceMatchScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack(ROUTES.voice.review);
   const isMounted = useIsMounted();
-  const draft = useVoiceEntryStore((state) => state.draft);
+  const draft = useVoiceEntryStore((state) => state.drafts[0]);
   const transcript = useVoiceEntryStore((state) => state.transcript);
   const [pending, setPending] = useState<'link' | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const existing = transactionService.getTransaction(id);
   const today = transactionService.getToday();
-  const parsed = draft ? parseTransactionDraft(draft, 'expense', true, today) : null;
+  const parsed = draft ? parseTransactionDraft(draft, draft.type, true, today) : null;
   if (!existing || !parsed || !('input' in parsed)) return <Redirect href={ROUTES.voice.entry} />;
   const { input } = parsed;
 

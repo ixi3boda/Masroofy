@@ -30,6 +30,8 @@ export { default as ProgressItemCard } from './ProgressItemCard';
 export type { ProgressItemCardProps } from './ProgressItemCard';
 export { default as QuickActionsGrid } from './QuickActionsGrid';
 export type { QuickActionsGridProps } from './QuickActionsGrid';
+export { default as ReceiptPhotoPreview } from './ReceiptPhotoPreview';
+export type { ReceiptPhotoPreviewProps } from './ReceiptPhotoPreview';
 export { default as RecentTransactions } from './RecentTransactions';
 export type { RecentTransactionsProps } from './RecentTransactions';
 export { default as ScreenHeader } from './ScreenHeader';

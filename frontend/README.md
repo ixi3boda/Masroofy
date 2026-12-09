@@ -13,10 +13,12 @@ Personal finance app for Egypt (amounts in EGP). Built with **Expo SDK 58**, **E
 | 02 · Home Dashboard | ✅ Screen built, running on mocks |
 | 03 · Transactions | ✅ Screens built (9 screens for the 18 frames), running on mocks — see §2 |
 | 04 · SMS Capture | ✅ Screens built (9 screens for the 10 frames), running on mocks — see `src/screens/Sms*` |
-| 05 · Receipt Scanning | 🧩 Components ready, **screens not built yet** |
-| 06 · Voice Transactions | ✅ Screens built (6 screens for the 7 frames), running on mocks — see `src/screens/Voice*` |
+| 05 · Receipt Scanning | ✅ Screens built (9 screens for the 9 frames), running on mocks — see `src/screens/Receipt*` |
+| 06 · Voice Transactions | ✅ Screens built (8 screens for the 9 frames, one recording can hold several expenses and income), running on mocks — see `src/screens/Voice*` |
 | 07 · Budgets & Planning | ✅ Screens built (13 screens for the 15 frames: salary plan, category budgets, savings goals), running on mocks |
-| 08 · Insights & Reports → 11 · Shared States | 🧩 Components ready, **screens not built yet** |
+| 08 · Insights & Reports | ✅ Screens built (2), running on mocks — see `InsightsScreen`, `MonthlyComparisonScreen` |
+| 09 · Stocks & Gold | ✅ Screens built (4 screens for the 5 frames; gold shows 18K, 21K and 24K), running on mocks — see `Markets*`, `StockDetailScreen`, `GoldScreen` |
+| 10 · Notifications & Settings → 11 · Shared States | 🧩 Components ready, **screens not built yet** |
 | Backend / API | ⏳ Not connected. The app runs fully on in-memory mocks (see §5) |
 
 ---
@@ -82,16 +84,18 @@ Log in, then tap **SMS Detection** on Home. Three sample bank messages (`src/moc
 
 ### Voice entry (mock mode)
 
-Home → **Voice Entry**. The mock never opens the microphone: after 2 seconds of "recording" it hears the sample phrase `I spent 120 pounds on Uber today` — the Uber expense already recorded on 28 Oct.
+Home → **Voice Entry**. The mock never opens the microphone: after 2 seconds of "recording" it hears the sample phrase `I spent 120 pounds on Uber today` — the Uber expense already recorded on 28 Oct. Recording past 6 seconds hears `I paid 100 at Carrefour, got 200 from freelance work and spent another 500 on Talabat` instead: one transaction per amount said, each an expense or an income (English or Egyptian Arabic).
 
 | Frames | Screen (`/voice/…`) | How to reach it |
 |---|---|---|
 | 06-01 | `entry` | Home → Voice Entry (tick consent before Start). There is no language switch: Arabic, English and a mix are all understood |
 | 06-02 | `capture` | Start recording preview |
 | 06-03 | `processing` | Review transcript (or tap the microphone) after 2 s |
-| 06-04, 06-05 | `review` | Interpretation done · clear a field and save → correction state with the "I verified…" check |
+| 06-04, 06-05 | `review` | Interpretation done · clear a field and save → correction state with the "I verified…" check · switch Expense / Income |
 | 06-06 | `match` | Save the Uber review → link to the existing record (no duplicate) or save a second expense |
 | 06-07 | `error` | Stop recording before 2 s |
+| 06-08 | `review-all` (item: `review?index=`) | Record past 6 s → three transactions heard · Talabat needs an account → tap it, pick one, Done · remove or switch an item to income |
+| 06-09 | `saved` | Save 3 transactions → each added (or linked when already recorded), month totals updated |
 
 Change the amount or merchant on the review and it is saved as a new expense instead (→ Transaction saved).
 
@@ -114,6 +118,42 @@ Change the amount or merchant on the review and it is saved as a new expense ins
 
 Category spending follows the mock transactions, so an expense added in section 03 shows on its budget. Everything resets when the app reloads.
 
+### Receipt scanning (mock mode)
+
+Home → **Scan Receipt**. The mock never opens the camera or the photo library: the shutter captures a sample Carrefour receipt, and the picker offers three sample photos ("Choose another photo" moves to the next one). A receipt matches a recorded expense on the same total and day.
+
+| Frames | Screen (`/receipts/…`) | How to reach it |
+|---|---|---|
+| 05-01 | `scan` | Home → Scan Receipt |
+| 05-02 | `upload` | Upload from photos |
+| 05-03 | `processing` | Shutter, or Use selected receipt (reads for 1.2 s) |
+| 05-04 | `review` | The Carrefour receipt (shutter or first photo): matches the EGP 850 Carrefour expense. Change the total → "No matching transaction" |
+| 05-05 | `attached` | Confirm & attach receipt — no duplicate expense |
+| 05-06 | `review-new` | The Spinneys photo (EGP 320, no match) · Save without the checks → errors |
+| 05-07 | `saved` | Save new expense |
+| 05-08 | `unreadable` | The blurry photo |
+| 05-09 | `attach-failed` | On 05-04, set the merchant to `Retry test` and confirm: the first attempt fails, Retry succeeds |
+
+### Insights & Reports (mock mode)
+
+| Frames | Screen | How to reach it |
+|---|---|---|
+| 08-01 | `/insights/overview` | Home → Insights. October (this month) opens first; September is the other tab |
+| 08-02 | `/insights/compare` | Compare months |
+
+October follows the mock transactions and the Home totals, so an expense added anywhere (e.g. a receipt) shows here.
+
+### Stocks & Gold (mock mode)
+
+Sample quotes from 28 Oct 2026, never live.
+
+| Frames | Screen (`/markets/…`) | How to reach it |
+|---|---|---|
+| 09-01 | `overview` | Home → Markets |
+| 09-02, 09-03 | `stock` | Tap COMI or FWRY (no price history supplied → compact "history unavailable" state) |
+| 09-04 | `gold` | Tap a karat row (18K, 21K, 24K) or Explore gold prices. Switch karats in the top tabs and 1W–1Y under Price trend |
+| 09-05 | `unavailable` | The refresh icon on Markets: the first refresh fails, Retry succeeds |
+
 ---
 
 ## 3. Folder structure (`src/`)
@@ -133,7 +173,7 @@ src/
 ├── navigation/     routes.ts — every route path (ROUTES.auth.login, ROUTES.app.home…)
 ├── services/       The ONLY data entry points screens use (auth, dashboard, sms, transaction, voice, salary, budget, savings)
 ├── mocks/          Fake data (mocks/data) + in-memory service implementations (mocks/services)
-├── store/          Zustand stores (sessionStore = signed-in user, smsReviewStore = SMS review in progress, transactionDraftStore / transactionFilterStore = section 03 forms, voiceEntryStore = voice entry in progress, salaryPlanDraftStore = salary setup ↔ schedule)
+├── store/          Zustand stores (sessionStore = signed-in user, smsReviewStore = SMS review in progress, transactionDraftStore / transactionFilterStore = section 03 forms, voiceEntryStore = voice entry in progress: transcript and one draft per transaction heard, salaryPlanDraftStore = salary setup ↔ schedule, receiptScanStore = receipt being scanned and reviewed)
 ├── hooks/          Reusable hooks (useGoBack, useHardwareBack, useCountdown, useTabParam, useServiceData…)
 ├── types/          Shared domain types (auth, dashboard, sms, transaction)
 └── utils/          Pure helpers (formatters, validators, AppError / getErrorMessage)
@@ -165,8 +205,8 @@ Before building any UI, look here first — extend an existing component instead
 ### Molecules (30)
 `ActionChip` · `AmountSummaryCard` (one big figure + header/children) · `BarChartColumn` · `BrandMark` · `CalendarMonth` (month grid with arrows; Saturday-first, min / max) · `DividedCard` (rows separated by dividers) · `DonutChart` · `EmailPreviewRow` · `FeedbackBanner` (info / success / error / warning) · `FieldRow` (side-by-side fields) · `InlineLoader` · `LegendItem` · `ListRow` (the universal row: settings, details, messages, quotes…) · `MonthTimeline` · `NotificationCard` · `OptionCard` (radio / checkbox) · `OtpCodeField` · `PageIntro` (heading + supporting line opening a form) · `ProfileSummary` · `ProgressSummary` · `QuickActionTile` · `ReceiptPreview` · `RecentSearchItem` · `RequirementList` (live rule checklist, e.g. password) · `SectionHeader` · `SkeletonRow` · `StatCard` · `StateSummary` (hero / compact, brand / error) · `TabBarItem` · `TranscriptCard` · `TrendChart`
 
-### Organisms (28)
-`ActionChipGroup` · `AmountEntryCard` · `BankMessageCard` (imported SMS in the messages list) · `BottomTabBar` · `BudgetProgressCard` · `CapturePanel` (receipt camera) · `ConfirmDialog` · `DatePickerField` (every date in the app: a field that opens the calendar, never typed) · `DateRangeCard` (From / To pickers that limit each other) · `DeleteTransactionDialog` · `DetailList` (key–value block) · `GroupedBarChartCard` · `IncomeExpenseChartCard` · `OptionList` · `ProgressItemCard` (budgets / goals) · `QuickActionsGrid` · `RecentTransactions` · `ScreenHeader` · `SpendingBreakdownCard` · `StatCardRow` · `SummaryCard` · `SwitchListCard` (on/off settings rows) · `TransactionForm` (add / edit fields) · `TransactionGroupCard` · `TransactionHistory` (dated groups) · `TransactionItem` · `TransactionRecordCard` · `VoiceCaptureCard`
+### Organisms (29)
+`ActionChipGroup` · `AmountEntryCard` · `BankMessageCard` (imported SMS in the messages list) · `BottomTabBar` · `BudgetProgressCard` · `CapturePanel` (receipt camera) · `ConfirmDialog` · `DatePickerField` (every date in the app: a field that opens the calendar, never typed) · `DateRangeCard` (From / To pickers that limit each other) · `DeleteTransactionDialog` · `DetailList` (key–value block) · `GroupedBarChartCard` · `IncomeExpenseChartCard` · `OptionList` · `ProgressItemCard` (budgets / goals) · `QuickActionsGrid` · `ReceiptPhotoPreview` (a picked photo: its receipt, or the unreadable-image state) · `RecentTransactions` · `ScreenHeader` · `SpendingBreakdownCard` · `StatCardRow` · `SummaryCard` · `SwitchListCard` (on/off settings rows) · `TransactionForm` (add / edit fields) · `TransactionGroupCard` · `TransactionHistory` (dated groups) · `TransactionItem` · `TransactionRecordCard` · `VoiceCaptureCard`
 
 ### Templates (1)
 `ScreenLayout` — header (back / left / right slots, centered or start title) → optional pinned `toolbar` (e.g. tabs; `scrollKey` scrolls back to top when the tab changes) → keyboard-aware scroll body → optional sticky footer buttons and/or bottom tab bar.
@@ -179,11 +219,11 @@ Before building any UI, look here first — extend an existing component instead
 |---|---|
 | 03 Transactions ✅ | `SegmentedControl`, `Input` (search), `TransactionGroupCard`, `AmountEntryCard`, `SelectField`, `OptionList`, `DateRangeCard`, `TransactionRecordCard`, `ReceiptPreview`, `ConfirmDialog`, `RecentSearchItem` |
 | 04 SMS Capture ✅ | `BankMessageCard`, `Input` (multiline), `OptionCard` (checkbox), `DividedCard` + `ListRow` (messages, steps), `FeedbackBanner` (warning), `OptionList`, `SelectField`, `StateSummary`, `TransactionRecordCard` |
-| 05 Receipt Scanning | `CapturePanel`, `ReceiptPreview`, `OptionCard`, `DividedCard`, `StateSummary` (error tone) |
+| 05 Receipt Scanning ✅ | `CapturePanel`, `ReceiptPreview`, `OptionCard`, `DividedCard`, `StateSummary` (error tone) |
 | 06 Voice Transactions ✅ | `VoiceCaptureCard`, `TranscriptCard`, `SegmentedControl`, `TransactionRecordCard` |
 | 07 Budgets & Planning ✅ | `ProgressItemCard`, `SwitchListCard`, `AmountSummaryCard`, `ProgressSummary`, `ListRow` + `Switch`, `ProgressRing`, `MonthTimeline`, `OptionList` |
-| 08 Insights & Reports | `SpendingBreakdownCard`, `GroupedBarChartCard`, `AmountSummaryCard`, `Chip` (trend icon) |
-| 09 Stocks & Gold | `TrendChart`, `AmountSummaryCard`, `DividedCard` + `ListRow` (quotes), `SegmentedControl` (1W/1M/3M/1Y), `StateSummary` (compact) |
+| 08 Insights & Reports ✅ | `SpendingBreakdownCard`, `GroupedBarChartCard`, `AmountSummaryCard`, `Chip` (trend icon) |
+| 09 Stocks & Gold ✅ | `TrendChart`, `AmountSummaryCard`, `DividedCard` + `ListRow` (quotes), `SegmentedControl` (18K/21K/24K, 1W/1M/3M/1Y), `StateSummary` (compact) |
 | 10 Notifications & Settings | `NotificationCard`, `ProfileSummary`, `DividedCard` + `ListRow` (+ `Switch` / `Radio` / chevron), `FieldRow`, `AmountSummaryCard` |
 | 11 Shared States | `StateSummary`, `Skeleton`, `SkeletonRow`, `InlineLoader`, `DividedCard` |
 

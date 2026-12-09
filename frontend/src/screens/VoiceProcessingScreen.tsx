@@ -20,8 +20,9 @@ import { toVoiceDraft } from '@/utils/voice';
 const copy = strings.voice.processing;
 
 /**
- * 06-03 · Interpreting Voice: reads amount, merchant, category and date from the words, then
- * replaces itself with the review (or the "couldn't make that out" screen). Back = Cancel.
+ * 06-03 · Interpreting Voice: reads every transaction said (type, amount, merchant, category and date)
+ * from the words, then replaces itself with the review, the list of several, or the "couldn't make
+ * that out" screen. Back = Cancel.
  */
 const VoiceProcessingScreen: React.FC = () => {
   const transcript = useVoiceEntryStore((state) => state.transcript);
@@ -32,14 +33,15 @@ const VoiceProcessingScreen: React.FC = () => {
     let active = true;
     voiceService
       .interpret(transcript)
-      .then((interpretation) => {
+      .then((interpretations) => {
         if (!active) return;
-        if (interpretation) {
-          useVoiceEntryStore.getState().setDraft(toVoiceDraft(interpretation));
-          router.replace(ROUTES.voice.review);
-        } else {
+        if (!interpretations.length) {
           router.replace(ROUTES.voice.error);
+          return;
         }
+        useVoiceEntryStore.getState().setDrafts(interpretations.map(toVoiceDraft));
+        // Several transactions in one recording are listed first (06-08); a single one opens its review.
+        router.replace(interpretations.length > 1 ? ROUTES.voice.reviewAll : ROUTES.voice.review);
       })
       .catch(() => {
         if (active) router.replace(ROUTES.voice.error);
