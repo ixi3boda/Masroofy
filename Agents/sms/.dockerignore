@@ -1,0 +1,7 @@
+# Only the service, the model code and the trained model go into the image.
+*
+!requirements.txt
+!sms_model.py
+!sms_txn_model.joblib
+!sms_service/
+sms_service/__pycache__/
