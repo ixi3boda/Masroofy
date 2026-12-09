@@ -447,6 +447,12 @@ class SmsTxnModel:
         out["channel"] = str(self.chan_clf.predict(X[:, self.chan_cols])[0])
         P = self.num_clf.predict_proba(self.v_num.transform([num_feats(n, cands, k) for k in range(len(cands))]))
         ci = {c: i for i, c in enumerate(self.num_clf.classes_)}
+        # a whole number written with a leading zero (phone 0129..., account part 074-) is never a sum of money;
+        # it can still be the last 4 digits
+        for k, c in enumerate(cands):
+            if c[2].isdigit() and len(c[2]) > 1 and c[2][0] == "0":
+                for role in ("amount", "fee", "balance"):
+                    if role in ci: P[k, ci[role]] = 0.0
         taken = set()
         def pick(role, thr):
             if role not in ci: return None

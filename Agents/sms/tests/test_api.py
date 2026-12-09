@@ -77,7 +77,7 @@ def test_invalid_requests_are_422(client, payload):
 def test_service_answers_the_same_as_the_model_on_the_dataset(client):
     """The HTTP layer must not change anything the model returns: compare 200 dataset messages."""
     model = api.store.load()
-    rows = [json.loads(line) for line in (HERE / "sms_dataset_2200.jsonl").read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in (HERE / "sms_dataset.jsonl").read_text(encoding="utf-8").splitlines()
             if line.strip()][:200]
     for row in rows:
         expected = model.predict(row["sms"])
@@ -103,3 +103,23 @@ def test_missing_model_file_fails_loudly(tmp_path):
 def test_predict_before_load_is_an_error():
     with pytest.raises(RuntimeError):
         ModelStore().predict("anything")
+
+
+@pytest.mark.parametrize("sms, amount", [
+    ("تم شحن بنجاح لرقم 01290996030 بقيمة 15.00، رصيدك الحالي 1969.69 جنيه", 15.0),
+    ("From HSBC: 28JAN26 FAWRY*BEANOS Purchase from 074-052***-384 EGP 1,252.01- Your available balance is EGP 17.90",
+     1252.01),
+])
+def test_phone_and_account_numbers_are_never_the_amount(client, sms, amount):
+    body = client.post("/v1/sms/parse", json={"sms": sms}).json()
+    assert body["is_transaction"] is True
+    assert body["amount"] == amount
+
+
+@pytest.mark.parametrize("sms", [
+    "تم طلب سحب مبلغ 12550.0 جنيه من حساب فودافون كاش. للتأكيد اطلب #1*9* وادخل الرقم السري. رقم العملية 6217774121",
+    "Dina Farag requested EGP 173.00 from you on InstaPay. Open the app to accept or decline.",
+    "Talabat: Your order #88123 is confirmed. Total EGP 245.50. Track it in the app.",
+])
+def test_requests_and_orders_are_not_transactions(client, sms):
+    assert client.post("/v1/sms/parse", json={"sms": sms}).json()["is_transaction"] is False
