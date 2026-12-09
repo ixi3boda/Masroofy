@@ -1,7 +1,7 @@
 # Light voice service image for the backend's integration test (VoiceModelIntegrationTest).
 #
-# Text only: the rule-based pipeline and the REST API, no Whisper model, no LLM, no API key. It builds in about a
-# minute, while the main Dockerfile downloads Whisper. docker compose uses the main Dockerfile.
+# The rule-based pipeline and the REST API only (requirements.txt): no LLM package, no API key, no /data volume.
+# docker compose uses the main Dockerfile.
 #
 #   docker build -f Dockerfile.test -t masroofy-voice-model:test .
 #   docker run -p 8002:8000 masroofy-voice-model:test          # Swagger UI: http://localhost:8002/docs
@@ -11,8 +11,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    ASR_BACKEND=mock \
-    ASR_PRELOAD=0 \
     EXTRACTOR_MODE=rules \
     LLM_PROVIDER=none \
     CORS_ALLOWED_ORIGINS= \

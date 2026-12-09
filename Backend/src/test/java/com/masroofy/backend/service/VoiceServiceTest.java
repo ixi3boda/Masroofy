@@ -20,6 +20,7 @@ import com.masroofy.backend.repository.UserRepository;
 import com.masroofy.backend.service.TransactionService.CreateResult;
 import com.masroofy.backend.voicemodel.VoiceModelClient;
 import com.masroofy.backend.voicemodel.VoicePrediction;
+import com.masroofy.backend.voicemodel.VoiceText;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -74,13 +75,13 @@ class VoiceServiceTest {
     @Test
     void parseSendsTheTextWithNowInTheUsersTimeZoneAndCleansTheDraft() {
         userInCairo();
-        when(model.parse(eq("دفعت 150 جنيه في اوبر امبارح"), any()))
+        when(model.parse(eq(VoiceText.typed("دفعت 150 جنيه في اوبر امبارح")), any()))
                 .thenReturn(prediction("expense", "150", "transport", "2026-12-05", List.of("merchant", "payment_method")));
 
-        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest("  دفعت 150 جنيه في اوبر امبارح "));
+        VoiceParseResponse r = service.parse(USER, VoiceParseRequest.typed("  دفعت 150 جنيه في اوبر امبارح "));
 
         ArgumentCaptor<OffsetDateTime> ref = ArgumentCaptor.forClass(OffsetDateTime.class);
-        verify(model).parse(eq("دفعت 150 جنيه في اوبر امبارح"), ref.capture());
+        verify(model).parse(eq(VoiceText.typed("دفعت 150 جنيه في اوبر امبارح")), ref.capture());
         assertThat(ref.getValue()).isEqualTo(OffsetDateTime.parse("2026-12-06T01:30:00+02:00"));
 
         assertThat(r.type()).isEqualTo("EXPENSE");
@@ -96,6 +97,46 @@ class VoiceServiceTest {
         assertThat(r.expenseCount()).isEqualTo(1);
         assertThat(r.items()).isNull();
         verifyNoInteractions(transactionService); // parse stores nothing
+    }
+
+    @Test
+    void speechIsSentWithTheRecognizersGuessesAndConfidence() {
+        userInCairo();
+        when(model.parse(any(), any())).thenReturn(prediction("expense", "150", "transport", "2026-12-05",
+                List.of("amount")));
+
+        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest(" دفعت ١٥٠ جنيه في اوبر ", "speech",
+                List.of(" دفعت ١٥ جنيه في اوبر "), 0.3));
+
+        verify(model).parse(eq(new VoiceText("دفعت ١٥٠ جنيه في اوبر", true, List.of("دفعت ١٥ جنيه في اوبر"), 0.3)),
+                any());
+        assertThat(r.needsReview()).containsExactly("amount");
+    }
+
+    @Test
+    void speechWithoutGuessesIsStillSpeech() {
+        userInCairo();
+        when(model.parse(any(), any())).thenReturn(prediction("expense", "50", "other", "2026-12-05", List.of()));
+
+        service.parse(USER, new VoiceParseRequest("paid 50", "speech", null, null));
+
+        verify(model).parse(eq(new VoiceText("paid 50", true, List.of(), null)), any());
+    }
+
+    @Test
+    void theRecognizersGuessesAndConfidenceAreRefusedForTypedText() {
+        for (String source : new String[] {null, "typed"}) {
+            assertThatThrownBy(() -> service.parse(USER, new VoiceParseRequest("paid 50", source, List.of("paid 15"),
+                    0.4))).isInstanceOfSatisfying(ApiException.class, e -> {
+                        assertThat(e.getErrorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED);
+                        assertThat(e.getFieldErrors()).extracting("field")
+                                .containsExactly("alternatives", "speechConfidence");
+                    });
+        }
+        // An empty list of guesses is the same as none.
+        assertThat(VoiceService.input(new VoiceParseRequest("paid 50", "typed", List.of(), null)))
+                .isEqualTo(VoiceText.typed("paid 50"));
+        verifyNoInteractions(model, users);
     }
 
     @ParameterizedTest
@@ -114,7 +155,7 @@ class VoiceServiceTest {
         userInCairo();
         when(model.parse(any(), any())).thenReturn(prediction("income", "5000", "income", "2026-12-06", List.of()));
 
-        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest("قبضت 5000 مرتب"));
+        VoiceParseResponse r = service.parse(USER, VoiceParseRequest.typed("قبضت 5000 مرتب"));
 
         assertThat(r.type()).isEqualTo("INCOME");
         assertThat(r.categoryKey()).isEqualTo("otherIncome");
@@ -125,7 +166,7 @@ class VoiceServiceTest {
         userInCairo();
         when(model.parse(any(), any())).thenReturn(prediction("expense", null, "fuel", "2026-12-06", List.of()));
 
-        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest("دفعت تمن البنزين"));
+        VoiceParseResponse r = service.parse(USER, VoiceParseRequest.typed("دفعت تمن البنزين"));
 
         assertThat(r.amount()).isNull();
         assertThat(r.needsReview()).containsExactly("amount");
@@ -136,7 +177,7 @@ class VoiceServiceTest {
         userInCairo();
         when(model.parse(any(), any())).thenReturn(prediction("expense", "20", "other", "2026-12-07", List.of()));
 
-        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest("بكرة هدفع 20"));
+        VoiceParseResponse r = service.parse(USER, VoiceParseRequest.typed("بكرة هدفع 20"));
 
         assertThat(r.date()).isNull();
         assertThat(r.needsReview()).containsExactly("date");
@@ -170,7 +211,7 @@ class VoiceServiceTest {
         when(model.parse(any(), any())).thenReturn(new VoicePrediction("expense", new BigDecimal("200"), "EGP",
                 "Carrefour", "groceries", "2026-12-05", null, null, null, List.of(), "…", 2, List.of(carrefour, uber)));
 
-        VoiceParseResponse r = service.parse(USER, new VoiceParseRequest("دفعت 200 في كارفور و 50 في أوبر امبارح"));
+        VoiceParseResponse r = service.parse(USER, VoiceParseRequest.typed("دفعت 200 في كارفور و 50 في أوبر امبارح"));
 
         assertThat(r.expenseCount()).isEqualTo(2);
         assertThat(r.items()).extracting(VoiceParseResponse::merchant).containsExactly("Carrefour", "Uber");
@@ -186,7 +227,7 @@ class VoiceServiceTest {
         userInCairo();
         when(model.parse(any(), any())).thenThrow(new ApiException(ErrorCode.VOICE_MODEL_UNAVAILABLE));
 
-        assertThatThrownBy(() -> service.parse(USER, new VoiceParseRequest("x")))
+        assertThatThrownBy(() -> service.parse(USER, VoiceParseRequest.typed("x")))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.VOICE_MODEL_UNAVAILABLE));
     }

@@ -32,8 +32,9 @@ services:
     ports:
       - "127.0.0.1:${SMS_MODEL_PORT:-8001}:8000"
 
-  # The voice model (Agents/voice-model). The backend sends it text only (POST /v1/expenses/parse-text) and never
-  # calls its confirm/list/stats endpoints, so its SQLite stays unused: transactions are saved in PostgreSQL.
+  # The voice model (Agents/voice-model): text only, the phone does speech-to-text. The backend sends it the text (and,
+  # for speech, the recognizer's other guesses and confidence) with POST /v1/expenses/parse-text and never calls its
+  # confirm/list/stats endpoints, so its SQLite stays unused: transactions are saved in PostgreSQL.
   voice-model:
     build:
       context: ../Agents/voice-model
@@ -44,7 +45,6 @@ services:
       CORS_ALLOWED_ORIGINS: ""          # only the backend calls it
       EXTRACTOR_MODE: rules             # no LLM, no API key
       LLM_PROVIDER: none
-      ASR_PRELOAD: "0"                  # text only: Whisper is not loaded into memory
     # Only reachable from this machine (Swagger UI at http://localhost:8002/docs); the backend uses the inner network.
     ports:
       - "127.0.0.1:${VOICE_MODEL_PORT:-8002}:8000"

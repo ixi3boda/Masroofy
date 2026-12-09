@@ -407,12 +407,15 @@ endpoints need the Bearer token.
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/v1/voice/parse` | Reads the sentence → **200** draft: `type`, `amount`, `currency`, `merchant`, `categoryKey` (the app's key), `date`, `time`, `note`, `transcript`, `needsReview`, `confidence`, `expenseCount`, `items`. **Nothing is stored.** No amount heard is not an error: `amount` is absent and `needsReview` contains it. |
+| `POST /api/v1/voice/parse` | Reads the sentence (typed, or speech with the recognizer's other guesses and confidence) → **200** draft: `type`, `amount`, `currency`, `merchant`, `categoryKey` (the app's key), `date`, `time`, `note`, `transcript`, `needsReview`, `confidence`, `expenseCount`, `items`. **Nothing is stored.** No amount heard is not an error: `amount` is absent and `needsReview` contains it. |
 | `POST /api/v1/voice/confirm` | The **same body and rules as `POST /api/v1/transactions`** (Add Expense / Add Income) → **201** + `Location`, the transaction with `source: voice`. The same `clientRequestId` again → **200**, same transaction; with different content → **409 `IDEMPOTENCY_KEY_REUSED`**. The voice model is not called. |
 
 ```jsonc
-// POST /api/v1/voice/parse
+// POST /api/v1/voice/parse (typed)
 { "text": "صرفت 250 على groceries امبارح" }
+// POST /api/v1/voice/parse (the phone's speech recognizer)
+{ "text": "دفعت ١٥٠ جنيه في اوبر امبارح", "source": "speech",
+  "alternatives": ["دفعت ١٥ جنيه في اوبر امبارح"], "speechConfidence": 0.87 }
 // 200
 { "type": "EXPENSE", "amount": "250.00", "currency": "EGP", "categoryKey": "groceries", "date": "2026-12-05",
   "transcript": "صرفت 250 على groceries امبارح", "needsReview": [], "confidence": 0.75, "expenseCount": 1 }
@@ -427,6 +430,15 @@ endpoints need the Bearer token.
 Details:
 
 - `text`: 1–1000 characters (the voice model's limit). Egyptian Arabic, English or a mix.
+- `source`: `typed` (default) or `speech` (the phone's speech recognizer wrote `text`; the phone does
+  speech-to-text, the voice model only reads text).
+- Speech only (with `typed` → `400 VALIDATION_FAILED` on that field):
+  - `alternatives`: the recognizer's other guesses, best first. At most 5, none blank, each at most 1000 characters.
+    The model reads the guess that gives the most complete expense; `transcript` is the guess it used, which may
+    differ from `text`.
+  - `speechConfidence`: the recognizer's confidence in `text`, 0 to 1. Below 0.5 `needsReview` contains `amount`
+    (in every item too). Ignored when another guess was used. Leave it out when the recognizer gives none (Android
+    reports 0 or -1).
 - Words like "yesterday" are resolved in the user's time zone. A date in the future is dropped (then `needsReview`
   contains `date`).
 - Money is a string with two decimals; amounts that are not positive or too large are dropped.
@@ -441,8 +453,10 @@ Details:
   `503 VOICE_MODEL_UNAVAILABLE` (model not running; nothing stored, and confirm still works).
 
 The model runs as its own service, `voice-model` in `docker-compose.yml` (see `../Agents/voice-model/README.md`),
-like `sms-model`. The dependency is `required: false`, so without it only `POST /voice/parse` fails. The backend calls
-only its `POST /v1/expenses/parse-text` (rules extractor, no LLM), at `VOICE_MODEL_URL`: `http://voice-model:8000` in
-Docker, `http://localhost:8002` when the backend runs outside Docker. It never calls the model's confirm, list or
-stats endpoints, so the model's own SQLite stays unused and transactions live only in PostgreSQL. The backend's
-integration test uses the light image `../Agents/voice-model/Dockerfile.test` (no Whisper).
+like `sms-model`. The dependency is `required: false`, so without it only `POST /voice/parse` fails. The model is
+text only (the phone does speech-to-text). The backend calls only its `POST /v1/expenses/parse-text` (rules extractor,
+no LLM; `source`, and for speech `alternatives` / `speech_confidence`), at `VOICE_MODEL_URL`:
+`http://voice-model:8000` in Docker, `http://localhost:8002` when the backend runs outside Docker. It never calls the
+model's confirm, list or stats endpoints, so the model's own SQLite stays unused and transactions live only in
+PostgreSQL. The backend's integration test uses the light image `../Agents/voice-model/Dockerfile.test` (no LLM
+package).

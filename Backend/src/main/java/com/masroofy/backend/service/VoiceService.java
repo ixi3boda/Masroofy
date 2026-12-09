@@ -5,12 +5,14 @@ import com.masroofy.backend.dto.request.VoiceParseRequest;
 import com.masroofy.backend.dto.response.VoiceParseResponse;
 import com.masroofy.backend.exception.ApiException;
 import com.masroofy.backend.exception.ErrorCode;
+import com.masroofy.backend.exception.FieldErrorDetail;
 import com.masroofy.backend.model.NewTransaction;
 import com.masroofy.backend.model.User;
 import com.masroofy.backend.repository.UserRepository;
 import com.masroofy.backend.service.TransactionService.CreateResult;
 import com.masroofy.backend.voicemodel.VoiceModelClient;
 import com.masroofy.backend.voicemodel.VoicePrediction;
+import com.masroofy.backend.voicemodel.VoiceText;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -66,6 +68,7 @@ public class VoiceService {
     private static final BigDecimal MAX_MONEY = new BigDecimal("999999999999.99"); // NUMERIC(14, 2)
     static final int MERCHANT_MAX = 120; // the transaction title limit
     static final int NOTE_MAX = 1000;
+    static final String SPEECH_ONLY = "Only with source speech";
 
     private final VoiceModelClient voiceModel;
     private final TransactionService transactionService;
@@ -80,13 +83,17 @@ public class VoiceService {
         this.clock = clock;
     }
 
-    /** Reads the sentence with the voice model. Nothing is stored. */
+    /**
+     * Reads the sentence with the voice model. Nothing is stored. For speech, the model reads the recognizer guess it
+     * understands best ({@code transcript} is that guess) and flags the amount when the recognizer was unsure.
+     */
     public VoiceParseResponse parse(UUID userId, VoiceParseRequest request) {
+        VoiceText input = input(request);
         User user = userRepository.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
         ZoneId zone = DashboardService.zoneOf(user.timezone());
         // "Now" in the user's time zone, so "yesterday" is the user's yesterday.
         OffsetDateTime now = clock.instant().atZone(zone).toOffsetDateTime();
-        VoicePrediction p = voiceModel.parse(request.text().strip(), now);
+        VoicePrediction p = voiceModel.parse(input, now);
 
         LocalDate today = now.toLocalDate();
         int count = Math.max(1, p.expenseCount() == null ? 1 : p.expenseCount());
@@ -95,6 +102,30 @@ public class VoiceService {
             items = p.items().stream().map(item -> draft(item, today, null, null, null)).toList();
         }
         return draft(p, today, trimTo(p.transcript(), 1000), count, items);
+    }
+
+    /**
+     * The request as the voice model takes it. The recognizer's other guesses and confidence only make sense for
+     * speech (the model refuses them for typed text), so they are refused here first, on their own field.
+     */
+    static VoiceText input(VoiceParseRequest request) {
+        boolean speech = request.isSpeech();
+        List<String> alternatives = request.alternatives() == null ? List.of() : request.alternatives();
+        if (!speech) {
+            List<FieldErrorDetail> errors = new ArrayList<>();
+            if (!alternatives.isEmpty()) {
+                errors.add(new FieldErrorDetail("alternatives", "SpeechOnly", SPEECH_ONLY));
+            }
+            if (request.speechConfidence() != null) {
+                errors.add(new FieldErrorDetail("speechConfidence", "SpeechOnly", SPEECH_ONLY));
+            }
+            if (!errors.isEmpty()) {
+                throw new ApiException(ErrorCode.VALIDATION_FAILED, ErrorCode.VALIDATION_FAILED.defaultMessage(),
+                        Map.of(), errors, null);
+            }
+        }
+        return new VoiceText(request.text().strip(), speech, alternatives.stream().map(String::strip).toList(),
+                request.speechConfidence());
     }
 
     /** Saves the reviewed transaction with source voice. The same clientRequestId again returns the first one. */

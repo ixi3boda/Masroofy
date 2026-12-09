@@ -26,8 +26,10 @@ public record VoiceParseResponse(
         @Schema(description = "Local date in the user's time zone; words like \"yesterday\" are resolved") LocalDate date,
         @Schema(example = "14:30", description = "HH:mm, when the sentence says a time") String time,
         String note,
-        @Schema(description = "The sentence as the model read it (top level only)") String transcript,
-        @Schema(example = "[\"amount\"]", description = "Fields the user should check before saving")
+        @Schema(description = "The sentence as the model read it (top level only). For speech with alternatives: the "
+                + "recognizer guess it used, which may differ from `text`") String transcript,
+        @Schema(example = "[\"amount\"]", description = "Fields the user should check before saving. For speech, "
+                + "contains amount when the recognizer's confidence was below 0.5")
         List<String> needsReview,
         @Schema(example = "0.95", description = "The model's confidence in the amount, 0 to 1") Double confidence,
         @Schema(example = "1", description = "How many expenses the sentence holds (top level only)") Integer expenseCount,
