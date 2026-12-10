@@ -45,7 +45,10 @@ public class VoiceController {
                     + "returns what it read: type, amount, merchant, the app's category key, date and time. Nothing "
                     + "is stored: the user reviews the draft and saves it with confirm. A sentence without an amount "
                     + "is not an error: `amount` is absent and `needsReview` contains it. Several expenses in one "
-                    + "sentence come back in `items`.")
+                    + "sentence come back in `items`. With `source: speech` the app may also send the recognizer's "
+                    + "other guesses (`alternatives`) and its confidence (`speechConfidence`): the model reads the "
+                    + "guess that gives the most complete expense (`transcript` is that guess) and flags the amount "
+                    + "when the confidence is below 0.5. Those two fields with typed text are a 400.")
     @ApiResponse(responseCode = "200", description = "The draft")
     @ApiResponse(responseCode = "503", description = "VOICE_MODEL_UNAVAILABLE: the voice model is not running",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

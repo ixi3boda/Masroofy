@@ -12,9 +12,11 @@ import java.time.OffsetDateTime;
 public interface VoiceModelClient {
 
     /**
-     * Reads an expense (or several) from a sentence.
+     * Reads an expense (or several) from a sentence. For speech, the model reads the recognizer guess it understands
+     * best (its {@code transcript} is that guess) and flags the amount when the recognizer was unsure.
      *
+     * @param input         the sentence and, for speech, the recognizer's other guesses and confidence
      * @param referenceTime when the user spoke, in the user's time zone; resolves words like "yesterday"
      */
-    VoicePrediction parse(String text, OffsetDateTime referenceTime);
+    VoicePrediction parse(VoiceText input, OffsetDateTime referenceTime);
 }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -21,6 +22,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -41,9 +43,9 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 
 /**
  * The backend calling the REAL voice model (Agents/voice-model, rules pipeline), built from its light test image
- * (Dockerfile.test: no Whisper, no LLM). Only Firebase and email are mocked. Proves the parse → confirm chain end to
- * end: parse stores nothing, confirm saves a PostgreSQL transaction with source voice, and the model's own SQLite is
- * never written.
+ * (Dockerfile.test: no LLM). Only Firebase and email are mocked. Proves the parse → confirm chain end to end: parse
+ * stores nothing (typed text, or speech with the recognizer's other guesses and confidence), confirm saves a
+ * PostgreSQL transaction with source voice, and the model's own SQLite is never written.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -106,9 +108,13 @@ class VoiceModelIntegrationTest extends PostgresTestSupport {
     }
 
     private JsonNode parse(String text) throws Exception {
+        return parse(Map.of("text", text));
+    }
+
+    private JsonNode parse(Map<String, Object> body) throws Exception {
         String response = mvc.perform(post("/api/v1/voice/parse").header("Authorization", "Bearer voice-token")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("text", text))))
+                        .content(json.writeValueAsString(body)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return json.readTree(response);
@@ -153,6 +159,45 @@ class VoiceModelIntegrationTest extends PostgresTestSupport {
 
         assertThat(r.has("amount")).isFalse();
         assertThat(r.path("needsReview").toString()).contains("\"amount\"");
+    }
+
+    @Test
+    void speechTheRecognizerWasUnsureOfFlagsTheAmount() throws Exception {
+        JsonNode r = parse(Map.of("text", "دفعت ١٥٠ جنيه في اوبر امبارح", "source", "speech",
+                "speechConfidence", 0.3));
+
+        assertThat(r.path("amount").asText()).isEqualTo("150.00");
+        assertThat(r.path("merchant").asText()).isEqualTo("Uber");
+        assertThat(r.path("categoryKey").asText()).isEqualTo("transport");
+        assertThat(r.path("date").asText()).isEqualTo(yesterday().toString());
+        assertThat(r.path("needsReview").toString()).contains("\"amount\"");
+
+        // The same sentence heard with confidence is not flagged.
+        JsonNode sure = parse(Map.of("text", "دفعت ١٥٠ جنيه في اوبر امبارح", "source", "speech",
+                "speechConfidence", 0.9));
+        assertThat(sure.path("needsReview").toString()).doesNotContain("\"amount\"");
+    }
+
+    @Test
+    void theRecognizerGuessThatGivesAnAmountIsUsedAndBecomesTheTranscript() throws Exception {
+        JsonNode r = parse(Map.of("text", "دفعت جنيه في اوبر امبارح", "source", "speech",
+                "alternatives", List.of("دفعت 150 جنيه في اوبر امبارح")));
+
+        assertThat(r.path("amount").asText()).isEqualTo("150.00");
+        assertThat(r.path("merchant").asText()).isEqualTo("Uber");
+        assertThat(r.path("transcript").asText()).isEqualTo("دفعت 150 جنيه في اوبر امبارح");
+        assertThat(r.path("needsReview").toString()).doesNotContain("\"amount\"");
+        assertThat(transactions()).isZero();
+    }
+
+    @Test
+    void theRecognizersGuessesWithTypedTextAreRefused() throws Exception {
+        mvc.perform(post("/api/v1/voice/parse").header("Authorization", "Bearer voice-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("text", "paid 50", "alternatives", List.of("paid 15")))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("alternatives"));
     }
 
     @Test

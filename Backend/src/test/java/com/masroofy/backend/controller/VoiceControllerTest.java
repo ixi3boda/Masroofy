@@ -1,7 +1,9 @@
 package com.masroofy.backend.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -9,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.masroofy.backend.dto.request.VoiceParseRequest;
 import com.masroofy.backend.dto.response.TransactionResponse;
 import com.masroofy.backend.dto.response.VoiceParseResponse;
 import com.masroofy.backend.exception.ApiException;
@@ -26,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -115,6 +119,51 @@ class VoiceControllerTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                     .andExpect(jsonPath("$.fieldErrors[0].field").value("text"));
+        }
+        verifyNoInteractions(voiceService);
+    }
+
+    @Test
+    void speechIsPassedToTheServiceWithTheRecognizersGuessesAndConfidence() throws Exception {
+        loggedIn();
+        when(voiceService.parse(eq(USER_ID), any())).thenReturn(new VoiceParseResponse("EXPENSE",
+                new BigDecimal("150.00"), "EGP", "Uber", "transport", LocalDate.of(2026, 12, 5), null, null,
+                "دفعت 150 جنيه في اوبر", List.of("amount"), 0.95, 1, null));
+
+        mvc.perform(post("/api/v1/voice/parse").header("Authorization", "Bearer good")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"text": "دفعت ١٥٠ جنيه في اوبر", "source": "speech",
+                                 "alternatives": ["دفعت ١٥ جنيه في اوبر", "دفعت 150 جنيه في اوبر"],
+                                 "speechConfidence": 0.3}"""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transcript").value("دفعت 150 جنيه في اوبر"))
+                .andExpect(jsonPath("$.needsReview[0]").value("amount"));
+
+        ArgumentCaptor<VoiceParseRequest> request = ArgumentCaptor.forClass(VoiceParseRequest.class);
+        verify(voiceService).parse(eq(USER_ID), request.capture());
+        assertThat(request.getValue()).isEqualTo(new VoiceParseRequest("دفعت ١٥٠ جنيه في اوبر", "speech",
+                List.of("دفعت ١٥ جنيه في اوبر", "دفعت 150 جنيه في اوبر"), 0.3));
+    }
+
+    @Test
+    void parseChecksTheSpeechFields() throws Exception {
+        loggedIn();
+        String sixGuesses = "[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"]";
+        String[][] cases = {
+                {"\"source\": \"voice\"", "source"},
+                {"\"source\": \"SPEECH\"", "source"},
+                {"\"source\": \"speech\", \"alternatives\": " + sixGuesses, "alternatives"},
+                {"\"source\": \"speech\", \"alternatives\": [\"ok\", \"  \"]", "alternatives[1]"},
+                {"\"source\": \"speech\", \"alternatives\": [\"" + "a".repeat(1001) + "\"]", "alternatives[0]"},
+                {"\"source\": \"speech\", \"speechConfidence\": 1.5", "speechConfidence"},
+                {"\"source\": \"speech\", \"speechConfidence\": -1", "speechConfidence"}};
+        for (String[] c : cases) {
+            mvc.perform(post("/api/v1/voice/parse").header("Authorization", "Bearer good")
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"text\": \"paid 50\", " + c[0] + "}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value(c[1]));
         }
         verifyNoInteractions(voiceService);
     }
