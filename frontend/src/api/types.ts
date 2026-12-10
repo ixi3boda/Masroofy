@@ -220,12 +220,16 @@ export interface ConfirmPendingSmsResponse {
   transaction: TransactionResponse;
 }
 
-/** Voice parse (backend README "Voice entry"), request body: the user's words, typed or dictated by the keyboard. */
+/** Voice parse (backend README "Voice entry"), request body: the user's words, typed or written by the speech recognizer. */
 export interface VoiceParseRequest {
-  /** 1–1000 characters, Egyptian Arabic, English or a mix. */
+  /** 1–1000 characters, Egyptian Arabic, English or a mix. For speech, the recognizer's best guess. */
   text: string;
-  /** `typed`: the app's text box (keyboard dictation included); the phone's own recognizer would send `speech`. */
-  source: 'typed';
+  /** `typed`: the app's text box (keyboard dictation included); `speech`: the speech recognizer wrote `text`. */
+  source: 'typed' | 'speech';
+  /** Speech only: the recognizer's other guesses, best first, at most 5. */
+  alternatives?: string[];
+  /** Speech only: the recognizer's confidence in `text`, 0–1. */
+  speechConfidence?: number;
 }
 
 /** One transaction the voice model read. Absent fields were not heard. */

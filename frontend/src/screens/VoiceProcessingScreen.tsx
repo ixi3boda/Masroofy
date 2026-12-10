@@ -38,7 +38,8 @@ const VoiceProcessingScreen: React.FC = () => {
     // Without the list the review simply can't spot a duplicate, so a failed load doesn't stop the entry.
     const listLoaded = transactionService.loadTransactions().catch(() => undefined);
     // The hand-off is not a tap: a fast answer, right after Read, must not be dropped by the double-tap guard.
-    Promise.all([voiceService.interpret(transcript), listLoaded])
+    const { speech } = useVoiceEntryStore.getState();
+    Promise.all([voiceService.interpret(transcript, speech ?? undefined), listLoaded])
       .then(([interpretations]) => {
         if (!active) return;
         if (!interpretations.length) {

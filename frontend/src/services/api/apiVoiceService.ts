@@ -1,17 +1,18 @@
 import { parseVoice } from '@/api/endpoints/voice';
-import { VoiceParseItem } from '@/api/types';
+import { VoiceParseItem, VoiceParseRequest } from '@/api/types';
 import { CATEGORIES } from '@/constants/categories';
 import { CURRENCY } from '@/constants/app';
 import { strings } from '@/strings';
 import { TransactionCategory, TransactionType } from '@/types/transaction';
-import { VoiceInterpretation } from '@/types/voice';
+import { VoiceInterpretation, VoiceSpeech } from '@/types/voice';
+import { speechRecognizer } from '../device/speechRecognizer';
 import { transactionService } from '../transactionService';
 import { VoiceService } from '../types';
 
 /**
- * The backend's voice model behind `VoiceService` (used when the voice source is `api`). It reads text only, so
- * the app sends the words the user typed or dictated with the keyboard's microphone (`source: typed`); there is
- * no recording here. Reviewed entries are saved by `transactionService.createTransaction(input, 'voice')`.
+ * The backend's voice model behind `VoiceService` (used when the voice source is `api`). It reads text only: the
+ * phone's speech recognizer writes the words where the app can record (a development build), else the user types
+ * or dictates them. Reviewed entries are saved by `transactionService.createTransaction(input, 'voice')`.
  */
 
 const toType = (type: VoiceParseItem['type']): TransactionType => (type === 'INCOME' ? 'income' : 'expense');
@@ -42,15 +43,28 @@ const toInterpretation = (item: VoiceParseItem, today: string): VoiceInterpretat
   };
 };
 
+/** The backend takes up to 5 other guesses, none blank or the same as the words. */
+const MAX_ALTERNATIVES = 5;
+
+const toSpeechRequest = (text: string, { alternatives, confidence }: VoiceSpeech): VoiceParseRequest => ({
+  text,
+  source: 'speech',
+  alternatives: [...new Set(alternatives.map((guess) => guess.trim()))]
+    .filter((guess) => guess && guess !== text)
+    .slice(0, MAX_ALTERNATIVES),
+  ...(confidence === undefined ? {} : { speechConfidence: confidence }),
+});
+
 export const apiVoiceService: VoiceService = {
   getExample: () => strings.voice.entry.typedExample,
 
-  canRecord: () => false,
+  canRecord: speechRecognizer.isAvailable,
 
-  listen: () => ({ transcript: '', levels: [] }),
+  record: speechRecognizer.record,
 
-  async interpret(transcript) {
-    const answer = await parseVoice({ text: transcript.trim(), source: 'typed' });
+  async interpret(transcript, speech) {
+    const text = transcript.trim();
+    const answer = await parseVoice(speech ? toSpeechRequest(text, speech) : { text, source: 'typed' });
     const today = transactionService.getToday();
     const items = answer.items?.length ? answer.items : [answer];
     return items.map((item) => toInterpretation(item, today)).filter((item) => item !== null);

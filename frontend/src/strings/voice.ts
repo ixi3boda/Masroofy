@@ -3,20 +3,22 @@ export const voiceStrings = {
   entry: {
     title: 'Voice Entry',
     heading: 'Start with your own words',
-    description: 'Speak in Arabic, English or a mix of both, then review microphone consent before recording.',
+    description: 'Speak in Arabic, English or a mix of both. Tick the consent box, then tap the microphone.',
     idleTitle: 'Ready when you are',
     idleStatus: 'Not listening · No recording has started',
     example: (sample: string) => `Example: “${sample}”`,
     permissionTitle: 'Microphone permission not granted',
     permissionMessage:
-      'The app would need your consent and device microphone permission before recording. You can choose manual entry instead.',
+      'Recording needs your consent here and microphone permission on your phone. You can choose manual entry instead.',
     consentTitle: 'I consent to recording this voice entry',
     consentIdle: 'Not selected · Required before recording',
     consentGiven: 'Selected · You can start recording',
     consentRequired: 'Tick the consent box to start recording.',
+    language: 'Language you’ll speak',
+    languages: { ar: 'العربية', en: 'English' },
     /** Mock only. */
     previewNote: 'Static start and consent design only. This preview never listens or requests device permission.',
-    start: 'Start recording preview',
+    start: 'Start recording',
     typeManually: 'Type manually',
     cancel: 'Cancel',
     /** Typed or dictated words, read by the backend's voice model. */
@@ -35,12 +37,12 @@ export const voiceStrings = {
     title: 'Voice Entry',
     heading: 'Say it. Review it. Save it.',
     description: 'A simple way to note an expense in your own words.',
-    status: (time: string) => `Recording preview · ${time}`,
+    status: (time: string) => `Recording · ${time}`,
     listening: 'Listening…',
-    caption: 'Tap the microphone to stop · Illustrative only',
+    caption: 'Tap the microphone when you’re done',
     privacyTitle: 'Your voice, your choice',
     privacyMessage:
-      'Recording requires your consent and microphone permission. This static preview is not listening. You can edit everything before saving.',
+      'Your phone’s speech recognizer turns what you say into words. Nothing is saved until you review it, and you can edit everything first.',
     review: 'Review transcript',
     cancel: 'Cancel',
   },
@@ -178,6 +180,14 @@ export const voiceStrings = {
     discard: 'CANCEL / DISCARD',
   },
 
+  /** Why the phone's speech recognizer could not record. */
+  recognizer: {
+    notAllowed: 'Microphone or speech recognition permission is off. Allow it in your phone’s Settings, or fill in the form instead.',
+    unavailable: 'Speech recognition isn’t available on this phone. Fill in the form instead.',
+    network: 'Speech recognition needs an internet connection. Check it and try again.',
+    failed: 'Recording stopped unexpectedly. Try again.',
+  },
+
   error: {
     title: 'Voice Entry',
     chip: 'Recognition error',
@@ -190,7 +200,7 @@ export const voiceStrings = {
     manualMessage: 'You can always enter the details manually instead.',
     bannerTitle: 'Nothing recorded',
     bannerMessage: 'No expense was saved and no balance changed.',
-    retry: 'Retry recording preview',
+    retry: 'Record again',
     typeManually: 'Type manually',
     cancel: 'Cancel',
     /** Typed or dictated words that held no amount, or could not be read. */

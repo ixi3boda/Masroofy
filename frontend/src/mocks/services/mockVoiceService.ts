@@ -10,7 +10,7 @@ import { MOCK_TODAY } from '@/mocks/data/transactions';
 import { CATEGORIES } from '@/constants/categories';
 import { VoiceService } from '@/services/types';
 import { TransactionType } from '@/types/transaction';
-import { VoiceInterpretation } from '@/types/voice';
+import { VoiceHeard, VoiceInterpretation } from '@/types/voice';
 import { addDays } from '@/utils/dates';
 
 /**
@@ -87,15 +87,24 @@ export const mockVoiceService: VoiceService = {
 
   canRecord: () => true,
 
-  listen(seconds) {
-    const shift = seconds % mockVoiceLevels.length;
-    const transcript =
-      seconds >= MOCK_SEVERAL_AFTER_SECONDS
-        ? mockVoiceSeveralSample
-        : seconds >= MOCK_SPEECH_AFTER_SECONDS
-          ? mockVoiceSample
-          : '';
-    return { transcript, levels: [...mockVoiceLevels.slice(shift), ...mockVoiceLevels.slice(0, shift)] };
+  // Hears the sample (whatever the language) once recording has run long enough: one tick a second.
+  async record(_language, onUpdate) {
+    let seconds = 0;
+    let transcript = '';
+    let finish: (words: string) => void = () => {};
+    const finished = new Promise<VoiceHeard>((resolve) => (finish = (words) => resolve({ transcript: words, alternatives: [] })));
+    const tick = setInterval(() => {
+      seconds += 1;
+      transcript =
+        seconds >= MOCK_SEVERAL_AFTER_SECONDS ? mockVoiceSeveralSample : seconds >= MOCK_SPEECH_AFTER_SECONDS ? mockVoiceSample : '';
+      const shift = seconds % mockVoiceLevels.length;
+      onUpdate({ transcript, levels: [...mockVoiceLevels.slice(shift), ...mockVoiceLevels.slice(0, shift)] });
+    }, 1000);
+    const end = (words: string) => {
+      clearInterval(tick);
+      finish(words);
+    };
+    return { finished, stop: () => end(transcript), cancel: () => end('') };
   },
 
   async interpret(transcript) {
