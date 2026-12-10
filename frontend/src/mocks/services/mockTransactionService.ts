@@ -65,10 +65,10 @@ export const mockTransactionService: TransactionService = {
     recentSearches = [query, ...others].slice(0, MAX_RECENT_SEARCHES);
   },
 
-  async createTransaction(input) {
+  async createTransaction(input, recordedVia) {
     await wait();
     simulateFailure(input.title);
-    const created = { ...input, id: `txn-${nextId++}` };
+    const created = { ...input, id: `txn-${nextId++}`, ...(recordedVia ? { recordedVia } : {}) };
     transactions = newestFirst([created, ...transactions]);
     return created;
   },

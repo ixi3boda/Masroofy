@@ -58,7 +58,7 @@ interface DetailsProps {
 }
 
 const Details: React.FC<DetailsProps> = ({ transaction, accounts, goBack }) => {
-  const { id, title, category, date, time, amount, accountId, note, smsBank, fromSms, receipt } = transaction;
+  const { id, title, category, date, time, amount, accountId, note, smsBank, recordedVia, receipt } = transaction;
   const type = getTransactionType(transaction);
   const deletion = useDeleteTransaction(transaction, goBack);
   const account = accounts.find((candidate) => candidate.id === accountId);
@@ -102,7 +102,7 @@ const Details: React.FC<DetailsProps> = ({ transaction, accounts, goBack }) => {
           details={[
             { label: shared.account, value: account?.label ?? copy.noAccount },
             { label: shared.category, value: strings.categories[category] },
-            { label: copy.recordedVia, value: smsBank || fromSms ? copy.sources.sms : copy.sources.manual },
+            { label: copy.recordedVia, value: copy.sources[smsBank ? 'sms' : (recordedVia ?? 'manual')] },
           ]}
         />
         {note ? (

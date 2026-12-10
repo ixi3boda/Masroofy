@@ -11,10 +11,10 @@ import ScreenLayout from '@components/templates/ScreenLayout';
 import { isMockSource } from '@/config/env';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { useGoBack } from '@/hooks/useBackNavigation';
+import { useDashboardSummary } from '@/hooks/useDashboardSummary';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
-import { dashboardService } from '@/services/dashboardService';
 import { transactionService } from '@/services/transactionService';
 import { voiceService } from '@/services/voiceService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
@@ -38,6 +38,7 @@ const VoiceMatchScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack(ROUTES.voice.review);
   const isMounted = useIsMounted();
+  const summary = useDashboardSummary();
   const draft = useVoiceEntryStore((state) => state.drafts[0]);
   const transcript = useVoiceEntryStore((state) => state.transcript);
   const [pending, setPending] = useState<'link' | 'save' | null>(null);
@@ -57,7 +58,7 @@ const VoiceMatchScreen: React.FC = () => {
         await voiceService.linkToExisting(existing.id);
         finish();
       } else {
-        const saved = await transactionService.createTransaction(input);
+        const saved = await transactionService.createTransaction(input, 'voice');
         useVoiceEntryStore.getState().clearEntry();
         router.replace({ pathname: ROUTES.transactions.saved, params: { id: saved.id } });
       }
@@ -71,7 +72,6 @@ const VoiceMatchScreen: React.FC = () => {
   const month = formatMonthName(existing.date);
   const amount = formatCurrency(Math.abs(existing.amount));
   const account = transactionService.getAccounts().find((candidate) => candidate.id === existing.accountId);
-  const { totalExpense, currentBalance } = dashboardService.getSummary();
 
   return (
     <ScreenLayout
@@ -125,11 +125,18 @@ const VoiceMatchScreen: React.FC = () => {
         footnote={transcript ? copy.transcript(transcript) : undefined}
       />
 
-      <FeedbackBanner
-        tone="success"
-        title={copy.outcomeTitle}
-        message={copy.outcomeMessage(month, formatCurrency(totalExpense), formatCurrency(currentBalance), amount)}
-      />
+      {summary ? (
+        <FeedbackBanner
+          tone="success"
+          title={copy.outcomeTitle}
+          message={copy.outcomeMessage(
+            month,
+            formatCurrency(summary.totalExpense),
+            formatCurrency(summary.currentBalance),
+            amount,
+          )}
+        />
+      ) : null}
 
       {error ? <FeedbackBanner tone="error" title={error} /> : null}
 

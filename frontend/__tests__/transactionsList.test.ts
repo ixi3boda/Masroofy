@@ -56,10 +56,10 @@ describe('listTransactions (API 15)', () => {
 });
 
 describe('apiTransactionService.loadTransactions', () => {
-  it('reads every page and maps each item, an SMS one marked as such', async () => {
+  it('reads every page and maps each item, SMS and voice ones marked as such', async () => {
     request
       .mockResolvedValueOnce(page([row(), row({ id: 'tx-2', type: 'INCOME', title: 'Salary', category: { id: 'c-2', key: 'salary', name: 'Salary' }, signedAmount: '25000.00', time: '09:00', source: 'manual' })], 'next-1'))
-      .mockResolvedValueOnce(page([row({ id: 'tx-3', date: '2026-11-15', note: 'IKEA desk', category: undefined, source: 'manual' })]));
+      .mockResolvedValueOnce(page([row({ id: 'tx-3', date: '2026-11-15', note: 'IKEA desk', category: undefined, source: 'voice' })]));
 
     const loaded = await apiTransactionService.loadTransactions();
 
@@ -76,11 +76,11 @@ describe('apiTransactionService.loadTransactions', () => {
       amount: -850,
       accountId: 'acc-1',
       note: undefined,
-      fromSms: true,
+      recordedVia: 'sms',
     });
     expect(loaded[1]).toMatchObject({ amount: 25000, category: 'salary' });
-    expect(loaded[1]).not.toHaveProperty('fromSms');
-    expect(loaded[2]).toMatchObject({ category: 'other', note: 'IKEA desk' });
+    expect(loaded[1]).not.toHaveProperty('recordedVia');
+    expect(loaded[2]).toMatchObject({ category: 'other', note: 'IKEA desk', recordedVia: 'voice' });
     expect(apiTransactionService.getTransactions()).toBe(loaded);
     expect(apiTransactionService.getTransaction('tx-3')?.title).toBe('CARREFOUR');
   });
@@ -173,7 +173,7 @@ describe('apiTransactionService.loadTransaction', () => {
       amount: -850,
       accountId: 'acc-1',
       note: 'Weekly shop',
-      fromSms: true,
+      recordedVia: 'sms',
     });
     expect(apiTransactionService.getTransaction('tx-1')).toBe(loaded);
     expect(apiTransactionService.getTransactions().map(({ id }) => id)).toEqual(['tx-1', 'old']);

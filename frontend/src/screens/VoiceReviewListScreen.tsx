@@ -14,6 +14,7 @@ import { useGoBack } from '@/hooks/useBackNavigation';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
+import { restartVoiceEntry as tryAgain } from '@/navigation/voice';
 import { transactionService } from '@/services/transactionService';
 import { voiceService } from '@/services/voiceService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
@@ -27,7 +28,6 @@ import { VoiceDraftStatus, getVoiceDraftStatus } from '@/utils/voice';
 const copy = strings.voice.reviewAll;
 
 const openItem = (index: number) => router.push({ pathname: ROUTES.voice.review, params: { index: String(index) } });
-const tryAgain = () => router.replace(ROUTES.voice.capture);
 
 const STATUS_CHIPS: Record<VoiceDraftStatus['kind'], Pick<ChipProps, 'label' | 'tone'>> = {
   incomplete: { label: copy.incomplete, tone: 'warning' },
@@ -116,7 +116,7 @@ const VoiceReviewListScreen: React.FC = () => {
           await voiceService.linkToExisting(status.existing.id);
           done.linked.push(status.existing.id);
         } else if (status.kind === 'ready') {
-          const transaction = await transactionService.createTransaction(status.input);
+          const transaction = await transactionService.createTransaction(status.input, 'voice');
           done.added.push(transaction.id);
         }
         saved += 1;

@@ -10,9 +10,9 @@ import StateSummary from '@components/molecules/StateSummary';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { useHardwareBack } from '@/hooks/useBackNavigation';
+import { useDashboardSummary } from '@/hooks/useDashboardSummary';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
-import { dashboardService } from '@/services/dashboardService';
 import { transactionService } from '@/services/transactionService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
 import { strings } from '@/strings';
@@ -36,6 +36,7 @@ const toTransactions = (ids?: string) =>
 const VoiceSavedScreen: React.FC = () => {
   const { added, linked } = useLocalSearchParams<{ added?: string; linked?: string }>();
   useHardwareBack(backHome);
+  const summary = useDashboardSummary();
   // The review is done: the next recording starts from a clean slate.
   useEffect(() => {
     useVoiceEntryStore.getState().clearEntry();
@@ -48,7 +49,6 @@ const VoiceSavedScreen: React.FC = () => {
   if (!rows.length) return <Redirect href={ROUTES.app.home} />;
 
   const month = formatMonthName(transactionService.getToday());
-  const { totalExpense, currentBalance } = dashboardService.getSummary();
 
   return (
     <ScreenLayout
@@ -77,11 +77,13 @@ const VoiceSavedScreen: React.FC = () => {
         ))}
       </DividedCard>
 
-      <FeedbackBanner
-        tone="success"
-        title={copy.bannerTitle(month)}
-        message={copy.bannerMessage(month, formatCurrency(totalExpense), formatCurrency(currentBalance))}
-      />
+      {summary ? (
+        <FeedbackBanner
+          tone="success"
+          title={copy.bannerTitle(month)}
+          message={copy.bannerMessage(month, formatCurrency(summary.totalExpense), formatCurrency(summary.currentBalance))}
+        />
+      ) : null}
     </ScreenLayout>
   );
 };

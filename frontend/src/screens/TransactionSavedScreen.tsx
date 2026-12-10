@@ -6,9 +6,9 @@ import StateSummary from '@components/molecules/StateSummary';
 import TransactionRecordCard from '@components/organisms/TransactionRecordCard';
 import ScreenLayout from '@components/templates/ScreenLayout';
 import { useGoBack } from '@/hooks/useBackNavigation';
+import { useDashboardSummary } from '@/hooks/useDashboardSummary';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
-import { dashboardService } from '@/services/dashboardService';
 import { transactionService } from '@/services/transactionService';
 import { strings } from '@/strings';
 import { formatCurrency, formatDate, formatMonthName } from '@/utils/formatters';
@@ -24,6 +24,7 @@ const TransactionSavedScreen: React.FC = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack(ROUTES.app.home);
   const transaction = transactionService.getTransaction(id);
+  const summary = useDashboardSummary();
 
   if (!transaction) return <Redirect href={ROUTES.transactions.list} />;
 
@@ -36,8 +37,7 @@ const TransactionSavedScreen: React.FC = () => {
 
   // Home only totals the current month.
   const isThisMonth = date.slice(0, 7) === transactionService.getToday().slice(0, 7);
-  const { totalExpense, totalSalary } = dashboardService.getSummary();
-  const total = formatCurrency(type === 'expense' ? totalExpense : totalSalary);
+  const total = summary && formatCurrency(type === 'expense' ? summary.totalExpense : summary.totalSalary);
 
   return (
     <ScreenLayout
@@ -66,7 +66,7 @@ const TransactionSavedScreen: React.FC = () => {
           { label: shared.account, value: account?.shortLabel ?? shared.details.noAccount },
           { label: copy.status, value: shared.recorded },
         ]}
-        footnote={isThisMonth ? typeCopy.included(month, total) : undefined}
+        footnote={isThisMonth && total ? typeCopy.included(month, total) : undefined}
       />
 
       <FeedbackBanner tone="success" title={typeCopy.onceTitle} message={typeCopy.onceMessage(amount, title)} />

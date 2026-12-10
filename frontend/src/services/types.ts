@@ -22,7 +22,7 @@ import {
 import { BankMessage, BankMessageReview, BankMessageSave, TrackingAccount } from '@/types/sms';
 import { ReceiptPhoto, ScannedReceipt } from '@/types/receipt';
 import { Transaction, TransactionInput, TransactionReceipt } from '@/types/transaction';
-import { VoiceInterpretation } from '@/types/voice';
+import { VoiceHeard, VoiceInterpretation, VoiceLanguage, VoiceSpeech } from '@/types/voice';
 
 /**
  * The auth contract every implementation follows (mock and API), so screens
@@ -84,7 +84,8 @@ export interface TransactionService {
   /** Latest first. */
   getRecentSearches(): string[];
   addRecentSearch(query: string): void;
-  createTransaction(input: TransactionInput): Promise<Transaction>;
+  /** `recordedVia: 'voice'` saves a reviewed voice entry as one (the backend records it with source voice). */
+  createTransaction(input: TransactionInput, recordedVia?: 'voice'): Promise<Transaction>;
   updateTransaction(id: string, input: TransactionInput): Promise<Transaction>;
   /** Also takes the amount back out of its account and month. */
   deleteTransaction(id: string): Promise<void>;
@@ -123,24 +124,49 @@ export interface SmsService {
   ignoreMessage(id: string): Promise<void>;
 }
 
+/** What a voice recording has heard so far. */
+export interface VoiceRecordingUpdate {
+  /** The words so far ('' before any clear speech). */
+  transcript: string;
+  /** Recent microphone levels, 0–1, oldest first. */
+  levels: number[];
+}
+
+/** A voice recording in progress. */
+export interface VoiceRecording {
+  /** What was heard (transcript '' when nothing), once the recording ends: stopped, or silent for too long. Rejects with an `AppError`. */
+  finished: Promise<VoiceHeard>;
+  /** Stops listening; `finished` then gives the words. */
+  stop(): void;
+  /** Stops listening and drops the words (the screen was left). */
+  cancel(): void;
+}
+
 /**
- * Voice entry (Figma "06 / Voice Transactions"). Only a mock exists today: it
- * never opens the microphone, it plays back a sample phrase instead.
+ * Voice entry (Figma "06 / Voice Transactions"). The mock never opens the microphone: it plays back a sample
+ * phrase. On the backend the phone's own speech recognizer writes the words (or, where it can't, the user types
+ * them) and the backend's voice model reads them (Backend/README.md "Voice entry").
  */
 export interface VoiceService {
-  /** The sample phrase shown before recording. */
+  /** The sample phrase shown before recording or typing. */
   getExample(): string;
   /**
-   * What `seconds` of recording picked up: the words so far ('' before any clear speech) and recent
-   * levels, 0–1. Arabic, English and a mix of both are understood, so there is no language to pick.
+   * Whether `record()` works here: always for the mock's simulated recording; on the backend, when the phone has
+   * a speech recognizer and the app is a development build (not Expo Go). Otherwise the words are typed.
    */
-  listen(seconds: number): { transcript: string; levels: number[] };
+  canRecord(): boolean;
+  /**
+   * Asks for microphone permission, then records in `language`: `onUpdate` gets the words so far and the levels as
+   * they change. Rejects with an `AppError` when recording can't start (e.g. permission refused).
+   */
+  record(language: VoiceLanguage, onUpdate: (update: VoiceRecordingUpdate) => void): Promise<VoiceRecording>;
   /**
    * Every transaction said in the words, in order: one per amount, each an expense or an income with
-   * its merchant, category and date. Empty when the words hold no amount.
+   * its merchant, category and date. Empty when the words hold no amount. `speech` is set when a recording
+   * wrote the words. Throws an `AppError` when the words could not be read (e.g. the voice model is not running).
    */
-  interpret(transcript: string): Promise<VoiceInterpretation[]>;
-  /** Records that the voice entry is this existing transaction; nothing new is added. */
+  interpret(transcript: string, speech?: VoiceSpeech): Promise<VoiceInterpretation[]>;
+  /** Records that the voice entry is this existing transaction; nothing new is added (the backend stores nothing). */
   linkToExisting(transactionId: string): Promise<void>;
 }
 

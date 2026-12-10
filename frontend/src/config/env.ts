@@ -23,7 +23,7 @@ const HAS_API: Record<ServiceName, boolean> = {
   dashboard: true,
   sms: true,
   transactions: true,
-  voice: false,
+  voice: true,
   planning: false,
   receipts: false,
   insights: false,
@@ -96,12 +96,26 @@ const resolveSmsSource = (): DataSource => {
   return source;
 };
 
+/** The voice model reads the words for the signed-in user, and what is confirmed is one of their transactions. */
+const resolveVoiceSource = (): DataSource => {
+  const source = resolveSource('voice');
+  if (source !== 'api') return source;
+  if (AUTH_SOURCE !== 'api') {
+    warn('voice on "api" needs EXPO_PUBLIC_AUTH_SOURCE=api; voice uses "mock".');
+    return 'mock';
+  }
+  if (resolveSource('transactions') !== 'api') {
+    warn('voice is on "api" but transactions are on "mock": reviewed voice entries are saved in the mock.');
+  }
+  return source;
+};
+
 const SOURCES: Record<ServiceName, DataSource> = {
   auth: AUTH_SOURCE,
   dashboard: DASHBOARD_SOURCE,
   sms: resolveSmsSource(),
   transactions: resolveTransactionsSource(),
-  voice: resolveSource('voice'),
+  voice: resolveVoiceSource(),
   planning: resolveSource('planning'),
   receipts: resolveSource('receipts'),
   insights: resolveSource('insights'),

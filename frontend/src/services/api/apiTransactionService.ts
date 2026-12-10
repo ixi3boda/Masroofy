@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { getAccounts } from '@/api/endpoints/accounts';
 import { createTransaction, getTransaction, listTransactions } from '@/api/endpoints/transactions';
+import { confirmVoiceTransaction } from '@/api/endpoints/voice';
 import { AccountResponse, TransactionResponse } from '@/api/types';
 import { strings } from '@/strings';
 import { TrackingAccount } from '@/types/sms';
@@ -12,8 +13,8 @@ import { forgetAtSignOut, startedInSession } from './sessionCache';
 /**
  * The real backend behind `TransactionService` (used when the transactions source is `api`).
  * The backend lists, reads one and adds transactions (docs/frontend-api/12-add-transaction.md,
- * Masroofy/docs/view-all-integration.md) but has no edit or delete API yet, so edit and delete
- * fail with a generic error.
+ * Masroofy/docs/view-all-integration.md), and saves reviewed voice entries (POST /voice/confirm),
+ * but has no edit or delete API yet, so edit and delete fail with a generic error.
  */
 
 const MAX_RECENT_SEARCHES = 5;
@@ -43,7 +44,7 @@ const toTransaction = ({ id, title, category, date, time, signedAmount, account,
   amount: Number(signedAmount),
   accountId: account.id,
   note,
-  ...(source === 'sms' ? { fromSms: true } : {}),
+  ...(source === 'sms' || source === 'voice' ? { recordedVia: source } : {}),
 });
 
 /** Latest date and time first; the sort is stable, so equal times keep the backend's order. */
@@ -85,8 +86,8 @@ forgetAtSignOut(() => {
   pending = null;
 });
 
-const requestIdFor = (input: TransactionInput) => {
-  const key = JSON.stringify(input);
+const requestIdFor = (input: TransactionInput, recordedVia: 'voice' | undefined) => {
+  const key = JSON.stringify([input, recordedVia ?? 'manual']);
   if (pending?.input !== key) pending = { input: key, id: Crypto.randomUUID() };
   return pending.id;
 };
@@ -143,12 +144,14 @@ export const apiTransactionService: TransactionService = {
     recentSearches = [query, ...others].slice(0, MAX_RECENT_SEARCHES);
   },
 
-  async createTransaction(input) {
+  async createTransaction(input, recordedVia) {
     if (!input.accountId) throw new AppError(strings.transactions.form.validation.account);
     const request = startedInSession();
+    // A reviewed voice entry goes to the voice confirm: the same body and rules, saved with source voice.
+    const save = recordedVia === 'voice' ? confirmVoiceTransaction : createTransaction;
     const saved = toTransaction(
-      await createTransaction({
-        clientRequestId: requestIdFor(input),
+      await save({
+        clientRequestId: requestIdFor(input, recordedVia),
         type: input.amount < 0 ? 'EXPENSE' : 'INCOME',
         amount: Math.abs(input.amount).toFixed(2),
         title: input.title,

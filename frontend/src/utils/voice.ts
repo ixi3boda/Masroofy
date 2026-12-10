@@ -6,7 +6,8 @@ import { findSameTransaction, parseTransactionDraft } from './transactions';
 /** The review form filled in from what was understood; the user checks it before anything is saved. */
 export const toVoiceDraft = ({ type, amount, merchant, category, date, accountId }: VoiceInterpretation): VoiceDraft => ({
   type,
-  amount: formatExactNumber(amount).replace(/\.00$/, ''),
+  // No amount (said in another currency): the user enters what was charged in pounds.
+  amount: amount === undefined ? '' : formatExactNumber(amount).replace(/\.00$/, ''),
   title: merchant,
   category,
   date: formatDate(date),
