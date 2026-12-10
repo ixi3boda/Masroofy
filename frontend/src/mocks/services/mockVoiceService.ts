@@ -85,6 +85,8 @@ const interpretPhrase = (phrase: string, transcript: string): VoiceInterpretatio
 export const mockVoiceService: VoiceService = {
   getExample: () => mockVoiceSample,
 
+  canRecord: () => true,
+
   listen(seconds) {
     const shift = seconds % mockVoiceLevels.length;
     const transcript =

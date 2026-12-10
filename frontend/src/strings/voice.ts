@@ -19,6 +19,16 @@ export const voiceStrings = {
     start: 'Start recording preview',
     typeManually: 'Type manually',
     cancel: 'Cancel',
+    /** Typed or dictated words, read by the backend's voice model. */
+    typedHeading: 'Say it in your own words',
+    typedDescription:
+      'Type what you spent or received in Arabic, English or a mix, or tap the microphone on your keyboard to dictate it. You review every detail before anything is saved.',
+    typedLabel: 'What did you spend or receive?',
+    typedHint: 'One sentence can hold several, e.g. “100 at Carrefour and 50 on Uber”.',
+    typedExample: 'صرفت 250 على السوبر ماركت امبارح',
+    typedRequired: 'Type or dictate what you spent or received.',
+    read: 'Read my words',
+    useForm: 'Fill in the form instead',
   },
 
   capture: {
@@ -51,6 +61,12 @@ export const voiceStrings = {
     bannerMessage:
       'You confirm every detail before anything is saved. If the expense is already recorded, confirming links to it instead of adding another.',
     cancel: 'Cancel',
+    typedDescription: 'Reading your words. Nothing is saved automatically.',
+    typedSteps: [
+      { label: 'Your words', value: 'Received' },
+      { label: 'Interpret details', value: 'In progress' },
+      { label: 'Check existing record', value: 'Next' },
+    ],
   },
 
   review: {
@@ -177,5 +193,12 @@ export const voiceStrings = {
     retry: 'Retry recording preview',
     typeManually: 'Type manually',
     cancel: 'Cancel',
+    /** Typed or dictated words that held no amount, or could not be read. */
+    typedChip: 'Nothing to review',
+    typedHeading: 'We couldn’t find an amount',
+    typedDescription: 'No transaction details have been guessed. Say how much and what for, e.g. “spent 120 on Uber”.',
+    failedHeading: 'We couldn’t read your words',
+    typedTryMessage: 'Include the amount and what it was for, in Arabic, English or a mix.',
+    editWords: 'Edit my words',
   },
 };

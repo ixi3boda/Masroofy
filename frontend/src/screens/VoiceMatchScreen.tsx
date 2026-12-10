@@ -57,7 +57,7 @@ const VoiceMatchScreen: React.FC = () => {
         await voiceService.linkToExisting(existing.id);
         finish();
       } else {
-        const saved = await transactionService.createTransaction(input);
+        const saved = await transactionService.createTransaction(input, 'voice');
         useVoiceEntryStore.getState().clearEntry();
         router.replace({ pathname: ROUTES.transactions.saved, params: { id: saved.id } });
       }

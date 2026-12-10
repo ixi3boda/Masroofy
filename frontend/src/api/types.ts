@@ -219,3 +219,38 @@ export interface ConfirmPendingSmsResponse {
   pending: PendingTransactionResponse;
   transaction: TransactionResponse;
 }
+
+/** Voice parse (backend README "Voice entry"), request body: the user's words, typed or dictated by the keyboard. */
+export interface VoiceParseRequest {
+  /** 1–1000 characters, Egyptian Arabic, English or a mix. */
+  text: string;
+  /** `typed`: the app's text box (keyboard dictation included); the phone's own recognizer would send `speech`. */
+  source: 'typed';
+}
+
+/** One transaction the voice model read. Absent fields were not heard. */
+export interface VoiceParseItem {
+  type: 'EXPENSE' | 'INCOME';
+  /** Positive, two decimals; absent when no amount was heard. */
+  amount?: string;
+  /** `EGP`, `USD`, … */
+  currency?: string;
+  merchant?: string;
+  /** A `TransactionCategory`: `otherIncome` for an income, `other` when unsure. */
+  categoryKey?: string;
+  /** `YYYY-MM-DD` in the user's time zone; absent when not said or in the future. */
+  date?: string;
+  time?: string;
+  /** Words the model kept but could not place, e.g. "freelance work". */
+  note?: string;
+  /** Fields the user should check, with this API's names (`amount`, `date`, `categoryKey`, …). */
+  needsReview: string[];
+  confidence?: number;
+}
+
+/** Voice parse, `200`: the first transaction at the top level; several in one sentence also come in `items`. */
+export interface VoiceParseResponse extends VoiceParseItem {
+  transcript?: string;
+  expenseCount?: number;
+  items?: VoiceParseItem[];
+}

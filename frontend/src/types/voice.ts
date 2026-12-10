@@ -3,8 +3,11 @@ import { TransactionCategory, TransactionDraft, TransactionType } from './transa
 /** One transaction understood from a transcript, before the user reviews it. */
 export interface VoiceInterpretation {
   type: TransactionType;
-  /** Positive amount in EGP. */
-  amount: number;
+  /**
+   * Positive amount in EGP. Absent when the amount was said in another currency: the user enters what was charged
+   * in pounds on the review.
+   */
+  amount?: number;
   /** Merchant of an expense, or who an income came from; '' when not heard. */
   merchant: string;
   category: TransactionCategory;

@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect } from 'react';
+import { Redirect } from 'expo-router';
 import Button from '@components/atoms/Button';
 import FeedbackBanner from '@components/molecules/FeedbackBanner';
 import PageIntro from '@components/molecules/PageIntro';
@@ -45,7 +46,10 @@ const RecordingPanel: React.FC = memo(() => {
 });
 RecordingPanel.displayName = 'RecordingPanel';
 
-/** 06-02 · Voice Entry, recording: a live waveform and transcript; tap the microphone or Review to stop. */
+/**
+ * 06-02 · Voice Entry, recording: a live waveform and transcript; tap the microphone or Review to stop.
+ * Where the app cannot record (the backend reads typed or dictated words), it opens the words instead.
+ */
 const VoiceCaptureScreen: React.FC = () => {
   const goBack = useGoBack(ROUTES.voice.entry);
   const clearEntry = useVoiceEntryStore((state) => state.clearEntry);
@@ -54,6 +58,8 @@ const VoiceCaptureScreen: React.FC = () => {
     clearEntry();
     goBack();
   }, [clearEntry, goBack]);
+
+  if (!voiceService.canRecord()) return <Redirect href={ROUTES.voice.entry} />;
 
   return (
     <ScreenLayout

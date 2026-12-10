@@ -84,7 +84,8 @@ export interface TransactionService {
   /** Latest first. */
   getRecentSearches(): string[];
   addRecentSearch(query: string): void;
-  createTransaction(input: TransactionInput): Promise<Transaction>;
+  /** `recordedVia: 'voice'` saves a reviewed voice entry as one (the backend records it with source voice). */
+  createTransaction(input: TransactionInput, recordedVia?: 'voice'): Promise<Transaction>;
   updateTransaction(id: string, input: TransactionInput): Promise<Transaction>;
   /** Also takes the amount back out of its account and month. */
   deleteTransaction(id: string): Promise<void>;
@@ -124,12 +125,17 @@ export interface SmsService {
 }
 
 /**
- * Voice entry (Figma "06 / Voice Transactions"). Only a mock exists today: it
- * never opens the microphone, it plays back a sample phrase instead.
+ * Voice entry (Figma "06 / Voice Transactions"). The mock never opens the microphone: it plays back a sample
+ * phrase. The backend's voice model reads the words the user typed or dictated (Backend/README.md "Voice entry").
  */
 export interface VoiceService {
-  /** The sample phrase shown before recording. */
+  /** The sample phrase shown before recording or typing. */
   getExample(): string;
+  /**
+   * Whether `listen()` records: true for the mock's simulated recording. False on the backend, which reads text
+   * only: the user types the words or dictates them with the keyboard's microphone.
+   */
+  canRecord(): boolean;
   /**
    * What `seconds` of recording picked up: the words so far ('' before any clear speech) and recent
    * levels, 0–1. Arabic, English and a mix of both are understood, so there is no language to pick.
@@ -138,9 +144,10 @@ export interface VoiceService {
   /**
    * Every transaction said in the words, in order: one per amount, each an expense or an income with
    * its merchant, category and date. Empty when the words hold no amount.
+   * Throws an `AppError` when the words could not be read (e.g. the voice model is not running).
    */
   interpret(transcript: string): Promise<VoiceInterpretation[]>;
-  /** Records that the voice entry is this existing transaction; nothing new is added. */
+  /** Records that the voice entry is this existing transaction; nothing new is added (the backend stores nothing). */
   linkToExisting(transactionId: string): Promise<void>;
 }
 

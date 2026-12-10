@@ -89,7 +89,7 @@ export const transactionStrings = {
     cairoTime: (time: string) => `${time} Cairo`,
     noAccount: 'Not specified',
     recordedVia: 'Recorded via',
-    sources: { sms: 'SMS', manual: 'Manual entry' },
+    sources: { sms: 'SMS', voice: 'Voice entry', manual: 'Manual entry' },
     note: 'Note',
     receiptTitle: 'Attached receipt',
     receiptSummary: (merchant: string, total: string) => `${merchant} · Total ${total}`,

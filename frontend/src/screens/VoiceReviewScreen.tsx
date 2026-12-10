@@ -19,6 +19,7 @@ import { useGoBack } from '@/hooks/useBackNavigation';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { ROUTES } from '@/navigation/routes';
 import { router } from '@/navigation/router';
+import { restartVoiceEntry as tryAgain } from '@/navigation/voice';
 import { transactionService } from '@/services/transactionService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
 import { strings } from '@/strings';
@@ -49,7 +50,6 @@ const CATEGORY_OPTIONS: Record<TransactionType, OptionListItem<TransactionCatego
 
 type Picker = 'category' | 'account';
 
-const tryAgain = () => router.replace(ROUTES.voice.capture);
 
 /** Which transaction of the recording is under review: the only one, or one of several (`?index=`). */
 const VoiceReviewScreen: React.FC = () => {
@@ -170,7 +170,7 @@ const VoiceReviewForm: React.FC<VoiceReviewFormProps> = ({ initialDraft, item })
     }
     setSaving(true);
     try {
-      const saved = await transactionService.createTransaction(parsed.input);
+      const saved = await transactionService.createTransaction(parsed.input, 'voice');
       entry.clearEntry();
       // Replace, not push: once saved, back never returns to the filled-in review.
       if (isMounted()) router.replace({ pathname: ROUTES.transactions.saved, params: { id: saved.id } });

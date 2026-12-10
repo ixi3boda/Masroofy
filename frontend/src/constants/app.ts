@@ -7,6 +7,9 @@ export const TRANSACTION_NOTE_MAX_LENGTH = 1000;
 /** At most 12 digits before the decimal point. */
 export const TRANSACTION_AMOUNT_MAX = 999_999_999_999.99;
 
+/** The longest sentence the voice model reads (POST /voice/parse `text`). */
+export const VOICE_TEXT_MAX_LENGTH = 1000;
+
 /** Length of every emailed verification / password-reset code. */
 export const VERIFICATION_CODE_LENGTH = 6;
 

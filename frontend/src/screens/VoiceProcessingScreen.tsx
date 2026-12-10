@@ -11,10 +11,12 @@ import ScreenLayout from '@components/templates/ScreenLayout';
 import { isMockSource } from '@/config/env';
 import { useGoBack } from '@/hooks/useBackNavigation';
 import { ROUTES } from '@/navigation/routes';
-import { router } from '@/navigation/router';
+import { automaticRouter } from '@/navigation/router';
+import { transactionService } from '@/services/transactionService';
 import { voiceService } from '@/services/voiceService';
 import { useVoiceEntryStore } from '@/store/voiceEntryStore';
 import { strings } from '@/strings';
+import { getErrorMessage } from '@/utils/errors';
 import { toVoiceDraft } from '@/utils/voice';
 
 const copy = strings.voice.processing;
@@ -22,29 +24,33 @@ const copy = strings.voice.processing;
 /**
  * 06-03 · Interpreting Voice: reads every transaction said (type, amount, merchant, category and date)
  * from the words, then replaces itself with the review, the list of several, or the "couldn't make
- * that out" screen. Back = Cancel.
+ * that out" screen (with the reason when the words could not be read at all). Back = Cancel.
+ * The user's transactions load alongside, so the review can tell one already recorded.
  */
 const VoiceProcessingScreen: React.FC = () => {
   const transcript = useVoiceEntryStore((state) => state.transcript);
   const cancel = useGoBack(ROUTES.voice.entry);
+  const recorded = voiceService.canRecord();
 
   useEffect(() => {
     if (!transcript) return undefined;
     let active = true;
-    voiceService
-      .interpret(transcript)
-      .then((interpretations) => {
+    // Without the list the review simply can't spot a duplicate, so a failed load doesn't stop the entry.
+    const listLoaded = transactionService.loadTransactions().catch(() => undefined);
+    // The hand-off is not a tap: a fast answer, right after Read, must not be dropped by the double-tap guard.
+    Promise.all([voiceService.interpret(transcript), listLoaded])
+      .then(([interpretations]) => {
         if (!active) return;
         if (!interpretations.length) {
-          router.replace(ROUTES.voice.error);
+          automaticRouter.replace(ROUTES.voice.error);
           return;
         }
         useVoiceEntryStore.getState().setDrafts(interpretations.map(toVoiceDraft));
         // Several transactions in one recording are listed first (06-08); a single one opens its review.
-        router.replace(interpretations.length > 1 ? ROUTES.voice.reviewAll : ROUTES.voice.review);
+        automaticRouter.replace(interpretations.length > 1 ? ROUTES.voice.reviewAll : ROUTES.voice.review);
       })
-      .catch(() => {
-        if (active) router.replace(ROUTES.voice.error);
+      .catch((error) => {
+        if (active) automaticRouter.replace({ pathname: ROUTES.voice.error, params: { reason: getErrorMessage(error) } });
       });
     // Leaving the screen (Cancel / back) stops the hand-off to the review.
     return () => {
@@ -62,11 +68,15 @@ const VoiceProcessingScreen: React.FC = () => {
     >
       {isMockSource('voice') ? <Chip label={copy.previewChip} /> : null}
 
-      <StateSummary icon="audio-lines" heading={copy.heading} description={copy.description} />
+      <StateSummary
+        icon="audio-lines"
+        heading={copy.heading}
+        description={recorded ? copy.description : copy.typedDescription}
+      />
 
       <DividedCard title={copy.transcriptTitle}>
         <AppText variant="subheading14">{transcript}</AppText>
-        <DetailList details={copy.steps} />
+        <DetailList details={recorded ? copy.steps : copy.typedSteps} />
       </DividedCard>
 
       <FeedbackBanner title={copy.bannerTitle} message={copy.bannerMessage} />
