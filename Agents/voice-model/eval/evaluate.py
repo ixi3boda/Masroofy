@@ -1,8 +1,7 @@
 """Evaluate the pipeline on the labeled dataset and write a Markdown report.
 
 Examples:
-    python eval/evaluate.py --extractor rules
-    python eval/evaluate.py --compare                 # rules vs hybrid
+    python eval/evaluate.py
     python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl   # as the phone recognizer writes
 
 Outputs (in results/<timestamp>/):
@@ -75,18 +74,18 @@ def _pred_dict(draft: Any) -> dict[str, Any]:
     }
 
 
-def run_once(examples: list[dict[str, Any]], extractor: str) -> dict[str, Any]:
+def run_once(examples: list[dict[str, Any]]) -> dict[str, Any]:
     """Run one configuration. Returns records + timing lists."""
     if not examples:
         return {"records": [], "rows": [], "lat": {}}
 
     # Warm-up (excluded from statistics): fills caches.
-    process_text(examples[0]["text"], now=examples[0]["reference_time"], extractor=extractor)
+    process_text(examples[0]["text"], now=examples[0]["reference_time"])
 
     records, rows = [], []
     lat: dict[str, list[float]] = {"extract_ms": [], "total_ms": []}
     for i, ex in enumerate(examples, 1):
-        d = process_text(ex["text"], now=ex["reference_time"], extractor=extractor)
+        d = process_text(ex["text"], now=ex["reference_time"])
         pred = _pred_dict(d)
         correct = score_record(ex["expected"], pred, ex.get("tags", []))
         records.append({"id": ex["id"], "lang_group": ex["lang_group"], "difficulty": ex["difficulty"],
@@ -168,16 +167,14 @@ def write_confusion(out_dir: Path, agg: dict[str, Any], suffix: str = "") -> Non
             w.writerow([t] + [rep["confusion"][t][p] for p in labels])
 
 
-def environment(settings: Any, extractor: str, dataset: str) -> dict[str, str]:
+def environment(dataset: str) -> dict[str, str]:
     return {
         "date": datetime.now().isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "cpu": f"{platform.processor() or platform.machine()} ({os.cpu_count()} logical cores)",
         "dataset": dataset,
-        "extractor": extractor,
-        "llm_provider": settings.llm_provider,
-        "llm_model": settings.effective_llm_model or "n/a",
+        "extractor": "rules",
     }
 
 
@@ -267,26 +264,24 @@ def main(argv: Optional[list[str]] = None) -> int:
     _setup_console()
     ap = argparse.ArgumentParser(description="Evaluate the voice expense pipeline")
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))
-    ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--compare", action="store_true", help="rules vs hybrid")
     ap.add_argument("--out", default=str(ROOT / "results"))
     args = ap.parse_args(argv)
 
-    settings = get_settings()
+    get_settings()  # loads .env and logs setting warnings
     examples = load_dataset(Path(args.dataset))
     if args.limit:
         examples = examples[: args.limit]
-    configs = [("rules", "rules"), ("hybrid", "hybrid")] if args.compare else [(args.extractor, args.extractor)]
+    configs = ["rules"]
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(args.out) / stamp
     out_dir.mkdir(parents=True, exist_ok=True)
     runs: dict[str, dict[str, Any]] = {}
     t0 = time.perf_counter()
-    for idx, (name, extractor) in enumerate(configs):
+    for idx, name in enumerate(configs):
         print(f"Running [{name}] on {len(examples)} examples ...")
-        run = run_once(examples, extractor)
+        run = run_once(examples)
         if not run["records"]:
             print("No examples were evaluated (the dataset is empty).")
             return 1
@@ -294,7 +289,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         runs[name] = run
         write_confusion(out_dir, run["agg"], "" if idx == 0 else f"_{idx}")
         write_csvs(out_dir, run["rows"], "" if idx == 0 else f"_{name.replace('=', '-').replace(' ', '').replace('/', '_')}")
-    env = environment(settings, args.extractor, Path(args.dataset).name)
+    env = environment(Path(args.dataset).name)
     write_report(out_dir, runs, env)
 
     # Console summary

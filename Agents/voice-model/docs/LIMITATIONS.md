@@ -19,7 +19,7 @@ The recognizer-style datasets (`eval/recognizer_style.py`) check that the rules 
 
 ## 4. Ambiguous numbers
 "دفعت 50 و 30" (one amount or two?), "الساعة 3 دفعت 3 تلاف", "two coffees 190" are resolved by heuristics. Spoken numbers are also written in different ways by speech-to-text ("خمستاشر" vs "خمسطاشر", "تلتمية" written as "تلت مية"). When the rule is unsure, the amount is flagged — but some confident mistakes are not flagged (needs_review recall is not perfect).
-**Next steps:** sum mode for "X و Y" when both have no currency; use the LLM in hybrid mode for low-confidence amounts; tune scores on real data.
+**Next steps:** sum mode for "X و Y" when both have no currency; tune scores on real data.
 
 ## 5. Code-switching in the recognizer
 An `ar-EG` recognizer writes English brands in Arabic letters ("اوبر", "كارفور") — handled by aliases — but may also translate English words or drop them. A brand that is not in `merchants.json` and is written in Arabic letters is only found after a venue word.

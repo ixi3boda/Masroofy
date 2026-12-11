@@ -1,4 +1,4 @@
-"""Category keywords and precedence: explicit keyword > merchant default > LLM > other."""
+"""Category keywords and precedence: explicit keyword > merchant default > trained model > other."""
 from __future__ import annotations
 
 import pytest
@@ -31,14 +31,6 @@ def test_merchant_default_used_without_keyword(now) -> None:
     r = extract_rules("دفعت 150 جنيه في اوبر", now)
     assert r.fields["category"] == "transport"
     assert r.confidence["category"] < 0.85
-
-
-def test_llm_category_beats_other_only() -> None:
-    toks = tokenize(normalize_text("دفعت 100 جنيه"))
-    res = classify(toks, llm_category="travel")
-    assert res.category == "travel" and res.source == "llm"
-    res2 = classify(tokenize(normalize_text("دفعت 100 جنيه بنزين")), llm_category="travel")
-    assert res2.category == "fuel"
 
 
 def test_fallback_other_low_confidence(now) -> None:

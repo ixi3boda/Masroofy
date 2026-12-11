@@ -1,6 +1,6 @@
 """Shared test fixtures.
 
-Every test runs offline with a clean environment: rules-only extraction, no LLM,
+Every test runs offline with a clean environment: rules-only extraction,
 a temporary SQLite file, and a fixed reference time (Friday 2026-11-20 14:00 Africa/Cairo).
 """
 from __future__ import annotations
@@ -21,13 +21,7 @@ REF = "2026-11-20T14:00:00+02:00"
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("EXTRACTOR_MODE", "rules")
-    monkeypatch.setenv("LLM_PROVIDER", "none")
-    monkeypatch.setenv("LLM_CACHE", "0")
-    monkeypatch.setenv("LLM_CACHE_DIR", str(tmp_path / "llm_cache"))
     monkeypatch.setenv("DB_PATH", str(tmp_path / "test.db"))
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
-    monkeypatch.setenv("OPENAI_API_KEY", "")
 
 
 @pytest.fixture

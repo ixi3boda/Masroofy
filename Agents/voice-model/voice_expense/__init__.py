@@ -10,4 +10,4 @@ from .pipeline import process_text
 from .schemas import ConfirmedTransaction, ConfirmRequest, ExpenseDraft
 
 __all__ = ["process_text", "ExpenseDraft", "ConfirmRequest", "ConfirmedTransaction"]
-__version__ = "2.0.0"
+__version__ = "2.1.0"

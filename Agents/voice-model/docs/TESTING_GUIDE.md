@@ -36,9 +36,8 @@ In `interactive`: type a sentence, check the draft, type `amount=200` to correct
 
 ## Step 5 — text evaluation (extraction only)
 ```bash
-python eval/evaluate.py --extractor rules
+python eval/evaluate.py
 python eval/evaluate.py --dataset eval/dataset/challenge_unseen.jsonl
-python eval/evaluate.py --compare          # rules vs hybrid (hybrid needs an LLM configured)
 ```
 ✅ `Report written to results/<time>/report.md`. Open it: per-field accuracy by language, correction rate, latency. `errors.csv` lists only the mistakes.
 
@@ -90,4 +89,3 @@ Open http://127.0.0.1:8000/docs → `POST /v1/expenses/parse-text` → "Try it o
 | `ZoneInfoNotFoundError` / timezone warning | `pip install tzdata` (it is in requirements.txt) |
 | `ModuleNotFoundError: voice_expense` | run commands from the project folder (the one with README.md) |
 | port 8000 already in use | `uvicorn voice_expense.api:app --port 8001` |
-| LLM "unavailable" warning | expected when `LLM_PROVIDER=none`; to enable see README → Optional LLM |

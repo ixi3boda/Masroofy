@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 TransactionType = Literal["expense", "income"]
 PaymentMethod = Literal["cash", "card", "wallet", "unknown"]
 Language = Literal["ar", "en", "mixed"]
-ExtractionMethod = Literal["rules", "llm", "hybrid:rules", "hybrid:llm_merged"]
+ExtractionMethod = Literal["rules"]
 # typed: the user typed it. speech: the phone's speech recognizer wrote it.
 InputSource = Literal["typed", "speech"]
 
@@ -82,7 +82,7 @@ class ExpenseDraft(BaseModel):
                     "language": "mixed",
                     "transcript": "دفعت 150 جنيه في Uber امبارح",
                     "normalized_text": "دفعت 150 جنيه في uber امبارح",
-                    "extraction_method": "hybrid:rules",
+                    "extraction_method": "rules",
                     "warnings": [],
                     "timings_ms": {"normalize": 0.2, "extract": 1.5, "total": 1.9},
                     "reference_time": "2026-11-20T14:00:00+02:00",
@@ -221,7 +221,8 @@ class ParseTextRequest(BaseModel):
 
     text: str = Field(..., min_length=1, max_length=1000)
     reference_time: Optional[datetime] = None
-    extractor: Optional[Literal["rules", "llm", "hybrid"]] = None
+    extractor: Optional[Literal["rules"]] = Field(
+        None, description="Optional; only \"rules\" exists. Kept so clients that send it still work")
     source: Literal["typed", "speech"] = Field(
         "typed", description="speech when the phone's speech recognizer wrote `text`")
     alternatives: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(

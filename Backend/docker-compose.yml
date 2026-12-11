@@ -43,8 +43,6 @@ services:
     environment:
       LOG_LEVEL: ${VOICE_MODEL_LOG_LEVEL:-INFO}
       CORS_ALLOWED_ORIGINS: ""          # only the backend calls it
-      EXTRACTOR_MODE: rules             # no LLM, no API key
-      LLM_PROVIDER: none
     # Only reachable from this machine (Swagger UI at http://localhost:8002/docs); the backend uses the inner network.
     ports:
       - "127.0.0.1:${VOICE_MODEL_PORT:-8002}:8000"

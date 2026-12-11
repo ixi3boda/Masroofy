@@ -23,9 +23,6 @@ if str(ROOT) not in sys.path:
 # Force a fully offline, deterministic configuration for this run.
 _TMP = tempfile.mkdtemp(prefix="voice_expense_smoke_")
 os.environ.update({
-    "EXTRACTOR_MODE": "rules",
-    "LLM_PROVIDER": "none",
-    "LLM_CACHE": "0",
     "DB_PATH": str(Path(_TMP) / "smoke.db"),
 })
 
@@ -91,10 +88,10 @@ def main() -> int:
     for lang, text, expected in TEXT_CASES:
         check(f"text/{lang}: {text}",
               lambda text=text, expected=expected: _compare(
-                  process_text(text, now=REF, extractor="rules").model_dump(mode="json"), expected))
+                  process_text(text, now=REF).model_dump(mode="json"), expected))
 
     def speech_check() -> list[str]:
-        d = process_text("دفعت جنيه في اوبر امبارح", now=REF, extractor="rules", source="speech",
+        d = process_text("دفعت جنيه في اوبر امبارح", now=REF, source="speech",
                          alternatives=["دفعت ١٥٠ جنيه في اوبر امبارح"]).model_dump(mode="json")
         return _compare(d, {"amount": 150.0, "merchant": "Uber", "date": "2026-11-19", "input_source": "speech"})
 

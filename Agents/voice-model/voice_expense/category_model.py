@@ -16,7 +16,7 @@ WHY pure Python (no scikit-learn at run time):
 WHY these thresholds (measured in training/category_classifier/RESULTS.md, on items never seen in training):
     probability >= TRUST_PROB (0.8): 11/11 right -> confidence 0.75 (like a strong merchant match), no review.
     MIN_PROB (0.3) <= probability < 0.8: about half right -> confidence at most 0.55, so the category stays in
-        needs_review and hybrid mode still asks the LLM.
+        needs_review.
     probability < MIN_PROB: about 1 in 5 right -> not used; `other` as before.
 
 Loading never raises: a missing or broken model file logs one warning and the rules work as before.

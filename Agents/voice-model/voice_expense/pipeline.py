@@ -21,7 +21,6 @@ from typing import Optional
 from .config import Settings, get_settings, resolve_now
 from .currency import find_currencies
 from .extractor import FIELDS, ExtractionOutcome, extract
-from .llm_extractor import LLMExtractor
 from .multi import share_context, split_expenses
 from .normalize import normalize_text, tokenize
 from .schemas import ExpenseDraft, InputSource, Timings
@@ -66,20 +65,19 @@ def _share_context(pieces: list[str], outs: list[ExtractionOutcome]) -> None:
             "fields": out.fields,
             "confidence": out.confidence,
             "needs_review": out.needs_review,
-            "date_explicit": out.debug.get("date_source", "default") != "default" or out.field_sources.get("date") == "llm",
-            "currency_explicit": bool(find_currencies(tokens)) or out.field_sources.get("currency") == "llm",
+            "date_explicit": out.debug.get("date_source", "default") != "default",
+            "currency_explicit": bool(find_currencies(tokens)),
         })
     share_context(items)
 
 
-def _build_draft(text: str, now: datetime, settings: Settings, mode: Optional[str],
-                 llm: Optional[LLMExtractor], t_start: float) -> ExpenseDraft:
+def _build_draft(text: str, now: datetime, settings: Settings, t_start: float) -> ExpenseDraft:
     t0 = time.perf_counter()
     normalized = normalize_text(text)  # timed separately; extract() normalizes again internally (cheap)
     t_norm = (time.perf_counter() - t0) * 1000
     t1 = time.perf_counter()
     pieces = split_expenses(text, now) if settings.multi_expense and text.strip() else [text]
-    outs = [extract(p, now, settings=settings, mode=mode, llm=llm) for p in pieces]
+    outs = [extract(p, now, settings=settings) for p in pieces]
     if len(outs) > 1:
         _share_context(pieces, outs)
     t_extract = (time.perf_counter() - t1) * 1000
@@ -116,9 +114,9 @@ def _draft_score(draft: ExpenseDraft) -> tuple[int, int, float]:
 def _pick_hypothesis(hypotheses: list[str], now: datetime, settings: Settings) -> int:
     """Index of the recognizer guess the rules understand best; the first (the recognizer's own pick) on a tie.
 
-    Only the rules run here (about 1 ms per guess), so an LLM is never called once per guess.
+    The rules take about 1 ms per guess, so trying every guess is cheap.
     """
-    scores = [_draft_score(_build_draft(h, now, settings, "rules", None, time.perf_counter()))
+    scores = [_draft_score(_build_draft(h, now, settings, time.perf_counter()))
               for h in hypotheses]
     return max(range(len(hypotheses)), key=lambda i: (scores[i], -i))
 
@@ -134,14 +132,12 @@ def _flag_low_speech_confidence(draft: ExpenseDraft, speech_confidence: Optional
         d.warnings = list(dict.fromkeys(d.warnings + [note]))
 
 
-def process_text(text: str, now: Optional[datetime | str] = None, extractor: Optional[str] = None,
-                 settings: Optional[Settings] = None, llm: Optional[LLMExtractor] = None,
-                 source: InputSource = "typed", alternatives: Optional[list[str]] = None,
+def process_text(text: str, now: Optional[datetime | str] = None,
+                 settings: Optional[Settings] = None, source: InputSource = "typed", alternatives: Optional[list[str]] = None,
                  speech_confidence: Optional[float] = None) -> ExpenseDraft:
     """Turn typed text, or text from the phone's speech recognizer, into an ExpenseDraft.
 
     now:               reference time for relative dates (default: current Cairo time)
-    extractor:         "rules" | "llm" | "hybrid" (default: EXTRACTOR_MODE setting)
     source:            "typed" or "speech" (the phone's recognizer wrote `text`)
     alternatives:      the recognizer's other guesses, best first; the one the rules understand best is used
     speech_confidence: the recognizer's confidence in `text` (0..1); below SPEECH_REVIEW_CONFIDENCE the amount
@@ -156,7 +152,7 @@ def process_text(text: str, now: Optional[datetime | str] = None, extractor: Opt
     if chosen:
         text = hypotheses[chosen]
         speech_confidence = None  # the recognizer's confidence was for its first guess, not this one
-    draft = _build_draft(text, ref, settings, extractor, llm, t_start)
+    draft = _build_draft(text, ref, settings, t_start)
     for d in [draft] + draft.items:
         d.input_source = source
     if chosen:

@@ -12,14 +12,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     DB_PATH=/data/expenses.db \
-    LLM_CACHE_DIR=/data/llm-cache \
     LOG_LEVEL=INFO \
     PORT=8000
 
 WORKDIR /app
 
-COPY requirements.txt requirements-llm.txt ./
-RUN pip install -r requirements.txt -r requirements-llm.txt
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
 
 COPY voice_expense ./voice_expense
 COPY scripts ./scripts

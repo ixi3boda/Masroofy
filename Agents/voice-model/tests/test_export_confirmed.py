@@ -13,7 +13,7 @@ from export_confirmed import is_test, load_examples  # noqa: E402
 
 
 def _confirm(db: str, text: str, now, **corrections) -> None:
-    save_confirmed(ConfirmRequest(draft=process_text(text, now=now, extractor="rules"), corrections=corrections), db)
+    save_confirmed(ConfirmRequest(draft=process_text(text, now=now), corrections=corrections), db)
 
 
 def test_only_single_expenses_with_a_learnable_category_become_examples(tmp_path, now) -> None:

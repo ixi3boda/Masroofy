@@ -13,7 +13,7 @@ the same punctuation removal. Franco sentences ("dafa3t 100 fel uber") are left 
 
 Usage:
     python eval/recognizer_style.py                       # writes eval/dataset/recognizer_style/*.jsonl (git-ignored)
-    python eval/evaluate.py --extractor rules --dataset eval/dataset/recognizer_style/phrases.jsonl
+    python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl
 """
 from __future__ import annotations
 

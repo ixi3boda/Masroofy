@@ -1,12 +1,12 @@
 """Settings for the whole pipeline.
 
 WHY this module exists:
-    Every tunable value (extraction mode, which LLM, thresholds, file paths)
+    Every tunable value (thresholds, file paths, timezone)
     lives in one place so teammates change behaviour through a `.env` file
     instead of editing code.
 
 Design rules:
-    * Loading settings must NEVER raise. A missing `.env`, a missing API key or
+    * Loading settings must NEVER raise. A missing `.env` or
       a typo in a number falls back to a safe default and logs a warning.
     * `python-dotenv` is optional at import time: if it is not installed we just
       read real environment variables.
@@ -79,23 +79,12 @@ def _get_bool(name: str, default: bool) -> bool:
 class Settings:
     """All runtime settings with safe defaults. Create with `get_settings()`."""
 
-    extractor_mode: str = "hybrid"
-    hybrid_confidence_threshold: float = 0.6
     review_confidence_threshold: float = 0.6
     # Phone speech recognizer confidence (0..1) below this flags the amount for review.
     speech_review_confidence: float = 0.5
     multi_expense: bool = True  # split "200 at Carrefour and 50 on Uber" into two drafts
     # Trained category model (category_model.py), used only when no keyword or merchant gives the category.
     category_model: bool = True
-
-    llm_provider: str = "none"
-    llm_model: str = ""
-    anthropic_api_key: str = ""
-    openai_api_key: str = ""
-    openai_base_url: str = ""
-    llm_timeout_s: float = 15.0
-    llm_cache: bool = True
-    llm_cache_dir: str = ".cache/llm"
 
     db_path: str = "expenses.db"
     timezone_name: str = "Africa/Cairo"
@@ -112,47 +101,21 @@ class Settings:
         clean = {k: v for k, v in kwargs.items() if v is not None}
         return replace(self, **clean)
 
-    @property
-    def effective_llm_model(self) -> str:
-        if self.llm_model:
-            return self.llm_model
-        if self.llm_provider == "anthropic":
-            return "claude-haiku-5-5"
-        if self.llm_provider == "openai_compatible":
-            return "gpt-4o-mini"
-        return ""
-
 
 def get_settings() -> Settings:
     """Read settings from the environment (and `.env`). Never raises."""
     _load_dotenv_once()
     s = Settings(
-        extractor_mode=_get_str("EXTRACTOR_MODE", "hybrid").lower(),
-        hybrid_confidence_threshold=_get_float("HYBRID_CONFIDENCE_THRESHOLD", 0.6),
         review_confidence_threshold=_get_float("REVIEW_CONFIDENCE_THRESHOLD", 0.6),
         speech_review_confidence=_get_float("SPEECH_REVIEW_CONFIDENCE", 0.5),
         multi_expense=_get_bool("MULTI_EXPENSE", True),
         category_model=_get_bool("CATEGORY_MODEL", True),
-        llm_provider=_get_str("LLM_PROVIDER", "none").lower(),
-        llm_model=_get_str("LLM_MODEL", ""),
-        anthropic_api_key=_get_str("ANTHROPIC_API_KEY", ""),
-        openai_api_key=_get_str("OPENAI_API_KEY", ""),
-        openai_base_url=_get_str("OPENAI_BASE_URL", ""),
-        llm_timeout_s=_get_float("LLM_TIMEOUT_S", 15.0),
-        llm_cache=_get_bool("LLM_CACHE", True),
-        llm_cache_dir=_get_str("LLM_CACHE_DIR", ".cache/llm"),
         db_path=_get_str("DB_PATH", "expenses.db"),
         timezone_name=_get_str("TIMEZONE", "Africa/Cairo"),
         default_currency=_get_str("DEFAULT_CURRENCY", "EGP").upper(),
         log_level=_get_str("LOG_LEVEL", "WARNING").upper(),
         cors_allowed_origins=os.environ.get("CORS_ALLOWED_ORIGINS", "*").strip(),
     )
-    if s.extractor_mode not in {"rules", "llm", "hybrid"}:
-        s.warnings.append(f"Unknown EXTRACTOR_MODE={s.extractor_mode!r}; using 'hybrid'.")
-        s.extractor_mode = "hybrid"
-    if s.llm_provider not in {"none", "anthropic", "openai_compatible"}:
-        s.warnings.append(f"Unknown LLM_PROVIDER={s.llm_provider!r}; using 'none'.")
-        s.llm_provider = "none"
     for w in s.warnings:
         logger.warning(w)
     try:

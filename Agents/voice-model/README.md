@@ -37,7 +37,7 @@ The last command prints amount 250, EGP, category groceries, date 2026-11-19.
 | 3 | `python scripts/smoke_test.py` | 8 PASS lines, offline |
 | 4 | `pytest -q` | all tests pass |
 | 5 | `python -m voice_expense.cli text "صرفت 250 على groceries امبارح" --now 2026-11-20T14:00` | draft JSON + bilingual summary |
-| 6 | `python eval/evaluate.py --extractor rules` | `results/<time>/report.md` |
+| 6 | `python eval/evaluate.py` | `results/<time>/report.md` |
 | 7 | `python eval/recognizer_style.py` then `python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl` (the files are generated, not kept in git) | the datasets rewritten as the phone's speech recognizer writes them (Arabic letters for brands, ١٥٠ digits), to check the rules on that style |
 | 8 | `python eval/evaluate_multi.py` | several expenses per sentence |
 | 9 | `python eval/confirmed_report.py` | **real usage**: accuracy / F1 / correction rate on transactions users confirmed (draft vs final) |
@@ -54,7 +54,6 @@ If Arabic looks broken in the console, run `chcp 65001` or use Windows Terminal.
 | Normalization | `normalize.py` | ١٥٠→150, أ/إ/آ→ا, removes diacritics, splits "150ج"/"بـ150", keeps Franco words like "dafa3t" intact |
 | Field extraction (rules) | `numbers.py`, `currency.py`, `dates.py`, `merchants.py`, `categories.py`, `rule_extractor.py` | offline, deterministic, ~1 ms per sentence |
 | Category fallback (small model) | `category_model.py`, `data/category_model.json.gz`, `training/category_classifier/` | when no keyword or merchant gives the category, a small trained model guesses it (pure Python, no ML libraries at run time); retrain with `requirements-train.txt` |
-| Field extraction (LLM, optional) | `llm_extractor.py`, `extractor.py` | Claude or any OpenAI-compatible model (incl. free local **Ollama**) for hard sentences, validated JSON, falls back to rules on any problem |
 | Draft → review → confirm | `schemas.py`, `storage.py` | per-field confidence + `needs_review`; only confirmed items go to SQLite, with the fields the user corrected |
 | Interfaces | `cli.py`, `api.py` | terminal, REST API for the mobile app |
 | Recognizer text | `pipeline.process_text(source="speech")` | picks the recognizer guess the rules understand best, flags the amount when the recognizer was unsure (docs/API.md, docs/DECISIONS.md) |
@@ -63,6 +62,9 @@ If Arabic looks broken in the console, run `chcp 65001` or use Windows Terminal.
 
 Data you can edit without code: `voice_expense/data/merchants.json` (100 merchants with Latin/Arabic/Franco
 aliases) and `voice_expense/data/categories.json` (18 categories with keywords).
+
+**There is no LLM**: extraction is rules only, with the small category model as a backup. An optional LLM step
+was removed in version 2.1.0 because it was never switched on.
 
 ## Using it from Python
 
@@ -80,8 +82,6 @@ Copy `.env.example` to `.env`. Everything has a safe default; the most useful se
 
 | setting | default | meaning |
 |---|---|---|
-| `EXTRACTOR_MODE` | `hybrid` | `rules`, `llm`, `hybrid` (rules first, LLM only when unsure) |
-| `LLM_PROVIDER` | `none` | `anthropic` or `openai_compatible` |
 | `SPEECH_REVIEW_CONFIDENCE` | `0.5` | phone speech recognizer confidence below this flags the amount (parse-text with `source: speech`) |
 | `MULTI_EXPENSE` | `1` | split one sentence with several expenses into one draft each (see below) |
 
@@ -94,21 +94,10 @@ Things said once (a date like "امبارح", a currency, "كاش") are copied t
 them. A connector inside one number ("ألف و خمسمية", "two hundred and fifty") or between items with one
 price ("عيش وجبنة بـ 45") does not split.
 
-### Optional LLM
-
-* **Claude**: `pip install -r requirements-llm.txt`, then in `.env`: `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=...` (model defaults to `claude-haiku-5-5`, change with `LLM_MODEL`).
-* **OpenAI**: `LLM_PROVIDER=openai_compatible`, `OPENAI_API_KEY=...`, `LLM_MODEL=gpt-4o-mini`.
-* **Free and offline with Ollama**: install https://ollama.com, run `ollama pull qwen2.5:7b`, then
-  `LLM_PROVIDER=openai_compatible`, `OPENAI_BASE_URL=http://localhost:11434/v1`, `OPENAI_API_KEY=ollama` (any text), `LLM_MODEL=qwen2.5:7b`.
-
-Answers are cached in `.cache/llm/` so repeated evaluations are free (`LLM_CACHE=0` to disable).
-If the key is missing, the package is missing, the call times out or the JSON is invalid, you get a
-warning in the draft and the rule-based result — never a crash.
-
 ## Measured results (text mode, rules only)
 
 Measured on 2026-11-30 (Python 3.14, 8-core CPU, no GPU). Reproduce with
-`python eval/evaluate.py --extractor rules`.
+`python eval/evaluate.py`.
 
 | dataset | n | amount | merchant | category | date | full-record exact match | avg fields to fix | mean / p95 latency |
 |---|---|---|---|---|---|---|---|---|

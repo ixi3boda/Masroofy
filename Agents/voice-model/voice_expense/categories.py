@@ -1,13 +1,13 @@
 """Category classification from bilingual keywords + the merchant's default category.
 
-WHY this decision order (explicit keyword > merchant default > trained model > LLM > other):
+WHY this decision order (explicit keyword > merchant default > trained model > other):
     The words the user actually says are the best evidence. "دفعت 500 في كارفور
     على هدوم" is clothes bought at Carrefour, so it is `shopping`, even though
     Carrefour's default is `groceries`. When no category word is said, the
     merchant tells us a lot (Uber -> transport). With neither, the small trained
     model (category_model.py) guesses from the whole sentence ("جبت كيلو موز" ->
-    groceries); its guesses are reviewed unless it is very sure. The LLM is only a
-    guess, and "other" is the last resort. Each step down lowers the confidence.
+    groceries); its guesses are reviewed unless it is very sure. "other" is the last
+    resort. Each step down lowers the confidence.
 
 WHY a keyword is not always trusted:
     One word can point the wrong way ("كنبة للصالون" is a sofa, not a hair salon; "gas meter" is a bill, not
@@ -64,7 +64,7 @@ class KeywordHit:
 class CategoryResult:
     category: str
     confidence: float
-    source: str  # "keyword" | "keyword+merchant" | "merchant" | "model" | "llm" | "other"
+    source: str  # "keyword" | "keyword+merchant" | "merchant" | "model" | "other"
     candidates: list[dict] = field(default_factory=list)
     consumed: set[int] = field(default_factory=set)
     hits: list[KeywordHit] = field(default_factory=list)
@@ -189,7 +189,6 @@ def classify(
     skip: Optional[set[int]] = None,
     merchant_category: Optional[str] = None,
     merchant_confidence: float = 0.0,
-    llm_category: Optional[str] = None,
     model_guess: Optional[Callable[[], Optional[ModelGuess]]] = None,
 ) -> CategoryResult:
     """Pick a category following the documented precedence. Returns top-2 candidates too.
@@ -209,8 +208,6 @@ def classify(
     candidates: list[dict] = [{"category": c, "score": s, "source": "keyword"} for c, s in ranked]
     if merchant_category and merchant_category not in strong:
         candidates.append({"category": merchant_category, "score": 0.5, "source": "merchant"})
-    if llm_category and all(c["category"] != llm_category for c in candidates):
-        candidates.append({"category": llm_category, "score": 0.3, "source": "llm"})
     consumed = {k for h in hits for k in range(h.start, h.end)}
 
     if ranked:
@@ -237,8 +234,6 @@ def classify(
         candidates = [{"category": guess.category, "score": guess.probability, "source": "model"}] + [
             c for c in candidates if c["category"] != guess.category]
         return CategoryResult(guess.category, guess.confidence, "model", candidates[:2], consumed, hits)
-    if llm_category:
-        return CategoryResult(llm_category, 0.6, "llm", candidates[:2], consumed, hits)
     if "other" in scores:
         return CategoryResult("other", 0.5, "keyword", [{"category": "other", "score": scores["other"], "source": "keyword"}], consumed, hits)
     return CategoryResult("other", 0.3, "other", candidates[:2], consumed, hits)

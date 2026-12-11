@@ -29,7 +29,7 @@ user reviews the draft
   cleans and maps the draft, and saves the confirmed transaction in PostgreSQL. The voice service is never exposed
   to the internet.
 
-The backend calls **only** `POST /v1/expenses/parse-text`, always with `extractor: "rules"` (no LLM, the same answer
+The backend calls **only** `POST /v1/expenses/parse-text`, always with `extractor: "rules"` (the only extractor; the same answer
 every time, about 1 ms). It never calls this service's `confirm`, `GET /v1/expenses` or `stats`, so this service's
 SQLite (`expenses.db`) stays empty when it runs behind the backend. See [§7](#7-what-the-backend-does-not-use).
 
@@ -54,7 +54,7 @@ docker compose up -d --build        # PostgreSQL, SMS model, voice model, backen
 curl http://localhost:8002/health   # the voice service, from your machine only
 ```
 
-It runs with `EXTRACTOR_MODE=rules`, `LLM_PROVIDER=none` and `CORS_ALLOWED_ORIGINS=""` (only the backend calls it).
+It runs with `CORS_ALLOWED_ORIGINS=""` (only the backend calls it).
 Compose mounts no named volume: `/data` gets the image's anonymous volume, which stays empty because the backend
 never writes to the SQLite. Its Swagger UI is at
 http://localhost:8002/docs (port from `VOICE_MODEL_PORT` in `Backend/.env`, default 8002).
@@ -68,7 +68,7 @@ uvicorn voice_expense.api:app --port 8002               # the backend's default 
 ```
 
 Check it: `curl http://localhost:8002/health` →
-`{"status":"ok","version":"2.0.0","extractor_mode":"hybrid","llm_provider":"none","llm_available":false,...}`.
+`{"status":"ok","version":"2.1.0","extractor":"rules","timezone":"Africa/Cairo"}`.
 
 ## 2. Point the backend at it
 
@@ -79,7 +79,7 @@ app:
   voice-model:
     base-url: ${VOICE_MODEL_URL:http://localhost:8002}
     connect-timeout: 2s
-    read-timeout: 10s     # the rules answer in milliseconds; the backend never asks for the LLM
+    read-timeout: 10s     # the rules answer in milliseconds
 ```
 
 | where the backend runs | `VOICE_MODEL_URL` |
@@ -227,8 +227,6 @@ Set as environment variables (template: [.env.example](.env.example)). Under the
 
 | setting | default | under the backend |
 |---|---|---|
-| `EXTRACTOR_MODE` | `hybrid` | `rules` in compose. The backend also sends `extractor: "rules"` on every call, so an LLM is never used |
-| `LLM_PROVIDER` | `none` | `none` in compose; an LLM would not fit the backend's 10 s timeout anyway |
 | `REVIEW_CONFIDENCE_THRESHOLD` | `0.6` | fields below it go to `needs_review` → `needsReview` |
 | `SPEECH_REVIEW_CONFIDENCE` | `0.5` | a recognizer confidence below it flags the amount |
 | `MULTI_EXPENSE` | `1` | split "200 at Carrefour and 50 on Uber" into `items` |
@@ -270,7 +268,6 @@ garble Arabic typed on the command line.
   confirmed expenses (`training/category_classifier/export_confirmed.py`) get **no data from the app**. Feeding them
   would need the backend to send this service the draft and the user's corrections when it confirms. That is a team
   decision; it is not built.
-- **The LLM** (`llm`/`hybrid` extractor): the backend always asks for `rules`.
-- **`/data` and `requirements-llm.txt`**: compose builds the main `Dockerfile` (which installs the LLM packages) but
+- **`/data`**: compose builds the main `Dockerfile` but
   mounts no named volume on `/data`; the backend's integration test uses the lighter `Dockerfile.test`
   (`requirements.txt` only).

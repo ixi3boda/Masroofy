@@ -26,52 +26,52 @@ NOW = "2026-11-20T14:00"
     ],
 )
 def test_recognizer_style_text(text: str, amount: str, merchant: str, category: str) -> None:
-    d = process_text(text, now=NOW, extractor="rules", source="speech")
+    d = process_text(text, now=NOW, source="speech")
     assert d.amount == Decimal(amount) and d.merchant == merchant and d.category == category
     assert d.input_source == "speech" and d.needs_review == []
 
 
 def test_typed_is_the_default_source() -> None:
-    assert process_text("دفعت 50 جنيه", now=NOW, extractor="rules").input_source == "typed"
+    assert process_text("دفعت 50 جنيه", now=NOW).input_source == "typed"
 
 
 def test_better_alternative_is_used() -> None:
-    d = process_text("دفعت جنيه في اوبر امبارح", now=NOW, extractor="rules", source="speech",
+    d = process_text("دفعت جنيه في اوبر امبارح", now=NOW, source="speech",
                      alternatives=["دفعت ١٥٠ جنيه في اوبر امبارح"])
     assert d.amount == Decimal("150") and d.transcript == "دفعت ١٥٠ جنيه في اوبر امبارح"
     assert any("guess #2" in w for w in d.warnings)
 
 
 def test_first_guess_kept_on_a_tie() -> None:
-    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, extractor="rules", source="speech",
+    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, source="speech",
                      alternatives=["دفعت ١٥ جنيه في اوبر"])
     assert d.amount == Decimal("150") and not any("guess" in w for w in d.warnings)
 
 
 def test_blank_and_duplicate_alternatives_are_ignored() -> None:
-    d = process_text("دفعت ١٥٠ جنيه", now=NOW, extractor="rules", source="speech",
+    d = process_text("دفعت ١٥٠ جنيه", now=NOW, source="speech",
                      alternatives=["  ", "دفعت ١٥٠ جنيه"])
     assert d.amount == Decimal("150") and not any("guess" in w for w in d.warnings)
 
 
 def test_low_speech_confidence_flags_the_amount() -> None:
-    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, extractor="rules", source="speech", speech_confidence=0.3)
+    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, source="speech", speech_confidence=0.3)
     assert "amount" in d.needs_review and any("0.30" in w for w in d.warnings)
 
 
 def test_high_speech_confidence_flags_nothing() -> None:
-    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, extractor="rules", source="speech", speech_confidence=0.9)
+    d = process_text("دفعت ١٥٠ جنيه في اوبر", now=NOW, source="speech", speech_confidence=0.9)
     assert d.needs_review == []
 
 
 def test_confidence_is_dropped_when_another_guess_is_used() -> None:
-    d = process_text("دفعت جنيه في اوبر", now=NOW, extractor="rules", source="speech",
+    d = process_text("دفعت جنيه في اوبر", now=NOW, source="speech",
                      alternatives=["دفعت ١٥٠ جنيه في اوبر"], speech_confidence=0.2)
     assert d.amount == Decimal("150") and "amount" not in d.needs_review
 
 
 def test_several_expenses_keep_the_source_and_flag() -> None:
-    d = process_text("دفعت ٢٠٠ في كارفور و ٥٠ في اوبر", now=NOW, extractor="rules", source="speech",
+    d = process_text("دفعت ٢٠٠ في كارفور و ٥٠ في اوبر", now=NOW, source="speech",
                      speech_confidence=0.2)
     assert d.expense_count == 2
     assert all(i.input_source == "speech" and "amount" in i.needs_review for i in d.items)
@@ -88,7 +88,7 @@ def test_several_expenses_keep_the_source_and_flag() -> None:
     ],
 )
 def test_booking_in_arabic_letters_needs_a_cue(text: str, merchant: str | None) -> None:
-    assert process_text(text, now=NOW, extractor="rules", source="speech").merchant == merchant
+    assert process_text(text, now=NOW, source="speech").merchant == merchant
 
 
 def _dataset_rows(name: str) -> list[dict]:
@@ -109,7 +109,7 @@ _RECOGNIZER_ROWS = [
 def test_dataset_in_recognizer_style(row: dict) -> None:
     """Every dataset sentence, rewritten as an ar-EG recognizer writes it, still gives the expected fields."""
     text = rewrite(row["text"], row["lang_group"], _ALIASES)
-    d = process_text(text, now=row["reference_time"], extractor="rules", source="speech")
+    d = process_text(text, now=row["reference_time"], source="speech")
     predicted = d.model_dump(mode="json")
     wrong = {f: (row["expected"].get(f), predicted.get(f))
              for f, ok in score_record(row["expected"], predicted, row.get("tags", [])).items() if not ok}

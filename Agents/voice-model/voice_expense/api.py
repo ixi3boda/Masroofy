@@ -29,7 +29,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__
 from .config import get_settings, resolve_now
-from .extractor import get_llm
 from .pipeline import process_text
 from .schemas import ConfirmedTransaction, ConfirmRequest, ErrorResponse, ExpenseDraft, ParseTextRequest
 from .storage import correction_stats, list_transactions, save_confirmed
@@ -116,14 +115,10 @@ def root() -> RedirectResponse:
 @app.get("/health", summary="Service status")
 def health() -> dict[str, Any]:
     settings = get_settings()
-    llm = get_llm(settings)
     return {
         "status": "ok",
         "version": __version__,
-        "extractor_mode": settings.extractor_mode,
-        "llm_provider": settings.llm_provider,
-        "llm_available": llm.available,
-        "llm_unavailable_reason": llm.unavailable_reason,
+        "extractor": "rules",
         "timezone": settings.timezone_name,
     }
 
@@ -137,7 +132,7 @@ def parse_text(req: ParseTextRequest) -> ExpenseDraft:
         raise APIError(422, "speech_fields_without_speech",
                        "alternatives and speech_confidence are only accepted with source=speech")
     ref = _parse_reference(req.reference_time)
-    return process_text(req.text, now=ref, extractor=req.extractor, source=req.source,
+    return process_text(req.text, now=ref, source=req.source,
                         alternatives=req.alternatives, speech_confidence=req.speech_confidence)
 
 

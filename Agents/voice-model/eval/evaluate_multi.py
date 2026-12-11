@@ -94,12 +94,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             pass
     ap = argparse.ArgumentParser(description="Evaluate several expenses per sentence")
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))
-    ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
     ap.add_argument("--errors-csv", help="write one row per sentence with the wrong fields")
     args = ap.parse_args(argv)
 
     examples = [json.loads(line) for line in open(args.dataset, encoding="utf-8") if line.strip()]
-    drafts = {ex["id"]: process_text(ex["text"], now=ex["reference_time"], extractor=args.extractor)
+    drafts = {ex["id"]: process_text(ex["text"], now=ex["reference_time"])
               for ex in examples}
     res = score(examples, drafts)
     print(f"n={res['n']}  count correct: {res['count_correct']}%  all items exact: {res['all_items_exact']}%")

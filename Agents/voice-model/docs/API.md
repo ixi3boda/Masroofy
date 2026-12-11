@@ -12,9 +12,7 @@ All times use Africa/Cairo. Send `reference_time` when you want relative words (
 ## GET /health
 ```json
 {
-  "status": "ok", "version": "1.0.0",
-  "extractor_mode": "hybrid", "llm_provider": "none", "llm_available": false,
-  "llm_unavailable_reason": "LLM_PROVIDER=none", "timezone": "Africa/Cairo"
+  "status": "ok", "version": "2.1.0", "extractor": "rules", "timezone": "Africa/Cairo"
 }
 ```
 
@@ -23,7 +21,8 @@ Request:
 ```json
 {"text": "صرفت 250 على groceries امبارح", "reference_time": "2026-11-20T14:00:00+02:00", "extractor": "rules"}
 ```
-`reference_time` and `extractor` (rules | llm | hybrid) are optional.
+`reference_time` and `extractor` are optional. `extractor` can only be `rules` (kept so clients that send it
+still work); `llm` and `hybrid` were removed in 2.1.0 and now give 422.
 
 **Text from the phone's speech recognizer** (voice entry: Android `SpeechRecognizer` runs on the phone and
 the app sends its text here):
@@ -34,7 +33,7 @@ the app sends its text here):
 | field | default | meaning |
 |---|---|---|
 | `source` | `typed` | `speech` when the recognizer wrote `text`; the draft's `input_source` repeats it |
-| `alternatives` | `[]` | up to 5 other recognizer guesses, best first. The rules try each one (about 1 ms each, never the LLM) and the guess that gives the most complete expense is used; `text` wins ties. A warning says when another guess was used |
+| `alternatives` | `[]` | up to 5 other recognizer guesses, best first. The rules try each one (about 1 ms each) and the guess that gives the most complete expense is used; `text` wins ties. A warning says when another guess was used |
 | `speech_confidence` | none | the recognizer's confidence in `text` (0–1). Below `SPEECH_REVIEW_CONFIDENCE` (0.5) `amount` goes to `needs_review`. Ignored when another guess was used. Leave it out when the recognizer gives none (Android often reports 0 or -1: send nothing then) |
 
 `alternatives` and `speech_confidence` with `source: typed` → 422 `speech_fields_without_speech`.

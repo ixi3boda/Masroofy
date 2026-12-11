@@ -2,8 +2,8 @@
 
 WHY rules first:
     Rules are free, instant, private (nothing leaves the phone/server) and
-    always give the same answer, which makes them easy to test. The optional
-    LLM is only asked for help when the rules are unsure (hybrid mode).
+    always give the same answer, which makes them easy to test. They are the
+    only extractor; the small category model (category_model.py) helps with the category.
 
 Order of work (each step marks the tokens it used so later steps ignore them):
     currency -> payment method -> date/time -> merchant (gazetteer)

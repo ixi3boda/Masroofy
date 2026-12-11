@@ -10,24 +10,22 @@
                  │ pipeline.py  │  process_text: best recognizer guess, timings per stage
                  └──────┬───────┘
                         ▼
-                 ┌──────────────┐   rules | llm | hybrid (default)
-                 │ extractor.py │──────────────────────────────┐
-                 └──────┬───────┘                              │ only if a field is
-                        ▼                                      │ missing / low-confidence
-        ┌───────────────────────────────┐                      ▼
-        │ rule_extractor.py             │             ┌──────────────────┐
-        │  normalize.py  (text cleanup) │             │ llm_extractor.py │ anthropic |
-        │  currency.py   (EGP, USD...)  │             │ strict JSON +    │ openai_compatible
-        │  rules: payment method        │             │ pydantic check,  │ (or Ollama)
-        │  dates.py      (امبارح, 5/11) │             │ 1 retry, timeout,│
-        │  merchants.py  (gazetteer)    │             │ disk cache       │
-        │  numbers.py    (amount)       │             └────────┬─────────┘
-        │  categories.py (keywords)     │                      │
-        │   └ category_model.py (model, │                      │
-        │     only if no keyword/shop)  │                      │
-        └───────────────┬───────────────┘                      │
-                        ▼                                      ▼
-                 field-by-field merge (field_sources) ◄────────┘
+                 ┌──────────────┐
+                 │ extractor.py │  rules only; records field_sources
+                 └──────┬───────┘
+                        ▼
+        ┌───────────────────────────────┐
+        │ rule_extractor.py             │
+        │  normalize.py  (text cleanup) │
+        │  currency.py   (EGP, USD...)  │
+        │  rules: payment method        │
+        │  dates.py      (امبارح, 5/11) │
+        │  merchants.py  (gazetteer)    │
+        │  numbers.py    (amount)       │
+        │  categories.py (keywords)     │
+        │   └ category_model.py (model, │
+        │     only if no keyword/shop)  │
+        └───────────────┬───────────────┘
                         ▼
                  ExpenseDraft (schemas.py): values + confidence + needs_review + warnings + timings
                         ▼
@@ -51,8 +49,7 @@
 | `categories.py` | keyword classifier with documented precedence | explicit words beat merchant defaults |
 | `category_model.py` | trained TF-IDF + logistic regression category model, run in pure Python from JSON | a category when no keyword or merchant gives one, instead of "other" |
 | `rule_extractor.py` | runs the modules in order, builds confidence + review flags | the free, offline, deterministic baseline |
-| `llm_extractor.py` | optional LLM with JSON validation, retry, timeout, cache | understands free speech the rules miss |
-| `extractor.py` | chooses rules / llm / hybrid and merges | uses the LLM only when it helps |
+| `extractor.py` | runs the rules on one sentence, records where each field came from | one small entry point for the pipeline |
 | `pipeline.py` | `process_text` with timings; picks among the recognizer's guesses | every interface calls the same code |
 | `storage.py` | SQLite save/list, correction statistics | "how often users correct a field" from real use |
 | `api.py`, `cli.py` | interfaces | mobile app, teammates |
@@ -73,12 +70,8 @@
 |---|---|---|
 | recognizer guesses disagree (e.g. "١٥٠" vs "١٥") | the guess the rules understand best is used, warning added | `pipeline._pick_hypothesis` |
 | recognizer unsure (`speech_confidence` < 0.5) | `amount` added to `needs_review`, warning added | `pipeline._flag_low_speech_confidence` |
-| `LLM_PROVIDER=none` (default) | hybrid returns `hybrid:rules` | `extractor.extract` |
-| LLM package or API key missing | warning "LLM unavailable (...), used rules" | `llm_extractor.make_client` |
-| LLM timeout / exception | warning "LLM failed (...), used rules" | `LLMExtractor.extract` |
-| LLM returns invalid JSON / bad values | one retry with the error message, then rules + warning | `LLMExtractor.extract` |
 | no `tzdata` on Windows | fixed UTC+02:00 with a warning | `config.get_timezone` |
 | no `rapidfuzz` | pure-Python version of the same formula | `fuzzy.py` |
-| no keyword and no merchant for the category | the trained model guesses; below probability 0.3 → "other"; below 0.8 → `needs_review` (and hybrid still asks the LLM) | `categories.classify`, `category_model.py` |
+| no keyword and no merchant for the category | the trained model guesses; below probability 0.3 → "other"; below 0.8 → `needs_review` | `categories.classify`, `category_model.py` |
 | category model file missing or broken | one warning, categories from keywords and merchants only | `category_model.load_model` |
 | `CATEGORY_MODEL=0` | the model is not used | `extractor.extract` |

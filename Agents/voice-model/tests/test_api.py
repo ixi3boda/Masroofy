@@ -27,7 +27,8 @@ def test_health(client: TestClient) -> None:
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()
-    assert body["status"] == "ok" and body["llm_available"] is False
+    assert body["status"] == "ok" and body["extractor"] == "rules"
+    assert not any(k.startswith("llm") for k in body)
 
 
 def test_parse_text(client: TestClient) -> None:
@@ -70,6 +71,17 @@ def test_parse_text_validation_error(client: TestClient) -> None:
 def test_parse_text_bad_extractor(client: TestClient) -> None:
     r = client.post("/v1/expenses/parse-text", json={"text": "دفعت 5", "extractor": "magic"})
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize("extractor", ["llm", "hybrid"])
+def test_parse_text_llm_modes_are_gone(client: TestClient, extractor: str) -> None:
+    r = client.post("/v1/expenses/parse-text", json={"text": "دفعت 5", "extractor": extractor})
+    assert r.status_code == 422
+
+
+def test_parse_text_without_extractor_uses_rules(client: TestClient) -> None:
+    r = client.post("/v1/expenses/parse-text", json={"text": "دفعت 150 جنيه في Uber", "reference_time": REF})
+    assert r.status_code == 200 and r.json()["extraction_method"] == "rules"
 
 
 def test_no_audio_upload(client: TestClient) -> None:

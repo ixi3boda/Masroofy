@@ -60,7 +60,6 @@ def _print_draft(d: ExpenseDraft) -> None:
 
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--now", help="reference time, e.g. 2026-11-20T14:00 (Africa/Cairo if no offset)")
-    p.add_argument("--extractor", choices=["rules", "llm", "hybrid"], help="extraction mode")
     p.add_argument("--db", help="SQLite file (default from DB_PATH)")
 
 
@@ -84,7 +83,7 @@ def _interactive(args: argparse.Namespace) -> int:
             return 0
         if line in ("", "q", "quit", "exit"):
             return 0
-        draft = process_text(line, now=args.now, extractor=args.extractor)
+        draft = process_text(line, now=args.now)
         _print_draft(draft)
         corrections: dict[str, Any] = {}
         while True:
@@ -143,7 +142,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
     get_settings()
     if args.command == "text":
-        _print_draft(process_text(args.sentence, now=args.now, extractor=args.extractor))
+        _print_draft(process_text(args.sentence, now=args.now))
         return 0
     if args.command == "interactive":
         return _interactive(args)

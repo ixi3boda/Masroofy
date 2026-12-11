@@ -11,12 +11,9 @@ from voice_expense.categories import CONTESTED_CONFIDENCE, DISAGREE_PROB, catego
 from voice_expense.category_model import (MIN_PROB, TRUST_PROB, CategoryModel, ModelGuess, guess_category,
                                           load_model, prepare)
 from voice_expense.config import get_settings
-from voice_expense.extractor import extract
 from voice_expense.normalize import normalize_text, tokenize
 from voice_expense.pipeline import process_text
 from voice_expense.rule_extractor import extract_rules
-
-from .test_extractor_fallbacks import FakeClient, _good, _llm
 
 
 def _tokens(text: str):
@@ -87,8 +84,8 @@ def test_a_disagreeing_merchant_alone_does_not_question_the_keyword() -> None:
     assert asked.confidence == CONTESTED_CONFIDENCE
 
 
-def test_model_beats_llm_and_other() -> None:
-    res = classify(_tokens("دفعت 100 جنيه"), llm_category="travel", model_guess=lambda: ModelGuess("groceries", 0.9))
+def test_model_beats_other() -> None:
+    res = classify(_tokens("دفعت 100 جنيه"), model_guess=lambda: ModelGuess("groceries", 0.9))
     assert res.category == "groceries" and res.source == "model"
 
 
@@ -126,22 +123,6 @@ def test_setting_turns_it_off(now, monkeypatch) -> None:
 def test_field_sources_name_the_model(now) -> None:
     d = process_text("جبت بطاطس وبصل ب٤٠", now=now)
     assert d.field_sources["category"] == "model"
-
-
-def test_llm_still_replaces_an_unsure_guess(now, monkeypatch) -> None:
-    monkeypatch.setattr("voice_expense.rule_extractor.guess_category", lambda t: ModelGuess("groceries", 0.4))
-    client = FakeClient([_good(amount=100, merchant=None, category="gifts_donations")])
-    out = extract("دفعت 100 جنيه", now, mode="hybrid", llm=_llm(client))
-    assert out.fields["category"] == "gifts_donations"
-    assert out.field_sources["category"] == "llm"
-
-
-def test_llm_agreeing_with_the_model_is_recorded(now, monkeypatch) -> None:
-    monkeypatch.setattr("voice_expense.rule_extractor.guess_category", lambda t: ModelGuess("groceries", 0.95))
-    client = FakeClient([_good(amount=None, merchant=None, category="groceries")])
-    out = extract("جبت حاجات", now, mode="hybrid", llm=_llm(client))  # no amount -> the LLM is asked
-    assert out.fields["category"] == "groceries"
-    assert out.field_sources["category"] == "model+llm"
 
 
 def test_missing_or_broken_model_never_raises(tmp_path, monkeypatch, now) -> None:
