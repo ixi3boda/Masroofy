@@ -1,0 +1,21 @@
+Al Nour Market
+Branch: Sidi Gaber
+Tel: 02-5222882
+Tax Reg No: 733-316-353
+Invoice No: 152482
+Date: February 19, 2026 Time: 17:45
+Item          Qty  Price   Total
+Full Cream Milk 3 x 43.75 131.25
+Fino Bread 1 x 6.75 6.75
+Pasta 3 x 18.00 54.00
+Black Tea 1 x 60.50 60.50
+Mineral Water 1 x 11.25 11.25
+White Sugar 2 x 35.75 71.50
+Sunflower Oil 2 x 97.00 194.00
+Subtotal 529.25
+Discount 26.46
+VAT 14% 70.39
+TOTAL 573.18 EGP
+Cash 600.00
+Change 26.82
+Thank you for your visit

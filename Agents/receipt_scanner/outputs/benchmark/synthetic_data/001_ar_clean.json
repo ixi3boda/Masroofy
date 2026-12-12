@@ -1,0 +1,59 @@
+{
+  "merchant": "Carrefour",
+  "merchant_aliases": [
+    "Carrefour",
+    "كارفور"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2026-06-28",
+  "time": "17:43",
+  "total": 265.18,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "عيش فينو",
+      "quantity": 2.0,
+      "unit_price": 9.0,
+      "line_total": 18.0
+    },
+    {
+      "name": "بطاطس",
+      "quantity": 0.557,
+      "unit_price": 15.0,
+      "line_total": 8.36
+    },
+    {
+      "name": "شاي أسود",
+      "quantity": 1.0,
+      "unit_price": 53.25,
+      "line_total": 53.25
+    },
+    {
+      "name": "مسحوق غسيل",
+      "quantity": 1.0,
+      "unit_price": 133.5,
+      "line_total": 133.5
+    },
+    {
+      "name": "مكرونة",
+      "quantity": 1.0,
+      "unit_price": 19.5,
+      "line_total": 19.5
+    }
+  ],
+  "subtotal": 232.61,
+  "tax": 32.57,
+  "service": null,
+  "discount": null,
+  "arabic_digits": true,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "001_ar_clean",
+  "language": "ar",
+  "noise": "clean",
+  "seed": 42001,
+  "image": "001_ar_clean.png",
+  "arabic_rendering": "reshaper_bidi"
+}

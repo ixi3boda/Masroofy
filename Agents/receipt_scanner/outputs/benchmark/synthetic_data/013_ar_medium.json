@@ -1,0 +1,47 @@
+{
+  "merchant": "Carrefour",
+  "merchant_aliases": [
+    "Carrefour",
+    "كارفور"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2025-03-10",
+  "time": "14:59",
+  "total": 208.21,
+  "currency": "EGP",
+  "currency_printed": false,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "طماطم",
+      "quantity": 1.841,
+      "unit_price": 29.0,
+      "line_total": 53.39
+    },
+    {
+      "name": "لبن كامل الدسم",
+      "quantity": 1.0,
+      "unit_price": 34.25,
+      "line_total": 34.25
+    },
+    {
+      "name": "زيت عباد الشمس",
+      "quantity": 1.0,
+      "unit_price": 95.0,
+      "line_total": 95.0
+    }
+  ],
+  "subtotal": 182.64,
+  "tax": 25.57,
+  "service": null,
+  "discount": null,
+  "arabic_digits": true,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "013_ar_medium",
+  "language": "ar",
+  "noise": "medium",
+  "seed": 42013,
+  "image": "013_ar_medium.png",
+  "arabic_rendering": "reshaper_bidi"
+}

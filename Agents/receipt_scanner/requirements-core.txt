@@ -1,0 +1,8 @@
+# Core dependencies: enough for demo.py, evaluate.py and all tests (no OCR engine needed).
+numpy>=1.24
+opencv-python-headless>=4.8   # "headless" = no GUI libraries, avoids "ImportError: libGL.so.1" on servers/Colab
+Pillow>=10.0
+arabic-reshaper>=3.0          # joins Arabic letters correctly when drawing synthetic receipts
+python-bidi>=0.4.2            # puts Arabic text in right-to-left order when drawing
+# Optional speed-up for fuzzy merchant matching (the code falls back to difflib without it):
+# rapidfuzz>=3.0

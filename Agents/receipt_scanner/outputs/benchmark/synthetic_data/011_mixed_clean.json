@@ -1,0 +1,65 @@
+{
+  "merchant": "Starbucks",
+  "merchant_aliases": [
+    "Starbucks",
+    "ستاربكس"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2026-02-04",
+  "time": "17:29",
+  "total": 690.84,
+  "currency": "EGP",
+  "currency_printed": false,
+  "category": "Dining & Cafes",
+  "items": [
+    {
+      "name": "Fresh Orange Juice",
+      "quantity": 2.0,
+      "unit_price": 75.25,
+      "line_total": 150.5
+    },
+    {
+      "name": "Chocolate Cake",
+      "quantity": 1.0,
+      "unit_price": 106.5,
+      "line_total": 106.5
+    },
+    {
+      "name": "Espresso",
+      "quantity": 1.0,
+      "unit_price": 66.5,
+      "line_total": 66.5
+    },
+    {
+      "name": "Caffe Latte",
+      "quantity": 1.0,
+      "unit_price": 63.5,
+      "line_total": 63.5
+    },
+    {
+      "name": "Cappuccino",
+      "quantity": 1.0,
+      "unit_price": 82.5,
+      "line_total": 82.5
+    },
+    {
+      "name": "Croissant",
+      "quantity": 2.0,
+      "unit_price": 68.25,
+      "line_total": 136.5
+    }
+  ],
+  "subtotal": 606.0,
+  "tax": 84.84,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "ar",
+  "item_language": "en",
+  "id": "011_mixed_clean",
+  "language": "mixed",
+  "noise": "clean",
+  "seed": 42011,
+  "image": "011_mixed_clean.png",
+  "arabic_rendering": "reshaper_bidi"
+}

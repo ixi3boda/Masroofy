@@ -1,0 +1,64 @@
+{
+  "merchant": "Kazyon",
+  "merchant_aliases": [
+    "Kazyon"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2025-09-21",
+  "time": "14:00",
+  "total": 526.59,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Groceries",
+  "items": [
+    {
+      "name": "Tuna Can",
+      "quantity": 1.0,
+      "unit_price": 58.25,
+      "line_total": 58.25
+    },
+    {
+      "name": "Black Tea",
+      "quantity": 3.0,
+      "unit_price": 63.5,
+      "line_total": 190.5
+    },
+    {
+      "name": "Tomatoes",
+      "quantity": 1.638,
+      "unit_price": 27.0,
+      "line_total": 44.23
+    },
+    {
+      "name": "Full Cream Milk",
+      "quantity": 2.0,
+      "unit_price": 37.0,
+      "line_total": 74.0
+    },
+    {
+      "name": "Egyptian Rice",
+      "quantity": 2.0,
+      "unit_price": 42.25,
+      "line_total": 84.5
+    },
+    {
+      "name": "White Sugar",
+      "quantity": 1.0,
+      "unit_price": 34.75,
+      "line_total": 34.75
+    }
+  ],
+  "subtotal": 486.23,
+  "tax": 64.67,
+  "service": null,
+  "discount": 24.31,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "en",
+  "id": "006_en_heavy",
+  "language": "en",
+  "noise": "heavy",
+  "seed": 42006,
+  "image": "006_en_heavy.png",
+  "arabic_rendering": "n/a"
+}
