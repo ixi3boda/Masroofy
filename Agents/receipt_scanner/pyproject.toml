@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "masroofy-receipt-scanner"
+version = "1.1.0"
+description = "Receipt scanning pipeline (OCR + field and item extraction) for Arabic/English Egyptian receipts - Masroofy graduation project"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "Pillow>=10.0",
+    "arabic-reshaper>=3.0",
+    "python-bidi>=0.4.2",
+]
+
+[project.optional-dependencies]
+# Final recommended OCR setup: PaddleOCR (main) + Tesseract (second opinion).
+# Tesseract ALSO needs the system program: apt-get install tesseract-ocr tesseract-ocr-ara
+ocr = [
+    "pytesseract>=0.3.10",
+    "paddlepaddle>=3.0,<3.3",
+    "paddleocr>=3.0",
+]
+easyocr = ["easyocr>=1.7"]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]
+dev = ["pytest>=7.4"]
+fast = ["rapidfuzz>=3.0"]
+
+[project.scripts]
+receipt-scan = "receipt_pipeline.cli:main"
+
+[tool.setuptools]
+packages = ["receipt_pipeline", "receipt_pipeline.ocr", "receipt_pipeline.parsing", "synthetic"]

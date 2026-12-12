@@ -1,0 +1,337 @@
+{
+  "receipt_id": "7c418cfb60f2",
+  "status": "ok",
+  "language": "en",
+  "fields": {
+    "merchant": {
+      "value": "Konafa w basbosa",
+      "confidence": 0.75,
+      "source": "header_line",
+      "needs_review": false
+    },
+    "date": {
+      "value": "2026-11-22",
+      "time": "02:07",
+      "confidence": 0.91,
+      "source": "numeric_dmy",
+      "needs_review": false
+    },
+    "total": {
+      "value": 119.99,
+      "confidence": 0.95,
+      "source": "keyword:total egp+crosscheck",
+      "needs_review": false
+    },
+    "currency": {
+      "value": "EGP",
+      "confidence": 0.95,
+      "source": "detected",
+      "needs_review": false
+    },
+    "category": {
+      "value": "Dining & Cafes",
+      "value_ar": "مطاعم وكافيهات",
+      "confidence": 0.75,
+      "matched_keywords": [
+        "merchant_type:konafa"
+      ],
+      "needs_review": false
+    },
+    "subtotal": {
+      "value": 80.0,
+      "confidence": 0.85
+    },
+    "tax": {
+      "value": null,
+      "confidence": 0.0
+    },
+    "service": {
+      "value": 8.0,
+      "confidence": 0.85
+    },
+    "discount": {
+      "value": null,
+      "confidence": 0.0
+    }
+  },
+  "items": [
+    {
+      "name": "konafa creamy Promotion",
+      "quantity": 2.0,
+      "unit_price": 40.0,
+      "line_total": 80.0,
+      "confidence": 0.717,
+      "raw_line": "2 x konafa creamy Promotion EGP 80.00"
+    }
+  ],
+  "consistency": {
+    "status": "match",
+    "items_sum": 80.0,
+    "expected_total": 119.99,
+    "difference": 0.0,
+    "explanation": "Items add up to 80.00, subtotal is 80.00 (OK). subtotal + tax + service + fees - discount = 119.99, total is 119.99 (OK)."
+  },
+  "duplicate_check": {
+    "is_possible_duplicate": false,
+    "matches": []
+  },
+  "review_required": false,
+  "review_reasons": [],
+  "ocr": {
+    "engine": "paddleocr",
+    "engines_tried": [
+      {
+        "name": "gemini",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "google_vision",
+        "available": false,
+        "reason": "disabled by configuration (RECEIPT_DISABLED_ENGINES)"
+      },
+      {
+        "name": "paddleocr",
+        "available": true,
+        "reason": "PaddleOCR ready (API 3.x, lang=ar, gpu=True, oneDNN=off)"
+      }
+    ],
+    "variant": "gray_clahe",
+    "mean_confidence": 0.948,
+    "lines": [
+      {
+        "text": "23:18 TETE29%",
+        "confidence": 0.698,
+        "bbox": [
+          63,
+          27,
+          887,
+          76
+        ]
+      },
+      {
+        "text": "Order Details",
+        "confidence": 1.0,
+        "bbox": [
+          151,
+          117,
+          377,
+          164
+        ]
+      },
+      {
+        "text": "Konafa w basbosa",
+        "confidence": 1.0,
+        "bbox": [
+          199,
+          251,
+          538,
+          298
+        ]
+      },
+      {
+        "text": "22/11/2026 02:07",
+        "confidence": 1.0,
+        "bbox": [
+          201,
+          307,
+          442,
+          346
+        ]
+      },
+      {
+        "text": "Order ID: 4737350740",
+        "confidence": 0.989,
+        "bbox": [
+          201,
+          355,
+          507,
+          389
+        ]
+      },
+      {
+        "text": "Delivery Address",
+        "confidence": 1.0,
+        "bbox": [
+          124,
+          466,
+          447,
+          516
+        ]
+      },
+      {
+        "text": "Bichoy Emad",
+        "confidence": 1.0,
+        "bbox": [
+          125,
+          513,
+          318,
+          554
+        ]
+      },
+      {
+        "text": "Ibrahimia",
+        "confidence": 1.0,
+        "bbox": [
+          123,
+          557,
+          265,
+          599
+        ]
+      },
+      {
+        "text": "6 2",
+        "confidence": 0.524,
+        "bbox": [
+          124,
+          605,
+          652,
+          652
+        ]
+      },
+      {
+        "text": "2",
+        "confidence": 0.736,
+        "bbox": [
+          123,
+          652,
+          944,
+          707
+        ]
+      },
+      {
+        "text": "Mobile:1283825671",
+        "confidence": 1.0,
+        "bbox": [
+          124,
+          743,
+          402,
+          783
+        ]
+      },
+      {
+        "text": "Order Summary",
+        "confidence": 0.971,
+        "bbox": [
+          31,
+          876,
+          366,
+          937
+        ]
+      },
+      {
+        "text": "2 x konafa creamy Promotion EGP 80.00",
+        "confidence": 0.991,
+        "bbox": [
+          31,
+          968,
+          918,
+          1010
+        ]
+      },
+      {
+        "text": "Subtotal EGP 80.00",
+        "confidence": 1.0,
+        "bbox": [
+          37,
+          1035,
+          910,
+          1078
+        ]
+      },
+      {
+        "text": "Small order fee EGP 5.00",
+        "confidence": 0.986,
+        "bbox": [
+          38,
+          1101,
+          911,
+          1141
+        ]
+      },
+      {
+        "text": "Delivery fee EGP 26.99",
+        "confidence": 0.998,
+        "bbox": [
+          37,
+          1163,
+          912,
+          1212
+        ]
+      },
+      {
+        "text": "Service fee EGP 8.00",
+        "confidence": 0.999,
+        "bbox": [
+          39,
+          1228,
+          912,
+          1271
+        ]
+      },
+      {
+        "text": "Total EGP 119.99",
+        "confidence": 0.998,
+        "bbox": [
+          35,
+          1293,
+          912,
+          1337
+        ]
+      },
+      {
+        "text": "Payment method PostPaid",
+        "confidence": 1.0,
+        "bbox": [
+          40,
+          1359,
+          913,
+          1401
+        ]
+      },
+      {
+        "text": "Delivery time 15 mins",
+        "confidence": 0.998,
+        "bbox": [
+          37,
+          1422,
+          915,
+          1471
+        ]
+      },
+      {
+        "text": "View receipt",
+        "confidence": 1.0,
+        "bbox": [
+          367,
+          1570,
+          582,
+          1621
+        ]
+      },
+      {
+        "text": "Get help",
+        "confidence": 0.973,
+        "bbox": [
+          370,
+          1724,
+          576,
+          1780
+        ]
+      }
+    ]
+  },
+  "timings_ms": {
+    "load": 44,
+    "preprocess": 109,
+    "ocr": 704,
+    "parse": 49,
+    "categorize": 2,
+    "consistency": 0,
+    "duplicates": 0,
+    "total": 7920
+  },
+  "warnings": [],
+  "errors": [],
+  "pipeline_version": "1.1.0"
+}

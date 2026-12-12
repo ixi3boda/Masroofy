@@ -1,0 +1,27 @@
+# OCR engines. FINAL RECOMMENDED SETUP (best accuracy in our benchmark):
+#   PaddleOCR = main engine, Tesseract = automatic second opinion.
+# The pipeline uses the first engine that works, so any subset still runs.
+
+# 1) Tesseract (small, offline, CPU; second opinion + fallback).
+#    This is only the Python wrapper. You ALSO need the Tesseract program with Arabic data:
+#      Colab/Ubuntu: apt-get install -y tesseract-ocr tesseract-ocr-ara
+#      macOS:        brew install tesseract tesseract-lang
+#      Windows:      https://github.com/UB-Mannheim/tesseract/wiki (tick "Arabic")
+pytesseract>=0.3.10
+
+# 2) PaddleOCR 3.x (main engine; ~500 MB, models download on first use).
+#    paddlepaddle 3.3 has a CPU oneDNN bug that forces the slow path, so we stay
+#    below 3.3: with 3.0-3.2 the fast oneDNN path is switched on automatically.
+#    GPU machines: remove the paddlepaddle line and install the GPU build instead:
+#      pip install paddlepaddle-gpu==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
+paddlepaddle>=3.0,<3.3
+paddleocr>=3.0
+
+# 3) EasyOCR (optional, NOT needed for the final setup; ~1-2 GB with PyTorch, slow on CPU).
+# easyocr>=1.7
+
+# 4) Google cloud engines (Gemini, Cloud Vision) need NO extra package and are off
+#    unless an API key is set (see README). Not used in the final setup.
+
+# 5) Public dataset download for benchmark.py --cord (optional):
+# datasets>=2.18

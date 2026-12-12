@@ -1,0 +1,19 @@
+Kazyon
+Branch: Smouha
+Tel: 03-4578145
+Tax Reg No: 412-124-428
+Invoice No: 600462
+Date: 2025-09-21 Time: 14:00
+Item          Qty  Price   Total
+Tuna Can 1 x 58.25 58.25
+Black Tea 3 x 63.50 190.50
+Tomatoes 1.638 kg x 27.00 44.23
+Full Cream Milk 2 x 37.00 74.00
+Egyptian Rice 2 x 42.25 84.50
+White Sugar 1 x 34.75 34.75
+Subtotal 486.23
+Discount 24.31
+VAT 14% 64.67
+TOTAL 526.59 EGP
+Visa ****5078 526.59
+Thank you for your visit
