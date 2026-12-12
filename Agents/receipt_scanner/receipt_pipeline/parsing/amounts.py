@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
 
 from ..schemas import AmountField, TotalField
-from ..text_normalize import fix_numeric_ocr_confusions, has_arabic, letter_count, normalize_text, parse_number
+from ..text_normalize import fix_numeric_ocr_confusions, has_arabic, letter_count, normalize_for_matching, normalize_text, parse_number
 from .keywords import (
     CARD_PAYMENT_KEYWORDS,
     KIND_DISCOUNT,
@@ -256,7 +256,8 @@ def _amount_for_line(
         return _pick_value(tokens, prefer), index, True
     if index + 1 < len(lines) and is_amount_only_line(lines[index + 1]):
         tokens = find_money_tokens(lines[index + 1], allow_space_grouping=allow_space_grouping)
-        return _pick_value(tokens, prefer), index + 1, False
+        if tokens:  # can be empty: the next line was "0 05", a number only with space grouping
+            return _pick_value(tokens, prefer), index + 1, False
     return None, index, True
 
 
@@ -327,6 +328,12 @@ def extract_amounts(lines: Sequence[str], line_confidences: Optional[Sequence[fl
 
 # "14%", "14 %", "%14" (right-to-left printing)
 _PERCENT_RE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s*%|%\s*(\d{1,2}(?:[.,]\d{1,2})?)(?![\d.,])")
+
+
+_TAX_SUMMARY_RE = re.compile(
+    r"(?:gst|vat|tax|sst)\s*(?:summary|analysis|breakdown)|(?:summary|analysis)\s*(?:of\s*)?(?:gst|vat|tax)"
+    r"|ملخص\s*(?:ال)?ضريب"
+)
 
 
 def _check_unrecognized_tax_line(lines: Sequence[str], result: "AmountsResult") -> None:
@@ -457,8 +464,13 @@ def _extract_amounts_core(lines: Sequence[str], line_confidences: Optional[Seque
 
     # ---- Total: keyword candidates ------------------------------------------
     candidates: list[tuple[float, int, bool, str, bool]] = []  # (value, line_index, same_line, keyword, has_decimals)
+    # A "GST/VAT summary" table at the bottom has its own "TOTAL 20.28 1.22"
+    # row (amount before tax, tax). It is not the amount paid.
+    summary_start = next((i for i, line in enumerate(lines) if _TAX_SUMMARY_RE.search(normalize_for_matching(line))), None)
     for index, line_class in enumerate(classes):
         if line_class.kind != KIND_TOTAL or KIND_PAYMENT in line_class.all_kinds:
+            continue
+        if summary_start is not None and index > summary_start:
             continue
         token, used_index, same_line = _amount_for_line(lines, index, "largest")
         if token is not None:
@@ -471,6 +483,13 @@ def _extract_amounts_core(lines: Sequence[str], line_confidences: Optional[Seque
             for candidate in reversed(candidates[:-1]):
                 if abs(candidate[0] - expected) <= amount_tolerance(expected):
                     chosen, agrees = candidate, True
+                    break
+        if not agrees and len(candidates) > 1:
+            # No subtotal arithmetic to decide: the amount the customer paid
+            # (cash - change, or the card amount) points at the right line.
+            for candidate in reversed(candidates):
+                if _cash_minus_change_matches(lines, classes, candidate[0]):
+                    chosen = candidate
                     break
         value, line_index, same_line, keyword, total_has_decimals = chosen
         if not agrees and result.fees.value and line_index < last_fee_line:

@@ -15,7 +15,7 @@ from typing import Any, Optional
 
 import numpy as np
 
-PIPELINE_VERSION = "1.1.0"
+PIPELINE_VERSION = "1.4.0"
 
 STATUS_OK = "ok"
 STATUS_PARTIAL = "partial"

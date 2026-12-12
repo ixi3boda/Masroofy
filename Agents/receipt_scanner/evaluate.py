@@ -85,7 +85,9 @@ def load_real_labels(real_dir: Path, labels_csv: Path) -> list[tuple[Path, dict[
                 "merchant_aliases": [a.strip() for a in (row.get("merchant_aliases") or "").split("|") if a.strip()],
                 "date": (row.get("date") or "").strip() or None,
                 "total": float(total_text) if total_text else None,
-                "currency": (row.get("currency") or "EGP").strip() or "EGP",
+                "currency": (row.get("currency") or "EGP").strip().strip("?") or "EGP",
+                # "?" after the code (e.g. "MYR?") = not scored (public datasets).
+                "currency_unlabeled": (row.get("currency") or "").strip().endswith("?"),
                 "category": (row.get("category") or "").strip() or None,
                 "items": _parse_items_column(row.get("items")),
             }

@@ -151,6 +151,13 @@ def line_has_date(text: str) -> bool:
     return bool(find_dates_in_line(text))
 
 
+_NOT_PURCHASE_DATE_RE = re.compile(
+    r"(?<![a-z])(?:exp|expiry|expires|expire|expired|valid|validity|until|till|due|warranty|member since|"
+    r"points|redeem|return by|best before|use by)(?![a-z])"
+    r"|صلاحي|انتهاء|ينتهي|صالح|حتى|الضمان|ضمان|استرجاع|استبدال"
+)
+
+
 def extract_date(
     lines: Sequence[str],
     line_confidences: Optional[Sequence[float]] = None,
@@ -179,6 +186,8 @@ def extract_date(
             continue
         time_here = parse_time(line)
         has_label = bool(find_keywords(line, DATE_LABEL_KEYWORDS))
+        # "Points expire 31/05/2018", "صالح حتى": a date, but not the purchase date.
+        not_purchase = bool(_NOT_PURCHASE_DATE_RE.search(line))
         label_above = index > 0 and bool(find_keywords(normalized_lines[index - 1], DATE_LABEL_KEYWORDS)) and not any(
             ch.isdigit() for ch in normalized_lines[index - 1]
         )
@@ -198,6 +207,8 @@ def extract_date(
                 score += 0.02  # a month name is never ambiguous
             if ambiguous:
                 score -= 0.15
+            if not_purchase:
+                score -= 0.4
             confidence_factor = 1.0
             if line_confidences and index < len(line_confidences):
                 confidence_factor = 0.6 + 0.4 * max(0.0, min(1.0, float(line_confidences[index])))

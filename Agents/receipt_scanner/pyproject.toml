@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "masroofy-receipt-scanner"
-version = "1.1.0"
+version = "1.4.0"
 description = "Receipt scanning pipeline (OCR + field and item extraction) for Arabic/English Egyptian receipts - Masroofy graduation project"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -19,7 +19,7 @@ from .base import INSTALL_HINT, OCREngine
 from .easyocr_engine import EasyOCREngine
 from .gemini_engine import GeminiEngine
 from .google_vision_engine import GoogleVisionEngine
-from .paddle_engine import PaddleOCREngine
+from .paddle_engine import PaddleOCREngine, PaddleOCRGeneralEngine
 from .sidecar_engine import SidecarEngine, has_sidecar
 from .tesseract_engine import TesseractEngine
 
@@ -29,6 +29,7 @@ ENGINE_CLASSES: dict[str, type] = {
     "tesseract": TesseractEngine,
     "easyocr": EasyOCREngine,
     "paddleocr": PaddleOCREngine,
+    "paddleocr_general": PaddleOCRGeneralEngine,
     "sidecar": SidecarEngine,
 }
 REAL_ENGINES = ("gemini", "google_vision", "tesseract", "easyocr", "paddleocr")

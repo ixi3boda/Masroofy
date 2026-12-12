@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import uuid
 from pathlib import Path
@@ -46,7 +47,7 @@ ProgressCallback = Callable[[str, int], None]
 # Chosen from our benchmark: PaddleOCR was the most accurate overall but
 # weaker on dates, Tesseract fast and good on English, EasyOCR good on Arabic.
 SECOND_OPINION_CHOICES: dict[str, list[str]] = {
-    "paddleocr": ["tesseract"],
+    "paddleocr": ["tesseract", "paddleocr_general"],
     "tesseract": ["paddleocr", "easyocr"],
     "easyocr": ["tesseract"],
 }
@@ -55,10 +56,17 @@ SECOND_OPINION_CHOICES: dict[str, list[str]] = {
 # EasyOCR only on Arabic; Tesseract (as second opinion) never overrides.
 SECOND_OPINION_PREFERENCE: dict[str, list[str]] = {
     "paddleocr": ["ar", "en", "mixed", "unknown"],
+    # The general PaddleOCR model wins only on English-only receipts (decided
+    # from the FIRST reading: on Arabic receipts its own text looks English).
+    "paddleocr_general": ["en"],
     "easyocr": ["ar"],
     "tesseract": [],
 }
 CLOUD_ENGINE_NAMES = ("gemini", "google_vision")
+# Engines that cannot read Arabic (PaddleOCR's general model). They go first
+# on English-only receipts, and only the FIRST reading's language decides
+# whether they win a disagreement (their own text never looks Arabic).
+LATIN_ONLY_ENGINES: set[str] = {"paddleocr_general"}
 
 
 def score_ocr_result(ocr: OCRResult) -> tuple[float, bool]:
@@ -159,9 +167,7 @@ class ReceiptPipeline:
                 selection = get_engine(self.config, None, self._engine_cache)
                 engines = [selection.engine] if selection.engine is not None else []
                 if selection.engine is not None:
-                    second = self._second_engine(selection.engine.name)
-                    if second is not None:
-                        engines.append(second)
+                    engines.extend(self._second_engines(selection.engine.name))
                 blank = np.full((64, 256, 3), 255, dtype=np.uint8)
                 for engine in engines:
                     prepare = getattr(engine, "prepare", None)
@@ -420,37 +426,62 @@ class ReceiptPipeline:
             self._safe(result, "history", lambda: self.store.remember_scan(result))  # type: ignore[union-attr]
 
     def _second_engine(self, primary: str) -> Optional[OCREngine]:
-        """The engine to ask for a second opinion, or None (off, same engine or not installed)."""
+        """The first engine to ask for a second opinion, or None (off, same engine or not installed)."""
+        engines = self._second_engines(primary)
+        return engines[0] if engines else None
+
+    def _second_engines(self, primary: str, language: Optional[str] = None) -> list[OCREngine]:
+        """Engines to ask, in order, while fields are still missing.
+
+        In auto mode PaddleOCR (Arabic model) is followed by Tesseract, then by
+        PaddleOCR's general model. On English-only receipts the general model
+        goes first: it reads Latin text better than both.
+        """
         setting = (self.config.second_opinion_engine or "").lower()
-        if setting in ("", "none") or primary == "sidecar" or primary in CLOUD_ENGINE_NAMES:
-            return None  # the sidecar is for parsing tests; cloud engines already return fields
-        candidates = SECOND_OPINION_CHOICES.get(primary, []) if setting == "auto" else [setting]
+        base = primary.split("+")[0]
+        if setting in ("", "none") or base == "sidecar" or base in CLOUD_ENGINE_NAMES:
+            return []  # the sidecar is for parsing tests; cloud engines already return fields
+        candidates = list(SECOND_OPINION_CHOICES.get(base, [])) if setting == "auto" else [setting]
+        if not self.config.paddle_general_fallback:
+            candidates = [name for name in candidates if name != "paddleocr_general"]
+        if language == "en":
+            candidates.sort(key=lambda name: name not in LATIN_ONLY_ENGINES)  # stable: Latin-only first
+        engines = []
         for name in candidates:
-            if name == primary:
+            if name == base:
                 continue
-            engine = self._engine_cache.get(name)
-            if engine is None:
-                try:
-                    engine = create_engine(name, self.config)
-                except KeyError:
-                    continue
-                self._engine_cache[name] = engine
-            if engine.is_available()[0]:
-                return engine
-        return None
+            engine = self._load_engine(name)
+            if engine is not None:
+                engines.append(engine)
+        return engines
+
+    def _load_engine(self, name: str) -> Optional[OCREngine]:
+        """A cached engine by name, or None if unknown / not installed."""
+        engine = self._engine_cache.get(name)
+        if engine is None:
+            try:
+                engine = create_engine(name, self.config)
+            except KeyError:
+                return None
+            self._engine_cache[name] = engine
+        return engine if engine.is_available()[0] else None
 
     def _needs_second_opinion(self, result: ScanResult) -> bool:
         """Ask a second engine only when it can help: Arabic text, or a key field missing/unverified."""
-        if self._second_engine(result.ocr.engine) is None:
+        if not self._second_engines(result.ocr.engine):
             return False
+        return self._fields_need_help(result)
+
+    @staticmethod
+    def _fields_need_help(result: ScanResult) -> bool:
         fields = result.fields
         total_verified = fields.total.value is not None and "crosscheck" in fields.total.source
-        return (
-            result.language == "ar"
-            or not total_verified
-            or fields.merchant.value is None
-            or fields.date.value is None
-        )
+        if not total_verified or fields.merchant.value is None or fields.date.value is None:
+            return True
+        # Everything was found and the total adds up. Arabic receipts still get
+        # a second look at the shop name, unless it is a known shop (matched
+        # in the merchant dictionary), which the second engine cannot improve.
+        return result.language == "ar" and fields.merchant.source != "dictionary"
 
     def _second_opinion(
         self,
@@ -461,10 +492,32 @@ class ReceiptPipeline:
         today: dt.date,
         progress: Optional[ProgressCallback],
     ) -> None:
-        """Read the receipt with the second engine, parse it, and merge it into ``result``."""
-        engine = self._second_engine(result.ocr.engine)
-        if engine is None:
-            return
+        """Ask the extra engines in turn, each only while fields are still missing."""
+        first_language = result.language
+        for position, engine in enumerate(self._second_engines(result.ocr.engine, first_language)):
+            if position > 0 and not self._still_missing(result):
+                break
+            self._one_more_opinion(engine, first_language, result, original, variants, source_path, today, progress)
+
+    @staticmethod
+    def _still_missing(result: ScanResult) -> bool:
+        """After one extra reading: is anything still missing or unverified?"""
+        fields = result.fields
+        total_verified = fields.total.value is not None and "crosscheck" in fields.total.source
+        return not total_verified or fields.merchant.value is None or fields.date.value is None
+
+    def _one_more_opinion(
+        self,
+        engine: OCREngine,
+        first_language: str,
+        result: ScanResult,
+        original: np.ndarray,
+        variants: dict[str, np.ndarray],
+        source_path: Optional[Path],
+        today: dt.date,
+        progress: Optional[ProgressCallback],
+    ) -> None:
+        """Read the receipt with one more engine, parse it, and merge it into ``result``."""
         name = engine.name
         ready, reason = engine.prepare()
         if not ready:
@@ -483,9 +536,14 @@ class ReceiptPipeline:
         preferred = self.config.second_opinion_prefer_languages or SECOND_OPINION_PREFERENCE.get(name, [])
         if isinstance(preferred, str):  # set from an environment variable: "ar,mixed"
             preferred = [part.strip() for part in preferred.split(",") if part.strip()]
+        if name in LATIN_ONLY_ENGINES:
+            # Its own text never looks Arabic, so only the first reading decides.
+            prefer_other = first_language in preferred
+        else:
+            prefer_other = result.language in preferred or other_language in preferred
         policy = MergePolicy(
             source=name,
-            prefer_other=result.language in preferred or other_language in preferred,
+            prefer_other=prefer_other,
             other_total_verified=reading.pop("_total_verified"),
             recheck_arithmetic=False,
         )
@@ -545,26 +603,58 @@ class ReceiptPipeline:
         best_name, best_score = "none", -1.0
         attempts: list[tuple[str, OCRResult]] = []
         errors: list[str] = []
-        with Timer() as timer:
-            for position, name in enumerate(names):
-                if position > 0 and timer.elapsed_ms() > config.variant_time_budget_ms:
-                    result.warnings.append(f"Time budget reached after {position} preprocessing variant(s); skipped the rest.")
-                    break
-                self._progress(progress, f"ocr:{name}", 30 + int(40 * position / max(1, len(names))))
-                try:
-                    attempt = engine.recognize(images[name], source_path)
-                except Exception as exc:  # engines should not raise, but be safe
-                    attempt = OCRResult(engine_name=engine.name, error=f"{type(exc).__name__}: {exc}")
-                if attempt.error:
-                    errors.append(f"{name}: {attempt.error}")
-                    continue
-                attempts.append((name, attempt))
-                score, cross_checked = score_ocr_result(attempt)
-                if score > best_score:
-                    best, best_name, best_score = attempt, name, score
-                if cross_checked and score >= config.variant_early_stop_score:
-                    break  # good enough: skip the remaining variants to save time
+        # Tesseract runs as a separate program, so the variants can be read at
+        # the same time: the wait is one variant instead of up to three. The
+        # results are then judged in the usual order, so the outcome is the
+        # same as reading them one by one.
+        parallel = (
+            config.parallel_variants and len(names) > 1
+            and not getattr(engine, "preferred_variants", None)
+            and not getattr(engine, "uses_original_image", False)
+            and engine.name != "sidecar"
+        )
+        futures: dict[str, Any] = {}
+        pool: Optional[ThreadPoolExecutor] = None
+        if parallel:
+            pool = ThreadPoolExecutor(max_workers=len(names), thread_name_prefix=f"ocr-{engine.name}")
+            futures = {name: pool.submit(self._recognize_safely, engine, images[name], source_path) for name in names}
+        try:
+            with Timer() as timer:
+                for position, name in enumerate(names):
+                    if not parallel and position > 0 and timer.elapsed_ms() > config.variant_time_budget_ms:
+                        result.warnings.append(f"Time budget reached after {position} preprocessing variant(s); skipped the rest.")
+                        break
+                    self._progress(progress, f"ocr:{name}", 30 + int(40 * position / max(1, len(names))))
+                    if parallel:
+                        attempt = futures[name].result()
+                    else:
+                        attempt = self._recognize_safely(engine, images[name], source_path)
+                    if self._judge_attempt(name, attempt, attempts, errors):
+                        score, cross_checked = score_ocr_result(attempt)
+                        if score > best_score:
+                            best, best_name, best_score = attempt, name, score
+                        if cross_checked and score >= config.variant_early_stop_score:
+                            break  # good enough: skip the remaining variants to save time
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=False, cancel_futures=True)
         return best, best_name, attempts, errors
+
+    @staticmethod
+    def _recognize_safely(engine: OCREngine, image: np.ndarray, source_path: Optional[Path]) -> OCRResult:
+        try:
+            return engine.recognize(image, source_path)
+        except Exception as exc:  # engines should not raise, but be safe
+            return OCRResult(engine_name=engine.name, error=f"{type(exc).__name__}: {exc}")
+
+    @staticmethod
+    def _judge_attempt(name: str, attempt: OCRResult, attempts: list, errors: list[str]) -> bool:
+        """Record one variant's result; False if it failed."""
+        if attempt.error:
+            errors.append(f"{name}: {attempt.error}")
+            return False
+        attempts.append((name, attempt))
+        return True
 
     def _fill_from_other_variants(
         self,

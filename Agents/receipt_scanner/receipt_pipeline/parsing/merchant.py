@@ -168,6 +168,10 @@ GENERIC_NAME_WORDS = {
     normalize_for_matching(word) for word in (
         "pharmacy", "pharmacies", "market", "markets", "supermarket", "hypermarket", "egypt", "shop", "store",
         "stores", "cafe", "coffee", "restaurant", "grill", "center", "centre", "mobile", "el", "al", "the",
+        "petroleum", "petrol", "oil", "gas", "station", "trade", "trading", "enterprise", "company", "co",
+        "group", "international", "sdn", "bhd", "llc", "ltd", "inc", "شركة",
+        # (Arabic "للبترول" stays distinctive: OCR often damages "مصر" -> "فصر", and
+        # the full Arabic name is what still identifies Misr Petroleum.)
         "صيدلية", "صيدليات", "ماركت", "سوبر", "هايبر", "مصر", "شوب", "كافيه", "مطعم", "مشويات", "سنتر", "أسواق",
     )
 }
@@ -192,9 +196,16 @@ def _alias_score(line: str, alias: str) -> float:
     core_alias = _distinctive(alias)
     if len(core_alias.replace(" ", "")) <= SHORT_ALIAS_LENGTH:
         return 0.0  # only a tiny distinctive part left: too risky to fuzzy-match
+    if any(ch.isdigit() for ch in core_alias):
+        return 0.0  # numbers ("19011") only count as an exact match: "019011" is a phone number
     core_score = _best_window_similarity(_distinctive(line).split(), core_alias)
     if len(core_alias.replace(" ", "")) <= 4 and core_score < 0.9:
         return 0.0  # short names ("اوبر") need a near-exact match: "اكتوبر" is 80% similar
+    if len(core_alias.replace(" ", "")) <= 6 and core_score < 0.95:
+        # 5-6 letter names are too easy to hit by accident: "Panda" ~ "Pandan"
+        # (a street), "Shell" ~ "Sell", "Beano's" ~ "Bens". OCR digit swaps
+        # (SHE11) are already undone before this point.
+        return 0.0
     if core_alias == alias:
         return core_score
     # The alias has generic words ("Misr Pharmacies"): blend the distinctive
@@ -250,11 +261,39 @@ def _header_region(lines: Sequence[str]) -> int:
     return limit
 
 
+_REGISTRATION_RE = re.compile(r"\(?\b\d{3,}[- ]?[a-z]\b\)?|\(\s*co\.?\s*(?:no|reg)[^)]*\)?", re.IGNORECASE)
+
+
 def _clean_name(text: str) -> str:
-    """Trim decoration such as '*** Name ***' or '== Name =='."""
+    """Trim decoration ('*** Name ***') and company registration numbers ('(1070687-M')."""
     cleaned = normalize_text(text)
-    cleaned = re.sub(r"^[\W_]+|[\W_]+$", "", cleaned)
+    cleaned = _REGISTRATION_RE.sub(" ", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    cleaned = re.sub(r"^[\W_]+|[\W_(]+$", "", cleaned)
     return cleaned.strip()
+
+
+# Words that make a header line an address, not the shop name.
+ADDRESS_WORDS = (
+    "jalan", "jln", "lot", "taman", "lorong", "persiaran", "kawasan", "bandar", "street", "st", "road", "rd",
+    "avenue", "ave", "floor", "flr", "level", "lvl", "building", "bldg", "block", "blk", "tower", "suite",
+    "unit", "plaza", "mall", "district", "postcode", "p.o. box",
+    "شارع", "ش", "طريق", "ميدان", "عمارة", "عماره", "برج", "الدور", "محافظة", "محافظه", "مول", "حي", "مدينة",
+)
+_ADDRESS_RE = None
+
+
+def _is_address_line(text: str) -> bool:
+    """'LOT P.T. 2811, JALAN ANGSA', '3RD FLR, AEON...', '15 شارع التحرير'."""
+    global _ADDRESS_RE
+    if _ADDRESS_RE is None:
+        words = "|".join(re.escape(normalize_for_matching(word)) for word in ADDRESS_WORDS)
+        _ADDRESS_RE = re.compile(r"(?<![a-z\u0621-\u064a])(?:" + words + r")(?![a-z\u0621-\u064a])")
+    normalized = normalize_for_matching(text)
+    if not _ADDRESS_RE.search(normalized):
+        return False
+    # An address word plus a number or a comma ("No. 18 & 19, Taman City").
+    return bool(re.search(r"\d", normalized) or "," in text or "،" in text)
 
 
 def _looks_like_name(text: str) -> bool:
@@ -269,13 +308,17 @@ def _looks_like_name(text: str) -> bool:
     symbols = sum(1 for ch in normalize_text(text) if not ch.isalnum() and not ch.isspace() and ch not in "&'.-")
     if symbols >= letters:
         return False
-    digits = sum(ch.isdigit() for ch in normalize_text(text))
+    # Registration numbers ("(519537-X)") are not part of the name: do not
+    # let their digits make "99 SPEED MART S/B (519537-X)" look like a number line.
+    digits = sum(ch.isdigit() for ch in _clean_name(text))
     if digits / float(letters + digits) >= 0.3:
         return False
     line_class = classify_line(text)
     if line_class.all_kinds & ({KIND_HEADER_NOISE, KIND_PAYMENT, KIND_FOOTER, KIND_ITEM_COUNT} | AMOUNT_KINDS):
         return False
     if is_column_header(text) or line_has_date(text) or _PHONE_RE.search(normalize_text(text)):
+        return False
+    if _is_address_line(text):
         return False
     if any(token.has_decimals for token in find_money_tokens(text)):
         return False
@@ -315,7 +358,7 @@ def extract_merchant(
         text = lines[index]
         # Date and phone lines are never the shop name (and month names can
         # look like merchants: "أكتوبر" vs "أوبر").
-        if line_has_date(text) or _PHONE_RE.search(normalize_text(text)):
+        if line_has_date(text) or _PHONE_RE.search(normalize_text(text)) or _is_address_line(text):
             continue
         match = match_known_merchant(text, fuzzy_threshold)
         if match is None:

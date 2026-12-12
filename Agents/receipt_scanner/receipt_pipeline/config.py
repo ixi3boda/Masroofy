@@ -84,6 +84,14 @@ class PipelineConfig:
     # Text-detection model for PaddleOCR 3.x. The "mobile" model is several
     # times faster on CPU than "PP-OCRv5_server_det" (PaddleOCR's default).
     paddle_det_model: str = "PP-OCRv5_mobile_det"
+    # Recognition model. Must be named: with a named detection model PaddleOCR
+    # ignores lang="ar". "general" = PaddleOCR's default model (English/Chinese
+    # only, for comparison).
+    paddle_rec_model: str = "arabic_PP-OCRv5_mobile_rec"
+    # After the Arabic model (and Tesseract), let PaddleOCR's general model
+    # fill fields that are still missing; on English-only receipts it goes
+    # first. Costs ~0.3 s on a GPU, only on receipts that need it.
+    paddle_general_fallback: bool = True
     use_gpu: str = "auto"  # "auto", "true" or "false"
 
     # ---- Cloud engines (Google) ------------------------------------------
@@ -122,6 +130,9 @@ class PipelineConfig:
         default_factory=lambda: ["gray_clahe", "otsu_binary", "adaptive_binary"]
     )
     max_variants: int = 3
+    # Read the variants at the same time (Tesseract only; it runs as separate
+    # programs). Same result, roughly a third of the waiting.
+    parallel_variants: bool = True
     variant_time_budget_ms: int = 8000
     # Stop trying variants when one scores at least this much AND its amounts
     # cross-check (subtotal + tax = total). See pipeline.score_ocr_result.

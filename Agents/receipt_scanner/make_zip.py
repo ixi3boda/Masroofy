@@ -26,7 +26,7 @@ EXCLUDED_PATTERNS = ["*.pyc", "*.zip", ".DS_Store"]
 REQUIRED_FILES = [
     "README.md", "COLAB_QUICKSTART.md", "INTEGRATION.md", "pyproject.toml", "Dockerfile", ".dockerignore",
     "requirements-core.txt", "requirements-ocr.txt", "requirements-api.txt",
-    "requirements-dev.txt", "pytest.ini", "demo.py", "evaluate.py", "benchmark.py", "make_zip.py", "check_setup.py",
+    "requirements-dev.txt", "pytest.ini", "demo.py", "evaluate.py", "benchmark.py", "public_datasets.py", "download_datasets.py", "make_zip.py", "check_setup.py",
     "receipt_pipeline/__init__.py", "receipt_pipeline/config.py", "receipt_pipeline/schemas.py",
     "receipt_pipeline/logging_utils.py", "receipt_pipeline/image_io.py", "receipt_pipeline/preprocessing.py",
     "receipt_pipeline/text_normalize.py", "receipt_pipeline/text_render.py", "receipt_pipeline/console.py", "receipt_pipeline/metrics.py",
@@ -51,12 +51,15 @@ REQUIRED_FILES = [
     "tests/test_consistency.py", "tests/test_duplicates.py", "tests/test_preprocessing.py",
     "tests/test_generator.py", "tests/test_engine_fallback.py", "tests/test_pipeline_end_to_end.py",
     "tests/test_cloud_engines.py", "tests/test_benchmark.py", "tests/test_local_engines.py",
-    "tests/test_console.py", "tests/test_real_fixtures.py", "tests/test_review_safety.py",
+    "tests/test_console.py", "tests/test_real_fixtures.py", "tests/test_review_safety.py", "tests/test_public_receipts.py",
     "tests/fixtures/kh_gomla_market_b.txt", "tests/fixtures/al_baraka_delivery.txt", "tests/fixtures/konafa_app.txt",
 ]
 
 
 def is_excluded(relative: Path, include_outputs: bool) -> bool:
+    # Downloaded public datasets (download_datasets.py) are big and can be re-downloaded.
+    if relative.parts[:2] == ("samples", "public"):
+        return True
     """True if a file should not go into the zip."""
     for part in relative.parts[:-1]:
         if part in EXCLUDED_DIRS and not (include_outputs and part == "outputs"):

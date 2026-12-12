@@ -50,7 +50,7 @@ def test_unknown_engine_name_reported():
 
 def test_list_engines_reports_every_engine():
     names = [status.name for status in registry.list_engines(PipelineConfig())]
-    assert sorted(names) == sorted(["gemini", "google_vision", "tesseract", "easyocr", "paddleocr", "sidecar"])
+    assert sorted(names) == sorted(["gemini", "google_vision", "tesseract", "easyocr", "paddleocr", "paddleocr_general", "sidecar"])
 
 
 @pytest.mark.requires_tesseract
@@ -192,3 +192,133 @@ def test_pipeline_scans_one_image_at_a_time(no_real_engines, tmp_path):
     for thread in threads:
         thread.join(timeout=60)
     assert len(results) == 3 and all(result.status == "failed" for result in results)
+
+
+class _SlowVariantEngine(_FakeSecondEngine):
+    """Tesseract-like engine (reads every variant) that takes 0.3 s per image.
+
+    The variant it is given changes what it reads, so the test can check the
+    pipeline still picks the same variant when they run at the same time.
+    """
+
+    name = "fake_slow"
+    calls: list = []
+
+    def recognize(self, image_bgr, source_path=None):
+        import threading
+        import time as _time
+
+        from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+        _time.sleep(0.3)
+        _SlowVariantEngine.calls.append(threading.current_thread().name)
+        good = float(image_bgr.mean()) > 120  # the variants differ in brightness
+        lines = ["Al Nour Market", "Date: 14/03/2026", "Subtotal 100.00", "VAT 14% 14.00",
+                 "Total 114.00" if good else "Tota1 l14.0O"]
+        return OCRResult(lines=[OCRLine(text, 0.9 if good else 0.5) for text in lines], engine_name=self.name)
+
+
+@pytest.mark.parametrize("parallel", [False, True])
+def test_variants_in_parallel_give_the_same_result_faster(monkeypatch, parallel):
+    import time as _time
+
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_slow", _SlowVariantEngine)
+    _SlowVariantEngine.calls = []
+    config = PipelineConfig(engine="fake_slow", second_opinion_engine="", check_duplicates=False,
+                            today="2026-06-30", parallel_variants=parallel, variant_early_stop_score=2.0)
+    pipeline = ReceiptPipeline(config)
+    image = np.full((600, 400, 3), 255, dtype=np.uint8)
+    start = _time.perf_counter()
+    result = pipeline.scan(image)
+    elapsed = _time.perf_counter() - start
+    assert result.fields.total.value == 114.00
+    assert len(_SlowVariantEngine.calls) == 3  # all three variants were read
+    if parallel:
+        assert elapsed < 0.85, elapsed  # ~0.3 s instead of ~0.9 s
+        assert all(name.startswith("ocr-fake_slow") for name in _SlowVariantEngine.calls)
+
+
+def test_known_arabic_shop_with_verified_total_skips_the_second_engine(monkeypatch):
+    class _ArabicVerified(_FakeSecondEngine):
+        name = "fake_ar_ok"
+
+        def recognize(self, image_bgr, source_path=None):
+            from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+            lines = ["كارفور", "التاريخ: 14/03/2026", "المجموع 100.00", "ضريبة القيمة المضافة 14% 14.00", "الإجمالي 114.00"]
+            return OCRResult(lines=[OCRLine(text, 0.9) for text in lines], engine_name=self.name)
+
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_ar_ok", _ArabicVerified)
+    monkeypatch.setitem(registry.ENGINE_CLASSES, "fake_second", _FakeSecondEngine)
+    config = PipelineConfig(engine="fake_ar_ok", second_opinion_engine="fake_second",
+                            check_duplicates=False, today="2026-06-30")
+    result = ReceiptPipeline(config).scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.language == "ar"
+    assert result.fields.merchant.value == "Carrefour"
+    assert result.ocr.engine == "fake_ar_ok"  # nothing for a second engine to add
+
+
+def _fake_engine(engine_name, lines):
+    class _Fake(_FakeSecondEngine):
+        name = engine_name
+        calls = 0
+
+        def recognize(self, image_bgr, source_path=None):
+            from receipt_pipeline.ocr.base import OCRLine, OCRResult
+
+            type(self).calls += 1
+            return OCRResult(lines=[OCRLine(text, 0.9) for text in lines], engine_name=self.name)
+
+    return _Fake
+
+
+def _chain_setup(monkeypatch, primary_lines, second_lines, third_lines):
+    from receipt_pipeline import pipeline as pipeline_module
+
+    primary = _fake_engine("fake_ar", primary_lines)
+    second = _fake_engine("fake_tess", second_lines)
+    third = _fake_engine("fake_general", third_lines)
+    for engine in (primary, second, third):
+        monkeypatch.setitem(registry.ENGINE_CLASSES, engine.name, engine)
+    monkeypatch.setitem(pipeline_module.SECOND_OPINION_CHOICES, "fake_ar", ["fake_tess", "fake_general"])
+    monkeypatch.setitem(pipeline_module.SECOND_OPINION_PREFERENCE, "fake_general", ["en"])
+    monkeypatch.setattr(pipeline_module, "LATIN_ONLY_ENGINES", {"paddleocr_general", "fake_general"})
+    config = PipelineConfig(engine="fake_ar", second_opinion_engine="auto", check_duplicates=False, today="2026-06-30")
+    return ReceiptPipeline(config), primary, second, third
+
+
+def test_third_engine_fills_what_the_first_two_missed(monkeypatch):
+    # Arabic model and Tesseract both miss the date; the general model reads it.
+    shop = ["كارفور", "المجموع 100.00", "ضريبة القيمة المضافة 14% 14.00", "الإجمالي 114.00"]
+    pipeline, _, second, third = _chain_setup(
+        monkeypatch, shop, shop, ["Carrefour", "Date: 14/03/2026", "Total 114.00"],
+    )
+    pipeline._engine_cache.clear()
+    result = pipeline.scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.fields.date.value == "2026-03-14"
+    assert result.fields.total.value == 114.00
+    assert second.calls >= 1 and third.calls >= 1
+    assert result.ocr.engine == "fake_ar+fake_tess+fake_general"
+
+
+def test_third_engine_is_skipped_when_the_second_already_completed_everything(monkeypatch):
+    shop = ["كارفور", "المجموع 100.00", "ضريبة القيمة المضافة 14% 14.00", "الإجمالي 114.00"]
+    complete = shop + ["التاريخ 14/03/2026"]
+    pipeline, _, second, third = _chain_setup(monkeypatch, shop, complete, ["Total 999.00"])
+    result = pipeline.scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.fields.date.value == "2026-03-14"
+    assert third.calls == 0  # nothing left to fill: no extra time spent
+    assert result.fields.total.value == 114.00
+
+
+def test_general_model_goes_first_and_wins_on_english_receipts(monkeypatch):
+    pipeline, _, second, third = _chain_setup(
+        monkeypatch,
+        ["Kazyon", "Milk 45.75", "Rice 480.84", "TOTAL 926.59"],             # Arabic model misread 5 -> 9
+        ["Kazyon", "Milk 45.75", "Rice 480.84", "TOTAL 526.59"],
+        ["Kazyon", "Date 21/09/2025", "Milk 45.75", "Rice 480.84", "Subtotal 526.59", "TOTAL 526.59"],
+    )
+    result = pipeline.scan(np.full((300, 300, 3), 255, dtype=np.uint8))
+    assert result.language == "en"
+    assert result.ocr.engine.startswith("fake_ar+fake_general")
+    assert result.fields.total.value == 526.59

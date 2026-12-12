@@ -21,8 +21,9 @@ photo or a missing OCR engine gives `status: "failed"` with a readable error.
 
 ### Final setup (version 1.1)
 
-**PaddleOCR reads the receipt, Tesseract double-checks it**, and rule-based parsers with arithmetic
-checks pick the fields. Everything runs offline on your own server. To plug it into the rest of the
+**PaddleOCR's Arabic model reads the receipt; Tesseract, then PaddleOCR's general model, fill in only
+what is still missing or unverified** (on English-only receipts the general model goes first), and
+rule-based parsers with arithmetic checks pick the fields. Everything runs offline on your own server. To plug it into the rest of the
 Masroofy backend (REST API, Python import, Docker, JSON contract, Flutter example) read
 **[INTEGRATION.md](INTEGRATION.md)**.
 
@@ -55,6 +56,29 @@ What changed in 1.1 (from the last benchmark and the new real receipts):
   before VAT (a "14%" line the OCR did not label: the real total is used when it is printed, otherwise the
   total is flagged), a total with one decimal digit ("3,244.4"), and a second engine's total or currency that
   its own checks did not trust. See `tests/test_review_safety.py`.
+* **Faster (1.2)**: Tesseract reads its 3 image variants at the same time instead of one after another
+  (same results, measured 43% less OCR time on a 2-core machine, more on a PC with many cores), and the
+  Tesseract check is skipped when PaddleOCR already found a known Arabic shop, the date and a total that
+  adds up. For the fastest scans set `RECEIPT_SECOND_OPINION_ENGINE=none` (PaddleOCR alone, ~0.5 s on a GPU,
+  less accurate).
+* **Hundreds of real receipts for testing (1.2)**: `python download_datasets.py --sroie 200` saves real public
+  receipts (SROIE, ICDAR 2019: Malaysian shop receipts in English, labelled merchant/date/total) with a
+  labels.csv in our format; `python benchmark.py --sroie 200` uses them directly.
+* **Combined PaddleOCR models (1.4)**: measured on your receipts, the Arabic model gets 90.9% of totals right
+  (general model 59.1%; Arabic totals 83% vs 17%), while the general model is better on English-only receipts
+  (SROIE: 87% vs 82%) and found some dates the Arabic model missed. The default now uses both: Arabic first,
+  then Tesseract, then the general model, each only while something is still missing
+  (`RECEIPT_PADDLE_GENERAL_FALLBACK=0` turns the general model off). Benchmark name: `paddleocr_combined`.
+* **PaddleOCR really uses its Arabic model again (1.3.1)**: from version 1.0 on, naming the fast detection
+  model made PaddleOCR 3.x silently ignore `lang="ar"` and load its general (English/Chinese) model, which
+  cannot read Arabic. The Arabic recognition model (`arabic_PP-OCRv5_mobile_rec`) is now named explicitly
+  (`RECEIPT_PADDLE_REC_MODEL`). `benchmark.py --engines paddleocr+tesseract paddleocr_general+tesseract`
+  compares the two.
+* **Lessons from 200 real public receipts (1.3)**: "Total (excluding tax)" / "الإجمالي قبل الضريبة" is now the
+  subtotal and "Total incl. tax" / "شامل الضريبة" the total; "Total GST/VAT" lines and tax-summary tables are no
+  longer taken as the total; cash minus change picks between several "total" lines; address lines and
+  registration numbers are not shop names; short known names (Panda, Shell...) need an exact match; expiry
+  dates ("points expire", "صالح حتى") are not the purchase date. See `tests/test_public_receipts.py`.
 * **Server-ready**: models load at API start-up (`/health` shows when), one scan at a time per model set
   (thread lock), engine names validated, `pyproject.toml` (`pip install -e ".[ocr,api]"`), `Dockerfile`.
 
@@ -207,6 +231,7 @@ when both were used.
 
 ```
 python benchmark.py                                              # every available engine
+python benchmark.py --engines paddleocr+tesseract --sroie 200 --synthetic 0   # 200 real public receipts
 python benchmark.py --engines paddleocr paddleocr_server paddleocr+tesseract tesseract   # only these
 python benchmark.py --gemini-models gemini-3.8-flash gemini-3.5-flash-lite
 python benchmark.py --synthetic 30 --cord 50                     # add 50 CORD receipts
@@ -220,6 +245,7 @@ and language, item accuracy, speed, and a recommendation (most accurate, best of
 |---|---|---|
 | synthetic | everything | generated automatically (`--synthetic N`) |
 | real | merchant, date, total, currency, category, optional items and merchant aliases | your photos + `samples/real/labels.csv` (four real receipts are included) |
+| sroie | merchant, date, total (currency not scored) | `--sroie N`: real scanned shop receipts from Malaysia (English, ICDAR 2019, CC BY 4.0), downloaded from Hugging Face; needs `pip install datasets` |
 | CORD-v2 | total, items (Indonesian receipts) | `pip install datasets`, then `--cord 50` (downloads from Hugging Face) |
 | CORU / ReceiptSense OCR | text lines (Arabic + English receipts) | download `OCR/test.zip` from <https://huggingface.co/datasets/abdoelsayed/CORU>, unzip, pass `--ocr-lines-dir` |
 
@@ -362,7 +388,7 @@ A real JSON result (`outputs/demo_results/002_mixed_clean.json`, items, OCR line
   "timings_ms": {"load": 13, "preprocess": 121, "ocr": 653, "parse": 69, "categorize": 0, "consistency": 0, "duplicates": 0, "total": 862},
   "warnings": ["Receipt edges not detected clearly; using the whole photo."],
   "errors": [],
-  "pipeline_version": "1.1.0"
+  "pipeline_version": "1.4.0"
 }
 ```
 
@@ -494,6 +520,7 @@ The script re-opens the zip, runs `testzip()` and checks that every required fil
 ```
 receipt_scanner/
 ├── demo.py, evaluate.py, benchmark.py, check_setup.py, make_zip.py
+├── download_datasets.py         saves public labelled receipts (SROIE, CORD) to samples/public/
 ├── receipt_pipeline/            the library (pipeline.py orchestrates everything)
 │   ├── ocr/                     engines (Tesseract, EasyOCR, PaddleOCR, Gemini, Cloud Vision) + registry
 │   ├── llm_fields.py            merges Gemini's fields with the rule-based results
@@ -502,5 +529,5 @@ receipt_scanner/
 ├── samples/real/                4 real labelled receipts (+ where to put yours)
 ├── INTEGRATION.md               how the rest of the app calls this module
 ├── pyproject.toml, Dockerfile   install as a package / run as a container
-└── tests/                       182 offline tests (pytest; tests/fixtures = typed text of the real receipts)
+└── tests/                       222 offline tests (pytest; tests/fixtures = typed text of the real receipts)
 ```

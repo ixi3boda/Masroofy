@@ -4,6 +4,7 @@
     python benchmark.py --engines tesseract gemini google_vision
     python benchmark.py --gemini-models gemini-3.8-flash gemini-3.5-flash-lite
     python benchmark.py --synthetic 30 --real-dir samples/real --cord 50
+    python benchmark.py --engines paddleocr+tesseract --sroie 100      # 100 real public receipts
     python benchmark.py --ocr-lines-dir data/CORU/OCR/test --limit 300
 
 Engines ("configurations") compared:
@@ -13,6 +14,8 @@ Engines ("configurations") compared:
     tesseract+paddleocr  same, with PaddleOCR as the second opinion
     paddleocr+tesseract  PaddleOCR first, Tesseract as the second opinion (the default when both are installed)
     paddleocr_server   PaddleOCR with its large (slower) detection model
+    paddleocr_combined the final default: Arabic PaddleOCR + Tesseract + general PaddleOCR, each only when needed
+    paddleocr_general  PaddleOCR's general (non-Arabic) recognition model, for comparison
     easyocr            EasyOCR (if installed)
     paddleocr          PaddleOCR (if installed)
     google_vision      Google Cloud Vision (needs GOOGLE_VISION_API_KEY)
@@ -22,6 +25,9 @@ Engines ("configurations") compared:
 Datasets:
     synthetic          generated Egyptian receipts with full labels (ar / en / mixed x noise)
     real               your labelled photos (samples/real/labels.csv), the most important one
+    sroie              SROIE (ICDAR 2019) from Hugging Face: real scanned shop receipts from Malaysia,
+                       English, with merchant, date and total labels (test 347, train 626).
+                       Needs `pip install datasets` and internet the first time. Currency not scored.
     cord               CORD-v2 test split from Hugging Face (Indonesian receipts; total + items).
                        Needs `pip install datasets` and internet. Merchant/date are not labelled.
     ocr_lines          a folder of text-line images + transcriptions (for example the OCR part
@@ -107,10 +113,17 @@ def build_configurations(engine_names: Optional[list[str]], gemini_models: list[
         Configuration("tesseract_fast", "tesseract", {**pure, "try_multiple_variants": False}, "Tesseract 5 LSTM, 1 variant"),
         Configuration("easyocr", "easyocr", dict(pure), "EasyOCR (CRAFT detector + recognition network), 1 gray image"),
         Configuration("paddleocr", "paddleocr", dict(pure), "PaddleOCR, Arabic model, mobile detection model, 1 gray image"),
+        Configuration("paddleocr_general", "paddleocr", {**pure, "paddle_rec_model": "general"},
+                      "PaddleOCR general model (English/Chinese, cannot read Arabic), for comparison"),
+        Configuration("paddleocr_general+tesseract", "paddleocr", {"second_opinion_engine": "tesseract", "paddle_rec_model": "general"},
+                      "PaddleOCR general model first; Tesseract as a second opinion (what versions 1.0-1.3 really ran)"),
         Configuration("tesseract+easyocr", "tesseract", {"second_opinion_engine": "easyocr"},
                       "Tesseract first; EasyOCR as a second opinion for Arabic or unverified receipts, readings merged"),
         Configuration("paddleocr_server", "paddleocr", {**pure, "paddle_det_model": "PP-OCRv5_server_det"},
                       "PaddleOCR with the large server detection model (slower)"),
+        Configuration("paddleocr_combined", "paddleocr", {"second_opinion_engine": "auto"},
+                      "FINAL DEFAULT: PaddleOCR Arabic model; Tesseract, then PaddleOCR general model fill what is "
+                      "still missing (the general model goes first on English-only receipts)"),
         Configuration("paddleocr+tesseract", "paddleocr", {"second_opinion_engine": "tesseract"},
                       "PaddleOCR first; Tesseract as a second opinion (fills missing fields, PaddleOCR wins disagreements)"),
         Configuration("tesseract+paddleocr", "tesseract", {"second_opinion_engine": "paddleocr"},
@@ -129,7 +142,9 @@ def build_configurations(engine_names: Optional[list[str]], gemini_models: list[
             continue
         available, reason = create_engine(candidate.engine, candidate.config()).is_available()
         second = candidate.overrides.get("second_opinion_engine")
-        if available and second:
+        # "auto"/"none" are modes, not engines: the pipeline picks (or skips)
+        # the extra engines itself and runs fine with whatever is installed.
+        if available and second and second not in ("auto", "none"):
             available, reason = create_engine(second, candidate.config()).is_available()
             reason = f"needs {second}: {reason}"
         if available:
@@ -159,49 +174,17 @@ def load_real(real_dir: Path, labels: Optional[Path]) -> list[Sample]:
     return [Sample("real", path, truth) for path, truth in load_real_labels(real_dir, labels)]
 
 
-def load_cord(limit: int) -> tuple[list[Sample], Optional[str]]:
-    """CORD-v2 test split (needs `datasets` + internet). Returns (samples, problem)."""
+def load_public(name: str, limit: int, split: str = "test") -> tuple[list[Sample], Optional[str]]:
+    """SROIE or CORD from Hugging Face (see public_datasets.py). Returns (samples, problem)."""
     if limit <= 0:
         return [], None
+    import public_datasets
+
+    loader = {"sroie": public_datasets.iter_sroie, "cord": public_datasets.iter_cord}[name]
     try:
-        from datasets import load_dataset  # type: ignore[import-not-found]
-    except ImportError:
-        return [], "CORD skipped: run `pip install datasets` (and have internet) to use it."
-    try:
-        dataset = load_dataset("naver-clova-ix/cord-v2", split="test")
-    except Exception as exc:
-        return [], f"CORD skipped: could not download it ({type(exc).__name__}: {exc})."
-    samples = []
-    for index, row in enumerate(dataset):
-        if index >= limit:
-            break
-        try:
-            parse = json.loads(row["ground_truth"]).get("gt_parse", {})
-        except (KeyError, ValueError, TypeError):
-            continue
-        total = (parse.get("total") or {}).get("total_price") if isinstance(parse.get("total"), dict) else None
-        menu = parse.get("menu") or []
-        if isinstance(menu, dict):
-            menu = [menu]
-        items = []
-        for entry in menu:
-            if not isinstance(entry, dict) or not entry.get("nm") or entry.get("price") is None:
-                continue
-            price = parse_amount(str(entry["price"]))
-            if price is None:
-                continue
-            quantity = parse_amount(str(entry.get("cnt", "1"))) or 1.0
-            items.append({"name": str(entry["nm"]), "quantity": quantity, "unit_price": None, "line_total": price})
-        truth = {
-            "id": f"cord_{index:03d}", "language": "id", "noise": "real",
-            "merchant": None, "date": None, "currency_unlabeled": True,
-            # Parse the label with the same number rules as the pipeline so
-            # "60.000"-style Indonesian prices are compared like for like.
-            "total": parse_amount(str(total)) if total else None,
-            "category": None, "items": items or None,
-        }
-        samples.append(Sample("cord", row["image"], truth))
-    return samples, None
+        return [Sample(name, image, truth) for image, truth in loader(limit, split)], None
+    except public_datasets.DatasetUnavailable as exc:
+        return [], f"{name.upper()} skipped: {exc}."
 
 
 def load_ocr_lines(folder: Path, limit: int) -> tuple[list[tuple[Path, str]], Optional[str]]:
@@ -354,8 +337,11 @@ def choose_recommendation(results: dict[str, dict[str, Any]], configurations: li
         if label == "sidecar":
             continue
         real = by_dataset.get("real", {}).get("overall", {})
+        public = by_dataset.get("sroie", {}).get("overall", {})
         if real.get("n", 0) >= MIN_REAL_FOR_DECISION:
             summary, source = real, f"{real['n']} real receipts"
+        elif public.get("n", 0) >= MIN_REAL_FOR_DECISION:
+            summary, source = public, f"{public['n']} real SROIE receipts (English)"
         else:
             summary = by_dataset.get("all", {}).get("overall", {})
             source = f"all {summary.get('n', 0)} receipts"
@@ -386,7 +372,12 @@ def choose_recommendation(results: dict[str, dict[str, Any]], configurations: li
         lines.append("- Cloud engines send the photo to Google and cost money after the free tier; keep an offline "
                      "engine as the fallback (the pipeline does this automatically in auto mode).")
     real_counts = [by_dataset.get("real", {}).get("overall", {}).get("n", 0) for by_dataset in results.values()]
-    if max(real_counts or [0]) < MIN_REAL_FOR_DECISION:
+    public_counts = [by_dataset.get("sroie", {}).get("overall", {}).get("n", 0) for by_dataset in results.values()]
+    if max(real_counts or [0]) < MIN_REAL_FOR_DECISION and max(public_counts or [0]) >= MIN_REAL_FOR_DECISION:
+        lines.append(f"- Ranked on public SROIE receipts (real photos, but English and Malaysian). Fewer than "
+                     f"{MIN_REAL_FOR_DECISION} Egyptian receipts are labelled, so confirm on Arabic ones too "
+                     "(samples/real/labels.csv).")
+    elif max(real_counts or [0]) < MIN_REAL_FOR_DECISION:
         lines.append(f"- Fewer than {MIN_REAL_FOR_DECISION} labelled real receipts, so this ranking leans on synthetic "
                      "receipts. Label 30+ real receipts (samples/real/labels.csv) before making a final choice.")
     return lines
@@ -483,13 +474,17 @@ def main() -> int:
     ensure_utf8()
     parser = argparse.ArgumentParser(description="Compare OCR engines and models on several datasets")
     parser.add_argument("--engines", nargs="*", default=None,
-                        help="Limit to these: tesseract tesseract_fast easyocr paddleocr paddleocr_server tesseract+easyocr tesseract+paddleocr paddleocr+tesseract google_vision gemini sidecar")
+                        help="Limit to these: paddleocr_combined tesseract tesseract_fast easyocr paddleocr paddleocr_general paddleocr_general+tesseract paddleocr_server tesseract+easyocr tesseract+paddleocr paddleocr+tesseract google_vision gemini sidecar")
     parser.add_argument("--gemini-models", nargs="*", default=None,
                         help="Gemini models to compare (default: the model in config.py)")
     parser.add_argument("--synthetic", type=int, default=18, help="Number of synthetic receipts (0 = none)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--real-dir", default=str(PROJECT_ROOT / "samples" / "real"))
     parser.add_argument("--labels", default=None, help="Labels CSV for --real-dir (default: <real-dir>/labels.csv)")
+    parser.add_argument("--sroie", type=int, default=0,
+                        help="Number of SROIE receipts (real English shop receipts with merchant/date/total; "
+                             "needs `pip install datasets` + internet the first time)")
+    parser.add_argument("--sroie-split", default="test", choices=["test", "train"])
     parser.add_argument("--cord", type=int, default=0, help="Number of CORD-v2 test receipts (needs `datasets` + internet)")
     parser.add_argument("--ocr-lines-dir", default=None, help="Folder of text-line images + labels (e.g. CORU OCR test)")
     parser.add_argument("--limit", type=int, default=200, help="Max line images for --ocr-lines-dir")
@@ -514,7 +509,14 @@ def main() -> int:
     samples += real
     notes.append(f"real: {len(real)} labelled photos from {args.real_dir}" if real else
                  f"real: no labelled photos found in {args.real_dir} (add labels.csv, see samples/real/README.md)")
-    cord, problem = load_cord(args.cord)
+    sroie, problem = load_public("sroie", args.sroie, args.sroie_split)
+    samples += sroie
+    if problem:
+        notes.append(problem)
+    elif sroie:
+        notes.append(f"sroie: {len(sroie)} SROIE {args.sroie_split} receipts (real scans from Malaysia, English; "
+                     "merchant, date and total are labelled, currency is not scored)")
+    cord, problem = load_public("cord", args.cord)
     samples += cord
     if problem:
         notes.append(problem)

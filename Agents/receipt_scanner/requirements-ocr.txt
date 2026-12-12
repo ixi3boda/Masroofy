@@ -23,5 +23,5 @@ paddleocr>=3.0
 # 4) Google cloud engines (Gemini, Cloud Vision) need NO extra package and are off
 #    unless an API key is set (see README). Not used in the final setup.
 
-# 5) Public dataset download for benchmark.py --cord (optional):
-# datasets>=2.18
+# 5) Public receipt datasets (SROIE, CORD) for benchmark.py --sroie / download_datasets.py (optional):
+#    pip install datasets

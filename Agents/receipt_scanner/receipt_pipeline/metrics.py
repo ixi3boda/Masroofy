@@ -7,6 +7,8 @@ into accuracy, correction-rate, review-flag, item and timing statistics.
 
 from __future__ import annotations
 
+import re
+
 import statistics
 from collections import Counter
 from difflib import SequenceMatcher
@@ -28,9 +30,36 @@ def text_similarity(a: Optional[str], b: Optional[str]) -> float:
     return SequenceMatcher(None, normalize_for_matching(a), normalize_for_matching(b)).ratio()
 
 
+# Legal forms and registration numbers are not part of the name a user sees:
+# "POPULAR BOOK" is the right answer for "POPULAR BOOK CO. (M) SDN BHD".
+_LEGAL_SUFFIX_RE = re.compile(
+    r"\b(?:sdn\.?\s*bhd|s/b|bhd|co\.?|company|corporation|corp|ltd|llc|inc|plc|gmbh|\(m\)|"
+    r"ش\.?\s*م\.?\s*م|شركة)\.?|\(?\b\d{3,}[- ]?[a-z]\b\)?",
+    re.IGNORECASE,
+)
+
+
+def _without_legal_suffix(name: str) -> str:
+    stripped = _LEGAL_SUFFIX_RE.sub(" ", name or "")
+    stripped = re.sub(r"[^\w&']+", " ", stripped).strip()
+    return stripped or (name or "")
+
+
 def merchant_correct(predicted: Optional[str], truth_names: Sequence[str]) -> bool:
-    """Correct if similar (>= 0.80) to the true merchant or any of its printed names."""
-    return any(text_similarity(predicted, name) >= MERCHANT_SIMILARITY for name in truth_names if name)
+    """Correct if similar (>= 0.80) to the true merchant or any of its printed names.
+
+    Both are compared with and without legal forms ("SDN BHD", "Co.", "ش.م.م").
+    """
+    if not predicted:
+        return False
+    for name in truth_names:
+        if not name:
+            continue
+        if text_similarity(predicted, name) >= MERCHANT_SIMILARITY:
+            return True
+        if text_similarity(_without_legal_suffix(predicted), _without_legal_suffix(name)) >= MERCHANT_SIMILARITY:
+            return True
+    return False
 
 
 def amount_correct(predicted: Optional[float], truth: Optional[float]) -> bool:

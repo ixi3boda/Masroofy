@@ -127,3 +127,32 @@ def test_paddle_gpu_is_decided_by_paddle_not_torch(monkeypatch):
     monkeypatch.setitem(sys.modules, "paddle", gpu_build)
     assert paddle_engine.resolve_paddle_gpu("auto") is True
     assert paddle_engine.resolve_paddle_gpu("false") is False
+
+
+def test_arabic_recognition_model_is_named_explicitly(monkeypatch):
+    """With a named detection model, PaddleOCR 3.x ignores lang="ar"; the Arabic model must be named."""
+    created = []
+
+    class FakePaddleOCR:
+        def __init__(self, **kwargs):
+            created.append(kwargs)
+
+        def predict(self, image):
+            return []
+
+    monkeypatch.setitem(sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCR=FakePaddleOCR, __version__="3.x-test"))
+    monkeypatch.setitem(sys.modules, "paddle", types.SimpleNamespace(__version__="3.2.0"))
+    monkeypatch.setattr(paddle_engine, "_MODEL_CACHE", {})
+    engine = paddle_engine.PaddleOCREngine(PipelineConfig(use_gpu="false"))
+    ready, reason = engine.prepare()
+    assert ready and "arabic_PP-OCRv5_mobile_rec" in reason
+    first = created[0]
+    assert first["text_recognition_model_name"] == "arabic_PP-OCRv5_mobile_rec"
+    assert first["text_detection_model_name"] == "PP-OCRv5_mobile_det"
+    assert "lang" not in first  # it would be ignored anyway; never rely on it with model names
+
+    created.clear()
+    monkeypatch.setattr(paddle_engine, "_MODEL_CACHE", {})
+    general = paddle_engine.PaddleOCREngine(PipelineConfig(use_gpu="false", paddle_rec_model="general"))
+    assert general.prepare()[0]
+    assert "text_recognition_model_name" not in created[0]

@@ -43,6 +43,8 @@ TAX_KEYWORDS: list[str] = [
     # OCR of right-to-left lines often outputs the percent sign first ("%14").
     "14%", "%14",
     "Total VAT", "Total Tax", "VAT Amount", "إجمالي الضريبة", "قيمة الضريبة",
+    # GST/SST (Gulf, Malaysia...): "Total GST 1.22" is the tax, not the total.
+    "GST", "SST", "Total GST", "Total SST", "GST Amount", "Tax Amount",
 ]
 
 SERVICE_KEYWORDS: list[str] = [
@@ -159,6 +161,16 @@ _KIND_PRIORITY = list(KEYWORD_GROUPS.keys())
 
 AMOUNT_KINDS = {KIND_TOTAL, KIND_SUBTOTAL, KIND_TAX, KIND_SERVICE, KIND_DISCOUNT, KIND_FEE}
 
+_TAX_WORD = r"(?:gst|vat|tax|sst|v\.a\.t|ضريبه|ضريبة|الضريبه|الضريبة|ض\.?ق\.?م)"
+_EXCLUDING_TAX_RE = re.compile(
+    r"(?<![a-z])(?:excl|excl\.|exclusive|excluding|exc|before|w/o|without|ex)(?![a-z])[^0-9]{0,12}" + _TAX_WORD
+    + r"|قبل\s*" + _TAX_WORD + r"|بدون\s*" + _TAX_WORD
+)
+_INCLUDING_TAX_RE = re.compile(
+    r"(?<![a-z])(?:incl|incl\.|inclusive|including|inc|with)(?![a-z])[^0-9]{0,12}" + _TAX_WORD
+    + r"|(?:شامل|شاملة|بعد)\s*(?:ال)?" + _TAX_WORD
+)
+
 # "2 x konafa creamy Promotion 80.00": a line that starts with a quantity is
 # an item line, even if it contains a word like "Promotion" or "Service".
 _ITEM_LINE_START_RE = re.compile(r"^\s*\d+(?:[.,]\d+)?\s*[x×*]\s*[^\d\s]", re.IGNORECASE)
@@ -246,6 +258,13 @@ def classify_line(text: str, already_normalized: bool = False) -> LineClass:
             all_kinds.add(kind)
             if len(keyword) > best_length:
                 best_kind, best_keyword, best_length = kind, keyword, len(keyword)
+    # "Total ... (Excluding GST)" is the amount BEFORE tax; "Total ... Incl. VAT"
+    # is the amount paid. These words decide, whatever keyword was longest.
+    if all_kinds & {KIND_TOTAL, KIND_SUBTOTAL, KIND_TAX}:
+        if _EXCLUDING_TAX_RE.search(line):
+            return LineClass(kind=KIND_SUBTOTAL, keyword="excluding_tax", all_kinds=all_kinds | {KIND_SUBTOTAL})
+        if _INCLUDING_TAX_RE.search(line) and KIND_TOTAL in all_kinds:
+            return LineClass(kind=KIND_TOTAL, keyword="including_tax", all_kinds=all_kinds)
     if best_kind is None and removed_count_phrase:
         return LineClass(kind=KIND_ITEM_COUNT, keyword="item_count", all_kinds={KIND_ITEM_COUNT})
     return LineClass(kind=best_kind, keyword=best_keyword, all_kinds=all_kinds)

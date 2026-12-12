@@ -135,7 +135,7 @@ Real output for `samples/real/konafa_w_basbosa_app_2026-11-22.jpg` (OCR lines sh
   "timings_ms": {"load": 34, "preprocess": 185, "ocr": 531, "parse": 199, "categorize": 21, "consistency": 0, "duplicates": 0, "total": 1234},
   "warnings": [],
   "errors": [],
-  "pipeline_version": "1.1.0"
+  "pipeline_version": "1.4.0"
 }
 ```
 
@@ -186,6 +186,8 @@ Every option in `receipt_pipeline/config.py` can be set as `RECEIPT_<NAME>`:
 | `RECEIPT_SECOND_OPINION_ENGINE` | `auto` | PaddleOCR is checked by Tesseract; `none` = faster, less accurate |
 | `RECEIPT_PADDLE_ENABLE_MKLDNN` | `auto` | oneDNN speed-up; auto-off on paddlepaddle 3.3 (crash bug) |
 | `RECEIPT_PADDLE_CPU_THREADS` | `0` | 0 = all cores (max 8) |
+| `RECEIPT_PADDLE_GENERAL_FALLBACK` | `1` | let PaddleOCR's general model fill fields still missing after the Arabic model and Tesseract |
+| `RECEIPT_PADDLE_REC_MODEL` | `arabic_PP-OCRv5_mobile_rec` | recognition model; `general` = PaddleOCR's English/Chinese model (cannot read Arabic) |
 | `RECEIPT_PADDLE_DET_MODEL` | `PP-OCRv5_mobile_det` | `PP-OCRv5_server_det` = slower, sometimes more accurate |
 | `RECEIPT_USE_GPU` | `auto` | PaddleOCR uses the GPU when `paddlepaddle-gpu` is installed and sees one (README "Run on a GPU") |
 | `RECEIPT_DUPLICATE_DB_PATH` | `outputs/history.sqlite` | where scans and confirmed transactions are stored |
