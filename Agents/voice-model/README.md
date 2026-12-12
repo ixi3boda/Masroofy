@@ -40,6 +40,7 @@ The last command prints amount 250, EGP, category groceries, date 2026-11-19.
 | 6 | `python eval/evaluate.py` | `results/<time>/report.md` |
 | 7 | `python eval/recognizer_style.py` then `python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl` (the files are generated, not kept in git) | the datasets rewritten as the phone's speech recognizer writes them (Arabic letters for brands, ١٥٠ digits), to check the rules on that style |
 | 8 | `python eval/evaluate_multi.py` | several expenses per sentence |
+| 8b | `python eval/evaluate_types.py` | income or expense (and kind) per phrase, including income and expense in one recording |
 | 9 | `python eval/confirmed_report.py` | **real usage**: accuracy / F1 / correction rate on transactions users confirmed (draft vs final) |
 | 10 | `uvicorn voice_expense.api:app --reload` → http://127.0.0.1:8000/docs | REST API with Swagger |
 

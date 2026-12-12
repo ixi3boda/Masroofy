@@ -65,6 +65,14 @@ python eval/evaluate.py --dataset eval/dataset/recognizer_style/phrases.jsonl
 python eval/evaluate_multi.py --dataset eval/dataset/recognizer_style/multi_expense.jsonl
 ```
 
+## Step 6b — income or expense, phrase by phrase
+50 sentences (24 income, 16 expense of every kind, 10 with an income and an expense in one recording):
+```bash
+python eval/evaluate_types.py
+```
+It scores the number of phrases, and the type, kind and amount of each. The sentences were written together
+with the word list, so 100% there is an upper bound, not real-world accuracy.
+
 ## Step 7 — accuracy on what users confirmed (real usage)
 Every Confirm (CLI `interactive`, or `POST /v1/expenses/confirm`) stores the original draft AND the
 final values. This script treats the confirmed values as the correct answer:

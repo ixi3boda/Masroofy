@@ -34,6 +34,8 @@ def _make_draft(text: str, out: ExtractionOutcome, now: datetime, warnings: list
     f = out.fields
     return ExpenseDraft(
         transaction_type=f["transaction_type"],
+        transaction_kind=out.debug.get("transaction_kind", "purchase"),
+        type_words=list(out.debug.get("type_words", [])),
         amount=f["amount"],
         currency=f["currency"],
         merchant=f["merchant"],

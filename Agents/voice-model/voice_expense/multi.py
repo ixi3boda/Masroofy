@@ -5,7 +5,8 @@
 
 HOW (rules only, offline, ~1 ms per piece):
 1. Candidate cut points are connector words ("و", "and", "وبعدين", "then", "كمان", ...),
-   a paying verb ("دفعت", "اشتريت", also with "و" glued on: "ودفعت") and punctuation between tokens.
+   a verb that says money moved ("دفعت", "اشتريت", "اداني", "سلفت", ...: see type_words.py; also with "و"
+   glued on: "ودفعت"; a subject just before it moves the cut: "وماما ادتني") and punctuation between tokens.
 2. A connector between two parts of one number is not a cut point:
    "ألف و خمسمية", "100 جنيه و نص", "two hundred and fifty".
 3. Each piece must have its OWN money amount; a piece without one (e.g. "اشتريت عيش"
@@ -39,6 +40,17 @@ _VERBS = PAY_VERBS | INCOME_VERBS
 def _verb_with_glued_and(fold: str) -> bool:
     """"ودفعت", "واشتريت": "and" written together with a paying verb."""
     return fold.startswith("و") and fold[1:] in _VERBS
+_PRONOUNS = {"انا", "وانا", "احنا", "واحنا", "هو", "وهو", "هي", "وهي", "هما", "وهما"}
+
+
+def _is_subject(tok: Token) -> bool:
+    """A word before a verb that belongs to it: a pronoun, or a noun with "و" glued on ("وماما", "وصاحبي")."""
+    if tok.fold in _PRONOUNS:
+        return True
+    return (tok.is_arabic and len(tok.fold) >= 4 and tok.fold.startswith("و") and not is_number_word(tok.fold)
+            and tok.fold not in CONNECTORS and tok.fold[1:] not in _VERBS)
+
+
 # A small count right before an item is a quantity ("2 قهوة", "3 shirts"), unless a preposition follows.
 _QUANTITY_MAX = 10
 _AFTER_AMOUNT_OK = {"على", "علي", "في", "ف", "من", "عند", "لل", "ل", "for", "on", "at", "in", "to", "from",
@@ -60,7 +72,11 @@ def _cut_points(normalized: str, tokens: list[Token]) -> list[int]:
             continue
         # A new paying verb starts a new expense: "... من Carrefour ودفعت Uber 50", "... دفعت 50 لأوبر".
         if t.fold in _VERBS or _verb_with_glued_and(t.fold):
-            cuts.append(i)
+            # The subject said before the verb starts the new phrase: "... وصاحبي رجعلي 100", "... وانا سلفته".
+            if i >= 2 and _is_subject(tokens[i - 1]) and (not cuts or cuts[-1] != i - 1):
+                cuts.append(i - 1)
+            else:
+                cuts.append(i)
             continue
         # "...بألف جنيه وجزمة من باتا بسبعمية": "و" glued to a noun right after "amount + currency" starts the
         # next item. Number words are excluded ("جنيه ونص" is one amount); a piece without its own amount is
@@ -87,8 +103,8 @@ def _strip_connector(piece: str) -> str:
         if len(toks) >= 2 and toks[-1].fold in CONNECTORS:  # "... for coffee then" -> "... for coffee"
             piece = piece[:toks[-1].start].strip(" ,،.;؛!?\n")
             continue
-        if toks and _verb_with_glued_and(toks[0].fold):
-            return piece[toks[0].start + 1:]  # "ودفعت Uber 50" -> "دفعت Uber 50"
+        if toks and (_verb_with_glued_and(toks[0].fold) or (_is_subject(toks[0]) and toks[0].fold.startswith("و"))):
+            return piece[toks[0].start + 1:]  # "ودفعت Uber 50" -> "دفعت Uber 50", "وماما ادتني 200" -> "ماما ادتني 200"
         if len(toks) < 2 or toks[0].fold not in CONNECTORS:
             return piece
         piece = piece[toks[0].end:].strip(" ,،.;؛!?\n")

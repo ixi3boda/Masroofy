@@ -7,7 +7,7 @@ WHY rules first:
 
 Order of work (each step marks the tokens it used so later steps ignore them):
     currency -> payment method -> date/time -> merchant (gazetteer)
-    -> amount -> merchant (pattern) -> category -> transaction type -> note
+    -> amount -> merchant (pattern) -> category -> transaction type and kind (type_words.py) -> note
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from .currency import detect_currency
 from .dates import MONTHS, TIME_OF_DAY, TODAY_WORDS, WEEKDAYS, YESTERDAY_WORDS, parse_datetime
 from .merchants import STOPWORDS, get_gazetteer
 from .normalize import Token, detect_language, fold_phrase, normalize_text, prefix_variants, tokenize
+from . import type_words as tw
 from .numbers import INCOME_VERBS, PAY_VERBS, find_numbers, is_number_word, select_amount
 
 # --- payment method vocabulary (folded) -------------------------------------
@@ -46,14 +47,6 @@ _PAY_CONTEXT_BEFORE = {"by", "with", "via", "using", "on", "from", "through", "m
                        "b", "bel", "bl", "paid", "دفعت", "حاسبت", "el"}
 _NOT_PAYMENT_AFTER = {"شحن", "الشحن", "الكهربا", "كهربا", "recharge", "top", "gift", "هديه"}
 _NOT_PAYMENT_BEFORE = {"gift", "recharge", "scratch", "شحن", "هديه", "اشتريت", "bought", "new", "جديده"}
-
-# Income: strong verbs vs salary-like nouns (a pay verb + salary = paying someone's salary).
-_INCOME_STRONG = {"قبضت", "اتحولي", "حولولي", "اتحولتلي", "استلمت", "كسبت", "received", "earned",
-                  "2abadt", "et7awelly", "estalamt", "receive"}
-_INCOME_PHRASES = [("got", "paid"), ("جالي", "تحويل"), ("وصلني", "تحويل"), ("وصلني", "المرتب"),
-                   ("نزل", "المرتب"), ("نزلي", "المرتب")]
-_INCOME_NOUNS = {"مرتب", "المرتب", "مرتبي", "راتب", "salary", "paycheck", "bonus", "بونص", "مكافاه",
-                 "income", "freelance", "commission", "عموله", "mortab", "rateb"}
 
 _PAYMENT_INDEX: dict[tuple[str, ...], tuple[str, bool]] = {}
 
@@ -117,21 +110,117 @@ def detect_payment(tokens: list[Token], skip: set[int]) -> tuple[str, float, set
     return "unknown", 0.6, set()
 
 
-def detect_transaction_type(tokens: list[Token]) -> tuple[str, float, set[int]]:
+@dataclass
+class TypeResult:
+    """Income or expense for one phrase, the finer kind, and the words that decided it."""
+
+    tx_type: str
+    kind: str
+    confidence: float
+    consumed: set[int] = field(default_factory=set)
+    words: list[str] = field(default_factory=list)
+    conflict: bool = False
+
+
+_MONEY_WORDS = {"فلوس", "الفلوس", "مصروف", "مصروفي", "money", "cash", "flos"}
+_FROM_WORDS = {"من", "from", "men"}
+
+
+def _verb_cue(folds: list[str], i: int) -> Optional[tuple[int, str, str, float]]:
+    """(length, type, kind, confidence) of the type verb starting at token i, if any. "و"/"ف" may be glued on."""
+    n = len(folds)
+    for length in range(min(tw.MAX_CUE_LEN, n - i), 0, -1):
+        rest = tuple(folds[i + 1 : i + length])
+        for prefix, first in prefix_variants(folds[i]):
+            if prefix not in ("", "و", "ف"):
+                continue
+            entry = tw.VERB_INDEX.get((first,) + rest)
+            if entry is not None:
+                return (length, *entry)
+    return None
+
+
+def _bare(fold: str) -> str:
+    """The word without a glued "و"/"ف" ("واشتريت" -> "اشتريت")."""
+    for prefix, rest in prefix_variants(fold):
+        if prefix in ("و", "ف"):
+            return rest
+    return fold
+
+
+def _special_cue(folds: list[str], tokens: list[Token], i: int,
+                 merchant_method: Optional[str]) -> Optional[tuple[int, str, str, float]]:
+    """Words whose direction depends on what follows: "بعت" (sold / sent), "خدت" (took), "got"."""
+    f = _bare(folds[i])
+    nxt = folds[i + 1 : i + 4]
+    rest = folds[i + 1 :]
+    if f == tw.AMBIGUOUS_SOLD_SENT:
+        # "بعت فلوس لأخويا" / "بعت لماما 500" = sent; "بعت العربية ب 50 الف" = sold.
+        if any(w in _MONEY_WORDS or (w.startswith("ل") and not w.startswith("لا")) for w in nxt):
+            return (1, "expense", "transfer_out", 0.8)
+        return (1, "income", "sale", 0.8)
+    near_money = any(t.is_number or is_number_word(t.fold) or t.fold in _MONEY_WORDS for t in tokens[i + 1 : i + 3])
+    if f in tw.TOOK and near_money and any(w in _FROM_WORDS for w in rest):
+        return (1, "income", "other_income", 0.75)  # "خدت 500 من ابويا"; not "خدت تاكسي ب 50"
+    if f == "got" and near_money and "from" in rest and merchant_method in (None, "pattern"):
+        return (1, "income", "other_income", 0.8)  # "got 3000 pounds from freelancing"; not "got coffee from Starbucks"
+    return None
+
+
+def detect_transaction_type(tokens: list[Token], merchant_method: Optional[str] = None) -> TypeResult:
+    """Income or expense, from the words that say where the money went (see type_words.py).
+
+    The FIRST verb decides ("اشتريت جزمة بالفلوس اللي ابويا اداني" is an expense); verbs inside a relative
+    clause ("اللي", "that") are ignored. A verb of the other direction later in the same phrase lowers the
+    confidence so the type is flagged for review. With no verb, nouns decide ("المرتب 12000" is income).
+    """
     folds = [t.fold for t in tokens]
-    for i in range(len(folds)):
-        for seq in _INCOME_PHRASES:
-            if tuple(folds[i : i + len(seq)]) == seq:
-                return "income", 0.9, set(range(i, i + len(seq)))
-    for i, f in enumerate(folds):
-        if f in _INCOME_STRONG:
-            return "income", 0.9, {i}
-    has_pay = any(f in PAY_VERBS for f in folds)
-    for f in folds:
-        variants = {v for _, v in prefix_variants(f)}
-        if variants & _INCOME_NOUNS and not has_pay:
-            return "income", 0.75, set()
-    return "expense", 0.9 if has_pay else 0.8, set()
+    hits: list[tuple[int, int, str, str, float]] = []
+    in_relative = False
+    i = 0
+    while i < len(folds):
+        if _bare(folds[i]) in tw.RELATIVE_WORDS:
+            in_relative = True
+            i += 1
+            continue
+        cue = _verb_cue(folds, i) or _special_cue(folds, tokens, i, merchant_method)
+        if cue is None and _bare(folds[i]) in PAY_VERBS:
+            cue = (1, "expense", "purchase", 0.9)
+        if cue is not None:
+            if not in_relative:
+                hits.append((i, *cue))
+            i += cue[0]
+            continue
+        i += 1
+
+    words_in = {v for f in folds for _, v in prefix_variants(f)}
+    if hits:
+        start, length, tx_type, kind, conf = hits[0]
+        consumed = set(range(start, start + length))
+        if kind == "received":
+            if words_in & tw.BILL_WORDS:
+                tx_type, kind, conf = "expense", "purchase", 0.7  # "جالي فاتورة الكهربا 500"
+            else:
+                noun_kinds = [tw.NOUN_INDEX.get((w,)) for w in folds]
+                kind = ("salary" if "salary" in noun_kinds
+                        else "transfer_in" if words_in & tw.TRANSFER_WORDS else "other_income")
+        if kind == "debt_back" and merchant_method not in (None, "pattern"):
+            kind = "refund"  # "رجعولي 350 من امازون": a shop gives money back
+        if kind == "purchase" and words_in & tw.SAVING_PLACES:
+            kind, conf = "saving", 0.7  # "حطيت 1000 في الحصالة"
+        conflict = any(h[2] != tx_type for h in hits[1:])
+        if conflict:
+            conf = min(conf, 0.55)
+        return TypeResult(tx_type, kind, conf, consumed, [tokens[k].text for k in sorted(consumed)], conflict)
+
+    if words_in & tw.SAVING_PLACES:
+        return TypeResult("expense", "saving", 0.7)
+    for k, f in enumerate(folds):
+        for _, v in prefix_variants(f):
+            kind = tw.NOUN_INDEX.get((v,))
+            if kind is not None:
+                return TypeResult("income", kind, 0.75, set(), [tokens[k].text])
+    return TypeResult("expense", "purchase", 0.8)
 
 
 def _date_word_folds() -> set[str]:
@@ -208,10 +297,19 @@ def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
                    merchant_confidence=merchant_match.confidence if merchant_match else 0.0,
                    model_guess=(lambda: guess_category(text)) if use_category_model else None)
     # 8. transaction type
-    tx_type, tx_conf, tx_idx = detect_transaction_type(tokens)
+    tx = detect_transaction_type(tokens, merchant_match.method if merchant_match else None)
+    tx_type, tx_conf, tx_idx = tx.tx_type, tx.confidence, tx.consumed
     category, cat_conf = cat.category, cat.confidence
     if tx_type == "income":
         category, cat_conf = "income", 0.9
+    elif tx.kind == "gift_out" and (category == "other" or cat.source == "model"):
+        category, cat_conf = "gifts_donations", 0.75  # "اديت البواب 50"
+    elif tx.kind in ("transfer_out", "loan_out", "debt_repay", "saving") and cat.source == "model":
+        category, cat_conf = "other", 0.7  # money to a person, not a shop: the model's guess means nothing here
+    if tx.conflict:
+        warnings.append("This phrase has words for both money in and money out. Check income or expense.")
+    if tx.kind in tw.KIND_WARNINGS:
+        warnings.append(tw.KIND_WARNINGS[tx.kind])
 
     # 9. note: leftover descriptive words
     all_used = used | amount_idx | merchant_idx | tx_idx | {k for sp in spans for k in range(sp.start, sp.end)}
@@ -275,7 +373,7 @@ def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
         review.append("date")
     if dt.time and dt.time_review:
         review.append("time")
-    if tx_conf < review_threshold:
+    if tx_conf < review_threshold or tx.kind == "saving":
         review.append("transaction_type")
     for note_msg in dt.notes:
         warnings.append(f"Date: {note_msg}")
@@ -286,6 +384,8 @@ def extract_rules(text: str, now: datetime, default_currency: str = "EGP",
         "merchant_method": merchant_match.method if merchant_match else None,
         "category_source": cat.source,
         "date_source": dt.date_source,
+        "transaction_kind": tx.kind,
+        "type_words": tx.words,
         "tokens": [t.text for t in tokens],
     })
     return RuleExtraction(

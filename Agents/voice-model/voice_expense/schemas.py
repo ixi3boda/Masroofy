@@ -69,6 +69,8 @@ class ExpenseDraft(BaseModel):
             "examples": [
                 {
                     "transaction_type": "expense",
+                    "transaction_kind": "purchase",
+                    "type_words": ["دفعت"],
                     "amount": 150.0,
                     "currency": "EGP",
                     "merchant": "Uber",
@@ -92,6 +94,12 @@ class ExpenseDraft(BaseModel):
     )
 
     transaction_type: TransactionType = "expense"
+    # Why the money moved (extra detail; the app stores only transaction_type). Income: salary, gift_in,
+    # transfer_in, refund, sale, loan_in, debt_back, other_income. Expense: purchase, gift_out, transfer_out,
+    # loan_out, debt_repay, saving. See voice_expense/type_words.py.
+    transaction_kind: str = "purchase"
+    # The words that decided the type, e.g. ["اداني"] or ["gave me"]. Empty when nothing said it (default expense).
+    type_words: list[str] = Field(default_factory=list)
     amount: Optional[Decimal] = None
     currency: str = "EGP"
     merchant: Optional[str] = None

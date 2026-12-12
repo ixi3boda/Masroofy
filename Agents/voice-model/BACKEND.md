@@ -133,7 +133,7 @@ are absent.
 
 | backend field | from this service's draft | what the backend does |
 |---|---|---|
-| `type` | `transaction_type` | `EXPENSE` or `INCOME` (also `INCOME` when the category is `income`) |
+| `type` | `transaction_type` | `EXPENSE` or `INCOME` (also `INCOME` when the category is `income`). The model also returns `transaction_kind` (gift_in, loan_out, refund, ...) and `type_words`; the backend ignores them today |
 | `amount` | `amount` | string with two decimals; dropped (→ `needsReview` has `amount`) when missing, not positive or too large |
 | `currency` | `currency` | upper-case 3-letter code, else dropped |
 | `merchant` | `merchant` | trimmed, at most 120 characters (the transaction title limit) |

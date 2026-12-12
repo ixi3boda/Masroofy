@@ -42,6 +42,8 @@ Response 200 (`ExpenseDraft`):
 ```json
 {
   "transaction_type": "expense",
+  "transaction_kind": "purchase",
+  "type_words": ["صرفت"],
   "amount": 250.0,
   "currency": "EGP",
   "merchant": null,
@@ -65,6 +67,15 @@ Response 200 (`ExpenseDraft`):
   "field_sources": {"amount": "rules", "category": "rules", "...": "rules"}
 }
 ```
+
+`transaction_kind` says why the money moved; the app stores only `transaction_type`.
+Income: `salary`, `gift_in` ("اداني"), `transfer_in` ("بعتلي", "حولولي"), `refund`, `sale` ("بعت العربية"),
+`loan_in` ("اتسلفت"), `debt_back` ("رجعلي"), `other_income`. Expense: `purchase`, `gift_out` ("اديت"),
+`transfer_out` ("بعتله", "حولت"), `loan_out` ("سلفت"), `debt_repay` ("سددت", "رجعتله"), `saving` (always in
+`needs_review`). `type_words` are the words that decided it (empty when nothing said it: expense by default).
+A recording with several phrases ("ابويا اداني 500 واشتريت جزمة ب 300") gives one item per phrase, each with
+its own type.
+
 How the app should use it:
 - Show every field in an editable form; **highlight the names in `needs_review`**.
 - Show `transcript` so the user can see what was heard.

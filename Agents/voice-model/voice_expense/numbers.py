@@ -18,6 +18,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Iterable, Optional
 
 from .normalize import Token, fold
+from .type_words import EXPENSE_VERB_FOLDS, INCOME_VERB_FOLDS
 
 D = Decimal
 
@@ -132,6 +133,9 @@ INCOME_VERBS = {
     "قبضت", "قبض", "استلمت", "اتحولي", "اتحولتلي", "حولولي", "جالي", "جاتلي", "وصلني", "وصلتني", "كسبت",
     "received", "got", "earned", "receive", "2abadt", "estalamt", "et7awelly",
 }
+# Verbs that say who the money went to ("اداني" gave me, "سلفت" I lent, ...): see type_words.py.
+PAY_VERBS |= EXPENSE_VERB_FOLDS
+INCOME_VERBS |= INCOME_VERB_FOLDS
 AMOUNT_PREPOSITIONS = {"ب", "بمبلغ", "بسعر", "بقيمه", "مبلغ", "قيمه", "سعر", "for", "of", "b", "bi", "be", "worth", "totalling", "totaling", "amount"}
 
 _ALLOWED_NUMBER_PREFIXES = ("و", "ب", "وب")
