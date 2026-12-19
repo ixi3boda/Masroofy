@@ -1,3 +1,6 @@
+import Constants from 'expo-constants';
+import { followDevHost } from '@/utils/apiUrl';
+
 /**
  * The only place that reads `process.env`. Expo inlines `EXPO_PUBLIC_*` values
  * at bundle time, so each one is read by its literal name and changes need
@@ -128,8 +131,17 @@ export const getDataSource = (service: ServiceName): DataSource => SOURCES[servi
 /** True when `service` runs on its mock (screens use this only for mock-only QA hints). */
 export const isMockSource = (service: ServiceName): boolean => SOURCES[service] === 'mock';
 
-/** Backend base URL, without a trailing slash, e.g. `http://localhost:8080/api/v1`. */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL?.trim() || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
+const CONFIGURED_API_URL = (process.env.EXPO_PUBLIC_API_URL?.trim() || 'http://localhost:8080/api/v1').replace(/\/+$/, '');
+
+/**
+ * Backend base URL, without a trailing slash, e.g. `http://192.168.1.40:8080/api/v1`. In development a Wi-Fi IP
+ * in `EXPO_PUBLIC_API_URL` follows the PC's current one, read from where Metro served the app (`followDevHost`).
+ */
+export const API_URL = __DEV__ ? followDevHost(CONFIGURED_API_URL, Constants.expoConfig?.hostUri) : CONFIGURED_API_URL;
+
+if (__DEV__ && API_URL !== CONFIGURED_API_URL) {
+  console.info(`[config] The PC's IP changed: using ${API_URL} instead of ${CONFIGURED_API_URL}.`);
+}
 
 /** Request timeout in milliseconds. */
 export const API_TIMEOUT_MS = Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS) || 15000;
