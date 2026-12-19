@@ -23,6 +23,7 @@ import { useAutomaticGoBack, useGoBack } from '@/hooks/useBackNavigation';
 import { useDeleteTransaction } from '@/hooks/useDeleteTransaction';
 import { useTransaction } from '@/hooks/useTransaction';
 import { ROUTES } from '@/navigation/routes';
+import { openFeature } from '@/navigation/featureGate';
 import { router } from '@/navigation/router';
 import { strings } from '@/strings';
 import { TrackingAccount } from '@/types/sms';
@@ -71,9 +72,15 @@ const Details: React.FC<DetailsProps> = ({ transaction, accounts, goBack }) => {
         <>
           <Button
             title={copy.edit}
-            onPress={() => router.push({ pathname: ROUTES.transactions.edit, params: { id } })}
+            onPress={() =>
+              openFeature('editTransaction', () => router.push({ pathname: ROUTES.transactions.edit, params: { id } }))
+            }
           />
-          <Button title={copy.delete} variant="dangerLink" onPress={deletion.ask} />
+          <Button
+            title={copy.delete}
+            variant="dangerLink"
+            onPress={() => openFeature('deleteTransaction', deletion.ask)}
+          />
           <Button title={copy.backHome} variant="outline" onPress={goHome} />
         </>
       }

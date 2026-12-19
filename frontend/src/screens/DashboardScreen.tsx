@@ -19,6 +19,7 @@ import ScreenLayout from '@components/templates/ScreenLayout';
 import { CATEGORY_ICONS } from '@/constants/categories';
 import { useSmsMessages } from '@/hooks/useSmsMessages';
 import { ROUTES } from '@/navigation/routes';
+import { featureHandler } from '@/navigation/featureGate';
 import { router } from '@/navigation/router';
 import { tabNavigator } from '@/navigation/tabs';
 import { authService } from '@/services/authService';
@@ -35,20 +36,43 @@ const openAdd = () => router.push(ROUTES.transactions.add);
 const openTransactions = () => router.push(ROUTES.transactions.list);
 const openSms = () => router.push(ROUTES.sms.messages);
 const openVoice = () => router.push(ROUTES.voice.entry);
-const openReceiptScan = () => router.push(ROUTES.receipts.scan);
+const openReceiptScan = featureHandler('receipts', () => router.push(ROUTES.receipts.scan));
 const openDetails = (id: string) => router.push({ pathname: ROUTES.transactions.details, params: { id } });
 
 const MORE_ACTIONS: ActionChipProps[] = [
-  { label: copy.moreActions.savings, icon: 'piggy-bank', variant: 'brand', onPress: () => router.push(ROUTES.savings.goals) },
-  { label: copy.moreActions.reminders, icon: 'bell' },
-  { label: copy.moreActions.insights, icon: 'chart-column', onPress: () => router.push(ROUTES.insights.overview) },
-  { label: copy.moreActions.budgets, icon: 'wallet', onPress: () => router.push(ROUTES.budgets.overview) },
-  { label: copy.moreActions.markets, icon: 'trending-up', onPress: () => router.push(ROUTES.markets.overview) },
-  { label: copy.moreActions.accounts, icon: 'landmark' },
-  { label: copy.moreActions.salarySetup, icon: 'salary', onPress: () => router.push(ROUTES.salary.setup) },
+  {
+    label: copy.moreActions.savings,
+    icon: 'piggy-bank',
+    variant: 'brand',
+    onPress: featureHandler('savings', () => router.push(ROUTES.savings.goals)),
+  },
+  { label: copy.moreActions.reminders, icon: 'bell', onPress: featureHandler('reminders') },
+  {
+    label: copy.moreActions.insights,
+    icon: 'chart-column',
+    onPress: featureHandler('insights', () => router.push(ROUTES.insights.overview)),
+  },
+  {
+    label: copy.moreActions.budgets,
+    icon: 'wallet',
+    onPress: featureHandler('budgets', () => router.push(ROUTES.budgets.overview)),
+  },
+  {
+    label: copy.moreActions.markets,
+    icon: 'trending-up',
+    onPress: featureHandler('markets', () => router.push(ROUTES.markets.overview)),
+  },
+  { label: copy.moreActions.accounts, icon: 'landmark', onPress: featureHandler('accounts') },
+  {
+    label: copy.moreActions.salarySetup,
+    icon: 'salary',
+    onPress: featureHandler('salary', () => router.push(ROUTES.salary.setup)),
+  },
 ];
 
-const profileButton = <IconButton name="user" accessibilityLabel={strings.common.a11y.profile} />;
+const profileButton = (
+  <IconButton name="user" accessibilityLabel={strings.common.a11y.profile} onPress={featureHandler('profile')} />
+);
 const bottomBar = <BottomTabBar activeTab="home" onTabPress={tabNavigator('home')} onAddPress={openAdd} />;
 
 /** The SMS tile shows a dot while bank messages are waiting for review. */

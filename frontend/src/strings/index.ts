@@ -1,5 +1,6 @@
 import { authStrings } from './auth';
 import { categoryStrings } from './categories';
+import { comingSoonStrings } from './comingSoon';
 import { commonStrings } from './common';
 import { dashboardStrings } from './dashboard';
 import { errorStrings } from './errors';
@@ -30,5 +31,6 @@ export const strings = {
   receipts: receiptStrings,
   insights: insightsStrings,
   markets: marketsStrings,
+  comingSoon: comingSoonStrings,
   errors: errorStrings,
 };

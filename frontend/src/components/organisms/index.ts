@@ -10,6 +10,8 @@ export { default as BudgetProgressCard } from './BudgetProgressCard';
 export type { BudgetProgressCardProps } from './BudgetProgressCard';
 export { default as CapturePanel } from './CapturePanel';
 export type { CaptureControls, CapturePanelProps } from './CapturePanel';
+export { default as ComingSoonSheet } from './ComingSoonSheet';
+export type { ComingSoonSheetProps } from './ComingSoonSheet';
 export { default as ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 export { default as DatePickerField } from './DatePickerField';
