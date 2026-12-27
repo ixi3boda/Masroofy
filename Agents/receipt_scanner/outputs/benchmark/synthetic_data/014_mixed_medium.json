@@ -1,0 +1,65 @@
+{
+  "merchant": "Bab El Bahr Grill",
+  "merchant_aliases": [
+    "Bab El Bahr Grill",
+    "مشويات باب البحر"
+  ],
+  "merchant_in_dictionary": false,
+  "date": "2026-03-14",
+  "time": "20:36",
+  "total": 928.23,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Dining & Cafes",
+  "items": [
+    {
+      "name": "برجر لحم",
+      "quantity": 2.0,
+      "unit_price": 127.75,
+      "line_total": 255.5
+    },
+    {
+      "name": "بيبسي كانز",
+      "quantity": 2.0,
+      "unit_price": 21.5,
+      "line_total": 43.0
+    },
+    {
+      "name": "بيتزا مارجريتا",
+      "quantity": 1.0,
+      "unit_price": 190.0,
+      "line_total": 190.0
+    },
+    {
+      "name": "علبة كشري",
+      "quantity": 2.0,
+      "unit_price": 53.5,
+      "line_total": 107.0
+    },
+    {
+      "name": "سلطة خضراء",
+      "quantity": 1.0,
+      "unit_price": 34.5,
+      "line_total": 34.5
+    },
+    {
+      "name": "بطاطس محمرة",
+      "quantity": 2.0,
+      "unit_price": 48.5,
+      "line_total": 97.0
+    }
+  ],
+  "subtotal": 727.0,
+  "tax": 113.99,
+  "service": 87.24,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "en",
+  "item_language": "ar",
+  "id": "014_mixed_medium",
+  "language": "mixed",
+  "noise": "medium",
+  "seed": 42014,
+  "image": "014_mixed_medium.png",
+  "arabic_rendering": "reshaper_bidi"
+}

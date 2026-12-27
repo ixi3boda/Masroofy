@@ -1,0 +1,47 @@
+{
+  "merchant": "Shell",
+  "merchant_aliases": [
+    "Shell",
+    "شل"
+  ],
+  "merchant_in_dictionary": true,
+  "date": "2026-01-21",
+  "time": "09:17",
+  "total": 1341.5,
+  "currency": "EGP",
+  "currency_printed": true,
+  "category": "Transport & Fuel",
+  "items": [
+    {
+      "name": "زيت موتور",
+      "quantity": 1.0,
+      "unit_price": 621.25,
+      "line_total": 621.25
+    },
+    {
+      "name": "غسيل سيارة",
+      "quantity": 2.0,
+      "unit_price": 154.75,
+      "line_total": 309.5
+    },
+    {
+      "name": "بنزين 95",
+      "quantity": 12.0,
+      "unit_price": 20.5,
+      "line_total": 246.0
+    }
+  ],
+  "subtotal": 1176.75,
+  "tax": 164.75,
+  "service": null,
+  "discount": null,
+  "arabic_digits": false,
+  "label_language": "ar",
+  "item_language": "ar",
+  "id": "007_ar_heavy",
+  "language": "ar",
+  "noise": "heavy",
+  "seed": 42007,
+  "image": "007_ar_heavy.png",
+  "arabic_rendering": "reshaper_bidi"
+}

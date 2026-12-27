@@ -1,0 +1,9 @@
+# Runtime of the SMS model service. scikit-learn MUST match the version the model was trained and saved with
+# (1.7.2, see sms_txn_model.joblib); a different version may fail to load it or predict differently.
+scikit-learn==1.7.2
+numpy==2.2.6
+scipy==1.15.3
+joblib==1.5.2
+fastapi==0.118.0
+uvicorn==0.37.0
+pydantic==2.11.9

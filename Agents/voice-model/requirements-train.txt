@@ -1,0 +1,4 @@
+# Only to RETRAIN the category model (training/category_classifier/train.py).
+# The service itself runs the exported model in pure Python and does not need these.
+# The version the shipped model was trained with; another version may give a slightly different model.
+scikit-learn==1.9.1

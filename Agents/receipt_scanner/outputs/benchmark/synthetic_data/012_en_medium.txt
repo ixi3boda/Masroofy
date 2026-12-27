@@ -1,0 +1,14 @@
+Costa Coffee
+Branch: Gleem
+Tel: 01053919803
+Tax Reg No: 377-600-933
+Invoice No: 235281
+Date: 2025-12-16 Time: 09:48
+Item          Qty  Price   Total
+Cappuccino 1 x 93.50 93.50
+Chocolate Cake 2 x 70.25 140.50
+Subtotal 234.00
+VAT 14% 32.76
+TOTAL 266.76 EGP
+Visa ****8585 266.76
+Thank you for your visit

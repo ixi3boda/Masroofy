@@ -1,0 +1,107 @@
+# Masroofy local stack: PostgreSQL + Spring Boot backend. Run from this Backend/ folder:
+#   cp .env.example .env    # then fill in the values
+#   docker compose up --build
+# Swagger UI: http://localhost:${BACKEND_PORT}/swagger-ui.html
+
+name: masroofy
+
+services:
+  db:
+    build:
+      context: ../Database
+    image: masroofy-db:local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  # The SMS model (Agents/sms). Loads the model ONCE at startup and keeps it in memory (one worker).
+  sms-model:
+    build:
+      context: ../Agents/sms
+    image: masroofy-sms-model:local
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: ${SMS_MODEL_LOG_LEVEL:-INFO}
+    # Only reachable from this machine (Swagger UI at http://localhost:8001/docs); the backend uses the inner network.
+    ports:
+      - "127.0.0.1:${SMS_MODEL_PORT:-8001}:8000"
+
+  # The voice model (Agents/voice-model): text only, the phone does speech-to-text. The backend sends it the text (and,
+  # for speech, the recognizer's other guesses and confidence) with POST /v1/expenses/parse-text and never calls its
+  # confirm/list/stats endpoints, so its SQLite stays unused: transactions are saved in PostgreSQL.
+  voice-model:
+    build:
+      context: ../Agents/voice-model
+    image: masroofy-voice-model:local
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: ${VOICE_MODEL_LOG_LEVEL:-INFO}
+      CORS_ALLOWED_ORIGINS: ""          # only the backend calls it
+    # Only reachable from this machine (Swagger UI at http://localhost:8002/docs); the backend uses the inner network.
+    ports:
+      - "127.0.0.1:${VOICE_MODEL_PORT:-8002}:8000"
+
+  backend:
+    build:
+      context: .
+    image: masroofy-backend:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      # Waits for the SMS model when it is part of the stack, but doesn't need it: without the container (never
+      # created, or stopped) the backend still starts and only POST /sms/parse fails. Needs Compose 2.20+.
+      sms-model:
+        condition: service_healthy
+        required: false
+      # Same for the voice model: without it only POST /api/v1/voice/parse fails (503).
+      voice-model:
+        condition: service_healthy
+        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      PORT: 8080
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase_credentials
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:-}
+      AUTH_CODE_SECRET: ${AUTH_CODE_SECRET:?Set AUTH_CODE_SECRET in .env (32+ characters)}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      SMS_MODEL_URL: http://sms-model:8000
+      VOICE_MODEL_URL: http://voice-model:8000
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
+      DEMO_DATA_FOR_NEW_USERS: ${DEMO_DATA_FOR_NEW_USERS:-false}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      DEMO_USER_NAME: ${DEMO_USER_NAME:-Mariam Ali}
+      DEMO_USER2_EMAIL: ${DEMO_USER2_EMAIL:-}
+      DEMO_USER2_PASSWORD: ${DEMO_USER2_PASSWORD:-}
+      DEMO_USER2_NAME: ${DEMO_USER2_NAME:-Omar Hassan}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
+    secrets:
+      - firebase_credentials
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+secrets:
+  firebase_credentials:
+    # The service-account JSON downloaded from Firebase (never committed).
+    file: ${FIREBASE_CREDENTIALS_FILE:-./secrets/firebase-service-account.json}
+
+volumes:
+  db-data:

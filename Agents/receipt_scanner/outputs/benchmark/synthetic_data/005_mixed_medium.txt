@@ -1,0 +1,17 @@
+Misr Petroleum
+مصر للبترول
+Branch: Moharam Bek
+Tel: 02-2002634
+Tax Reg No: 610-693-685
+Invoice No: 762871
+Date: 23 Apr 2026 Time: 19:55
+Cashier: Karim
+Item          Qty  Price   Total
+غسيل سيارة 3 x 157.75 473.25
+زيت موتور 3 x 455.50 1,366.50
+Subtotal 1,839.75
+VAT 14% 257.56
+TOTAL 2,097.31 EGP
+Cash 2,100.00
+Change 2.69
+شكراً لزيارتكم / Thank you

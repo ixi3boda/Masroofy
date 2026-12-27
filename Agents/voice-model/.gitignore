@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+results/
+*.db
+.env
+voice-expense-pipeline.zip
+eval/dataset/recognizer_style/
+flagged/
+# Users' confirmed sentences (training/category_classifier/export_confirmed.py): personal data
+training/category_classifier/confirmed_*.tsv
