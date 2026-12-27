@@ -8,18 +8,18 @@ Personal finance app for Egypt (amounts in EGP). Built with **Expo SDK 58**, **E
 
 | Area | Status |
 |---|---|
-| **Reusable components** | ✅ **Almost all ready.** Every section of the Figma file (01 → 11) was reviewed and the components it needs are built, deduplicated and following atomic structure — 80 components in total. New screens should mostly be composition of existing pieces. |
-| 01 · Welcome, Authentication & Onboarding | ✅ Screens built (8), running on mocks |
-| 02 · Home Dashboard | ✅ Screen built, running on mocks |
-| 03 · Transactions | ✅ Screens built (9 screens for the 18 frames), running on mocks — see §2 |
-| 04 · SMS Capture | ✅ Screens built (9 screens for the 10 frames), running on mocks — see `src/screens/Sms*` |
+| **Reusable components** | ✅ **Almost all ready.** Every section of the Figma file (01 → 11) was reviewed and the components it needs are built, deduplicated and following atomic structure — 88 components in total. New screens should mostly be composition of existing pieces. |
+| 01 · Welcome, Authentication & Onboarding | ✅ Screens built (8), running on mocks or the real backend |
+| 02 · Home Dashboard | ✅ Screen built, running on mocks or the real backend |
+| 03 · Transactions | ✅ Screens built (9 screens for the 18 frames), running on mocks or the real backend (add, list and details; edit and delete on mocks only) — see §2 |
+| 04 · SMS Capture | ✅ Screens built (9 screens for the 10 frames), running on mocks or the real backend — see `src/screens/Sms*` |
 | 05 · Receipt Scanning | ✅ Screens built (9 screens for the 9 frames), running on mocks — see `src/screens/Receipt*` |
-| 06 · Voice Transactions | ✅ Screens built (8 screens for the 9 frames, one recording can hold several expenses and income), running on mocks — see `src/screens/Voice*` |
+| 06 · Voice Transactions | ✅ Screens built (8 screens for the 9 frames, one recording can hold several expenses and income), running on mocks or the real backend — see `src/screens/Voice*` |
 | 07 · Budgets & Planning | ✅ Screens built (13 screens for the 15 frames: salary plan, category budgets, savings goals), running on mocks |
 | 08 · Insights & Reports | ✅ Screens built (2), running on mocks — see `InsightsScreen`, `MonthlyComparisonScreen` |
 | 09 · Stocks & Gold | ✅ Screens built (4 screens for the 5 frames; gold shows 18K, 21K and 24K), running on mocks — see `Markets*`, `StockDetailScreen`, `GoldScreen` |
 | 10 · Notifications & Settings → 11 · Shared States | 🧩 Components ready, **screens not built yet** |
-| Backend / API | ⏳ Not connected. The app runs fully on in-memory mocks (see §5) |
+| Backend / API | ✅ Connected for auth, dashboard, transactions, SMS and voice, chosen per service in `.env.local` (template: [`.env.example`](.env.example)). Everything else, and the default with nothing set, runs on in-memory mocks (see §5) |
 
 ---
 
